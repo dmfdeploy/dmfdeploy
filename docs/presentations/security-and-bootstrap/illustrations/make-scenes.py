@@ -34,7 +34,7 @@ FLOOR = 545
 
 
 # ---------------------------------------------------------------- basics
-def grp(body, x=0, y=0, s=1.0, rot=0, flip=False, opacity=1.0):
+def grp(body, x=0, y=0, s=1.0, rot=0, flip=False, opacity=1.0):  # noqa: PLR0913
     t = f"translate({x:g} {y:g})"
     if rot:
         t += f" rotate({rot:g})"
@@ -44,30 +44,30 @@ def grp(body, x=0, y=0, s=1.0, rot=0, flip=False, opacity=1.0):
     return f'<g transform="{t}"{op}>{body}</g>'
 
 
-def rect(x, y, w, h, fill="none", r=0, stroke=OUT, sw=SW, dash=None):
+def rect(x, y, w, h, fill="none", r=0, stroke=OUT, sw=SW, dash=None):  # noqa: PLR0913
     d = f' stroke-dasharray="{dash}"' if dash else ""
     return (f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="{r:g}" '
             f'fill="{fill}" stroke="{stroke}" stroke-width="{sw:g}"{d}/>')
 
 
-def circle(cx, cy, r, fill="none", stroke=OUT, sw=SW, dash=None):
+def circle(cx, cy, r, fill="none", stroke=OUT, sw=SW, dash=None):  # noqa: PLR0913
     d = f' stroke-dasharray="{dash}"' if dash else ""
     return (f'<circle cx="{cx:g}" cy="{cy:g}" r="{r:g}" fill="{fill}" '
             f'stroke="{stroke}" stroke-width="{sw:g}"{d}/>')
 
 
-def ellipse(cx, cy, rx, ry, fill="none", stroke=OUT, sw=SW):
+def ellipse(cx, cy, rx, ry, fill="none", stroke=OUT, sw=SW):  # noqa: PLR0913
     return (f'<ellipse cx="{cx:g}" cy="{cy:g}" rx="{rx:g}" ry="{ry:g}" fill="{fill}" '
             f'stroke="{stroke}" stroke-width="{sw:g}"/>')
 
 
-def path(d, fill="none", stroke=OUT, sw=SW, dash=None, cap="round", join="round"):
+def path(d, fill="none", stroke=OUT, sw=SW, dash=None, cap="round", join="round"):  # noqa: PLR0913
     da = f' stroke-dasharray="{dash}"' if dash else ""
     return (f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{sw:g}" '
             f'stroke-linecap="{cap}" stroke-linejoin="{join}"{da}/>')
 
 
-def line(x1, y1, x2, y2, stroke=OUT, sw=SW, dash=None):
+def line(x1, y1, x2, y2, stroke=OUT, sw=SW, dash=None):  # noqa: PLR0913
     return path(f"M{x1:g} {y1:g} L{x2:g} {y2:g}", stroke=stroke, sw=sw, dash=dash)
 
 
@@ -77,12 +77,12 @@ def poly(pts, fill="none", stroke=OUT, sw=SW):
             f'stroke-linejoin="round"/>')
 
 
-def text(x, y, s, size=28, anchor="middle", fill=OUT, weight="bold"):
+def text(x, y, s, size=28, anchor="middle", fill=OUT, weight="bold"):  # noqa: PLR0913
     return (f'<text x="{x:g}" y="{y:g}" font-family="{FONT}" font-size="{size:g}" '
             f'font-weight="{weight}" text-anchor="{anchor}" fill="{fill}">{escape(s)}</text>')
 
 
-def label(x, y, lines, size=28, fill="#ffffff", stroke=OUT, dash=None):
+def label(x, y, lines, size=28, fill="#ffffff", stroke=OUT, dash=None):  # noqa: PLR0913
     """A pill label centred on (x, y). `lines` is a string or a list of strings."""
     if isinstance(lines, str):
         lines = [lines]
@@ -103,7 +103,7 @@ def arrow(pts, color=OUT, sw=5, dash=None, head=16):
     return path(d, stroke=color, sw=sw, dash=dash) + arrowhead(x0, y0, x1, y1, color, head)
 
 
-def arrowhead(x0, y0, x1, y1, color, head=16):
+def arrowhead(x0, y0, x1, y1, color, head=16):  # noqa: PLR0913
     a = math.atan2(y1 - y0, x1 - x0)
     p1 = (x1, y1)
     p2 = (x1 - head * math.cos(a - 0.45), y1 - head * math.sin(a - 0.45))
@@ -111,12 +111,12 @@ def arrowhead(x0, y0, x1, y1, color, head=16):
     return poly([p1, p2, p3], fill=color, stroke=color, sw=2)
 
 
-def curve_arrow(p0, c, p1, color=OUT, sw=5, dash=None, head=16):
+def curve_arrow(p0, c, p1, color=OUT, sw=5, dash=None, head=16):  # noqa: PLR0913
     d = f"M{p0[0]:g} {p0[1]:g} Q{c[0]:g} {c[1]:g} {p1[0]:g} {p1[1]:g}"
     return path(d, stroke=color, sw=sw, dash=dash) + arrowhead(c[0], c[1], p1[0], p1[1], color, head)
 
 
-def circ_arrow(cx, cy, r, a0, a1, color=BLUE_S, sw=6, head=18):
+def circ_arrow(cx, cy, r, a0, a1, color=BLUE_S, sw=6, head=18):  # noqa: PLR0913
     """Clockwise circular arrow from angle a0 to a1 (degrees, SVG orientation)."""
     p0 = (cx + r * math.cos(math.radians(a0)), cy + r * math.sin(math.radians(a0)))
     p1 = (cx + r * math.cos(math.radians(a1)), cy + r * math.sin(math.radians(a1)))
@@ -151,7 +151,7 @@ def padlock(x, y, s=1.0, fill=AMBER_F, stroke=OUT):
     return grp(b, x, y, s)
 
 
-def gear(x, y, r=30, teeth=8, fill="#ced4da", spin=0):
+def gear(x, y, r=30, teeth=8, fill="#ced4da", spin=0):  # noqa: PLR0913
     pts = []
     n = teeth
     for i in range(n):
@@ -252,7 +252,7 @@ def vault_lock(x, y, state, size=LOCK_SIZE):
 
 
 # ------------------------------------------------------------------ keys
-def key(kind, x, y, s=1.0, rot=0, ghost=False, opacity=1.0):
+def key(kind, x, y, s=1.0, rot=0, ghost=False, opacity=1.0):  # noqa: PLR0913
     """GOLD key = ROUND head (unlock key). TEAL key = SQUARE diamond head (recovery key).
     Head centred on (0, 0); the shaft points right."""
     fill = GOLD if kind == "gold" else TEAL
@@ -275,7 +275,7 @@ def key(kind, x, y, s=1.0, rot=0, ghost=False, opacity=1.0):
 PASSKEY_F = "#e5dbff"
 
 
-def passkey_badge(x, y, r=21, dead=False, opacity=1.0, kind="A"):
+def passkey_badge(x, y, r=21, dead=False, opacity=1.0, kind="A"):  # noqa: PLR0913
     """A round passkey badge, never a key shape. Kind A: lavender disc with a fingerprint.
     Kind B: peach disc with a double ring and three PIN dots. Two passkeys get two badges."""
     k = r / 21
@@ -314,7 +314,7 @@ def keybox(x, y, s=1.0, state="okA"):
 
 
 # --------------------------------------------------------------- devices
-def phone(x, y, s=1.0, screen="", opacity=1.0, rot=0):
+def phone(x, y, s=1.0, screen="", opacity=1.0, rot=0):  # noqa: PLR0913
     """90 x 170. `screen` is SVG in a 76 x 138 box whose origin is the screen's top-left."""
     b = (rect(0, 0, 90, 170, fill="#343a40", r=15)
          + rect(7, 16, 76, 138, fill="#ffffff", r=6, sw=2)
@@ -372,7 +372,7 @@ def safe_door(x, y, s=1.0, right=False):
     return grp(b, x, y, s, flip=right)
 
 
-def calendar(x, y, s=1.0, days=30, crossed=0, bells=(), head="30 days", big=None, fresh=False):
+def calendar(x, y, s=1.0, days=30, crossed=0, bells=(), head="30 days", big=None, fresh=False):  # noqa: PLR0913
     """Wall calendar page, 300 x 285. 6 x 5 grid = 30 cells. Cell i (1-based) has an
     amber highlight and a bell if i is in `bells` (a dict {cell: tag text} or set)."""
     b = rect(0, 0, 300, 285, fill="#ffffff", r=12)
@@ -404,7 +404,7 @@ def calendar(x, y, s=1.0, days=30, crossed=0, bells=(), head="30 days", big=None
 
 
 # ---------------------------------------------------------------- machine
-def machine(x, y, s=1.0, state="running", vault="locked", key_hang=True, opacity=1.0, ghost_key=False, boxes=()):
+def machine(x, y, s=1.0, state="running", vault="locked", key_hang=True, opacity=1.0, ghost_key=False, boxes=()):  # noqa: C901, PLR0913
     """THE MACHINE: a tall, narrow server tower (120 x 300) with four rack-style slots, status
     lights and a small square safe door on the front. y=None stands it on the floor.
     `boxes` hangs padlocked passkey boxes on its left side.
@@ -449,7 +449,7 @@ def machine(x, y, s=1.0, state="running", vault="locked", key_hang=True, opacity
 
 
 # ------------------------------------------------------------------ admin
-def admin(x, y, s=1.0, L=(-52, 92), R=(52, 92), sit=False, flip=False, thumb=None, point=None, legs=True, chair=True):
+def admin(x, y, s=1.0, L=(-52, 92), R=(52, 92), sit=False, flip=False, thumb=None, point=None, legs=True, chair=True):  # noqa: PLR0913
     """THE ADMIN. Origin = base of the neck. Round head, hair, smile, orange shirt, dark trousers.
     L and R are hand positions (screen-left and screen-right, before any flip)."""
     b = ""

@@ -141,6 +141,12 @@ The `shellcheck` job runs the regression tests for the other gates, which is
 more than its name says. Its step also confirms that
 `.github/expected-ruleset.json` holds the keys that the drift check reads.
 
+Run `ruff check .` to check the function rules. For the policy, see
+[CODE-PRINCIPLES](https://github.com/dmfdeploy/dmfdeploy/blob/main/docs/CODE-PRINCIPLES.md).
+A required check fails a PR that raises the number of `# noqa` marks for those
+rules.
+CI installs ruff with `pipx run --spec ruff==0.17.6` in the `shellcheck` job.
+
 CI runs the `vale` step only when your pull request changes a path that the
 scope step in `vale.yml` lists, such as a README, an ADR, or a file under
 `.github/`. On a pull request, that step also compares the files you touched

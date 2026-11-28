@@ -87,7 +87,7 @@ def inline(text: str) -> str:
     return out
 
 
-def render_slide(raw: str, number: int, total: int) -> str:
+def render_slide(raw: str, number: int, total: int) -> str:  # noqa: C901, PLR0912, PLR0915
     part = title = subtitle = ""
     bullets, notes, table_rows = [], [], []
     diagram = None
