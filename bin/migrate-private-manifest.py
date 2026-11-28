@@ -67,7 +67,7 @@ gen = _load_script("gen-gitleaks-rules.py")
 
 # ── canary sampling (verified against `re`; failures are flagged, not fatal) ─
 
-def sample_regex(rx):
+def sample_regex(rx):  # noqa: C901, PLR0915
     """Build one string the regex matches, by walking Python's sre parse tree."""
     parser = getattr(re, "_parser", None)
     if parser is None:  # pragma: no cover — very old Python
@@ -77,7 +77,7 @@ def sample_regex(rx):
     except re.error:
         return None
 
-    def walk(items):
+    def walk(items):  # noqa: C901
         out = []
         for op, av in items:
             op = str(op)
@@ -205,7 +205,7 @@ def _infer_category(rule):
     return "topology"
 
 
-def build_entries(include, legacy_rules):
+def build_entries(include, legacy_rules):  # noqa: C901, PLR0912
     atoms = parity.private_atoms(include)
     # also carry the array descriptions (the parity Atom drops them — re-parse)
     descs = {}

@@ -70,7 +70,7 @@ class FakeApi:
         self.poll_id_override = {}
         self.total_count_override = None
 
-    def get(self, path):
+    def get(self, path):  # noqa: C901
         if path == f"repos/{REPO}/actions/workflows/issue-link.yml":
             return {"id": WORKFLOW_ID, "path": rerun.WORKFLOW_PATH, "state": "active"}
         if path == f"repos/{REPO}/pulls/{PR_NUMBER}":
@@ -115,7 +115,7 @@ class FakeApi:
         return {}
 
 
-def compare_response(old_sha, new_sha, *, status="ahead", ahead_by=1, behind_by=0,
+def compare_response(old_sha, new_sha, *, status="ahead", ahead_by=1, behind_by=0,  # noqa: PLR0913
                      base_sha=None, merge_sha=None):
     return {
         "status": status, "ahead_by": ahead_by, "behind_by": behind_by,

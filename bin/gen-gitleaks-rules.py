@@ -226,7 +226,7 @@ def _which_gitleaks():
         die(exc.cls, str(exc))
 
 
-def cmd_self_test(manifest):
+def cmd_self_test(manifest):  # noqa: C901, PLR0912
     """Run each entry's canaries under its declared engines. custom entries with a
     regex are validated with grep engines (pcre/ere) + gitleaks (re2). emit=false
     covered_by=useDefault entries are proven against the real merged config."""

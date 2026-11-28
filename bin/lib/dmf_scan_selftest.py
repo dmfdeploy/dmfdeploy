@@ -178,7 +178,7 @@ def _merged_leftovers():
     return set(glob.glob(os.path.join(tempfile.gettempdir(), "dmf-scan-merged-*")))
 
 
-def run_self_test(skip_gitleaks=False):
+def run_self_test(skip_gitleaks=False):  # noqa: PLR0915
     passed = failed = 0
 
     def check(cond, label):

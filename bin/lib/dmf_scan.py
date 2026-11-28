@@ -485,7 +485,7 @@ def _git_grep(tree, regex, ignore_case, cached=False, pathspecs=None):
     return [ln for ln in r.stdout.splitlines() if ln]
 
 
-def grep_pass(tree, entries, allowlist, no_allowlist, strict, cached=False,
+def grep_pass(tree, entries, allowlist, no_allowlist, strict, cached=False,  # noqa: C901, PLR0913
               pathspecs=None, show_private_hits=False):
     """Run every entry over the tree's tracked content. Returns (blocking_hits,
     lines_to_print) with private-entry hits REDACTED (§4.2)."""
@@ -569,7 +569,7 @@ def _load_tiers(context_name, public_only):
     return public, private
 
 
-def scan_tree(tree, context_name, public_only, no_allowlist=False, strict=False,
+def scan_tree(tree, context_name, public_only, no_allowlist=False, strict=False,  # noqa: PLR0913
               show_private_hits=False):
     public, private = _load_tiers(context_name, public_only)
     if not is_repo_root(tree):
@@ -624,7 +624,7 @@ def _read_config_text(path):
         return fh.read()
 
 
-def scan_staged(context_name, public_only, repo=".", no_allowlist=False, strict=False,
+def scan_staged(context_name, public_only, repo=".", no_allowlist=False, strict=False,  # noqa: PLR0913
                 show_private_hits=False):
     public, private = _load_tiers(context_name, public_only)
     r = subprocess.run(["git", "-C", repo, "diff", "--cached", "--name-only",

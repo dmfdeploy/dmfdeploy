@@ -302,7 +302,7 @@ def _live_pr(api: Any, repo: str, number: int) -> dict[str, Any]:
     return pr
 
 
-def _validate_live_source(
+def _validate_live_source(  # noqa: C901, PLR0913
     api: Any, repo: str, source: dict[str, Any], source_sha: str,
     event_actor: Any, event_association: dict[str, Any],
 ) -> tuple[dict[str, Any], dict[str, Any], str]:
@@ -371,7 +371,7 @@ def _list_runs(api: Any, repo: str, workflow_id: int, head_sha: str) -> list[dic
     raise UnsafeRun("workflow run list exceeded the safe page limit")
 
 
-def _candidate_matches(
+def _candidate_matches(  # noqa: C901
     run: dict[str, Any], *, workflow_id: int, source_id: int,
     identity: dict[str, Any],
 ) -> tuple[bool, dict[str, Any]]:
@@ -455,7 +455,7 @@ def _validate_base_ancestry(api: Any, repo: str, candidate_base_sha: str, live_b
         raise UnsafeRun("candidate base is not a proven ancestor of the live base")
 
 
-def _wait_for_attempt(
+def _wait_for_attempt(  # noqa: PLR0913
     api: Any, repo: str, run_id: int, old_attempt: int,
     *, expected_workflow_id: int, canonical_identity: dict[str, Any],
     association_identity: dict[str, Any],
@@ -483,7 +483,7 @@ def _wait_for_attempt(
     raise ApiFailure("candidate rerun did not complete before timeout")
 
 
-def rerun_stale_suites(
+def rerun_stale_suites(  # noqa: C901, PLR0912, PLR0913, PLR0915
     event: Any,
     api: Any,
     *,
