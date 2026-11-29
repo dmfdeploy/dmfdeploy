@@ -1087,8 +1087,12 @@ listener returns the uniform refusal unless G4 says otherwise.
 
 Drift, injected-failure, scoped-token and executor-identity tests are slice E's.
 D leaves the `recipient` field, the empty executor-key field, the internal
-submission route and the `executor_unavailable` switch. Operation approval
-tests can't run in slice D, because every operation session answers `409`.
+submission route and the `executor_unavailable` switch. A running service in
+slice D answers `409` on every operation session, so no operation can be
+approved. D6's tests still prove rows 1, 2 and 5: they drive the approve flow in
+process, with the fixture credential and with test code that turns the switch
+off. No setting, flag or environment variable turns it off in a running
+service. Slice E repeats rows 1, 2 and 5 against the real executor.
 
 ### The second-passkey warning
 
@@ -1123,8 +1127,10 @@ The signed executor key's trust anchor is slice E's decision.
 
 **Device tests, in order.** Before D8: the key-pair test on WebKit (iPadOS and
 macOS) and on Chromium (Android, with the CA installed), with the P-256 fallback
-if the X25519 import fails. Before D4 merges: G6's experiment. Before D12: the
-cross-device findings, whether PRF output returns at `create()`, and, from the
+if the X25519 import fails. Before D4 merges: G6's experiment. Before O1 is
+decided, and so before D8: the cross-device findings listed under "Cross-device
+flow". Before D12: the cross-device findings again on the final page, and
+whether PRF output returns at `create()`. Also before D12, from the
 D11 and D12 branches together, a fresh install in each mode, a second
 enrollment, a removal, a restart, an interrupted enrollment and a takeover race
 on a real LAN (cases 29 to 33).
