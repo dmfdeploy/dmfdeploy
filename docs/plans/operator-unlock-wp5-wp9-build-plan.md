@@ -782,8 +782,9 @@ page alone. Every later pull request waits for named **design records**: short
 sections of the plan that fix one contract, with the tests that prove it. This
 page fixes the order, the gates, the case table, and the two design records that
 open point 1 of the build plan asks for (the session message and the
-cross-device flow). Each design record is reviewed and approved before the pull
-request that needs it starts.
+cross-device flow). It also fixes one record of the table below, the catalogue
+reader (G7). Each design record is reviewed and approved before the pull request
+that needs it starts.
 
 Each pull request is safe alone on the `main` of the moment it merges, and
 delivery comes before activation. D12 turns the page on. A release is an
@@ -821,7 +822,7 @@ explicit operator step, placed after the last code it must contain.
 | D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, R1, R2, C1 |
 
 Twelve pull requests: nine in dmf-init, one in dmf-cms and two in dmf-infra.
-D2 stands alone because its contract isn't complete yet (G7). D4 and D7 stay
+D2 stands alone because it waits for its own contract (G7). D4 and D7 stay
 apart because a reviewer reads the verifier and the takeover and transaction
 work line by line. D8 joins the page with the copy format, because the page
 can't enroll or approve without it. D10 and D12 stay apart because D10's
@@ -835,7 +836,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 | PR | Gates before it merges | Tests | Size | Callers and races |
 |---|---|---|---|---|
 | D1 | None. G11 adds its purpose vectors in its own pull request | Vectors below, each refused class | 2 and 2; 200 and 300 | None break |
-| D2 | G7 | G7's vectors, with the real ConfigMap layout | 2 and 2; 200 and 250 | None |
+| D2 | G7, fixed in [Catalogue reader (G7)](#catalogue-reader-g7) | G7's vectors, with the real ConfigMap layout | 2 and 2; 200 and 250 | None |
 | D3 | G1, G4 | The state, limit and crash tests of G1 and G4 | 3 and 2; 450 and 450 | A second process on the state volume refuses to start |
 | D4 | G6, G11, O8 | Rows that name D4, with byte-level vectors | 4 and 3; 450 and 450 | None |
 | D5 | G1, G5 | Idempotent append, job graph, entry points start with their configuration | 3 and 3, plus build files; 170 and 170 | The launcher image keeps its name, tags and digest output |
@@ -999,10 +1000,137 @@ zero at its last use, and the check is skipped. With both counters non-zero, one
 that doesn't rise is refused (decision 103), because it can mean a cloned
 authenticator. The one-time challenge prevents replay.
 
+### Catalogue reader (G7)
+
+D2 reads the catalogue that slice B renders into the ConfigMap
+`setup-catalogue` (decision 86). D10 renders a copy into `dmf-approval` from the
+same template, and the approval service mounts it as a directory with one file
+for each key. The reader loads that directory once and refuses the whole
+catalogue on any error below. It never offers part of a catalogue. What the
+service does with a refused catalogue is D6's to decide.
+
+**Layout.** The directory holds the key `catalogue.yml`, with the bytes of the
+catalogue file, and one key for each entry, with the bytes of its policy file.
+The reader follows the symbolic links that a ConfigMap mount uses, and refuses a
+key whose real path leaves the mount. It ignores names that start with `..`,
+which the mount creates. The other names must be exactly `catalogue.yml` and the
+keys of the entries, so a missing or an extra key is refused. The reader
+resolves `..data` once and reads every key through that one folder, so a
+ConfigMap update during a load can't mix two versions.
+
+**From `policy_file` to a key.** `policy_file` is relative to the role's
+directory. The reader accepts it only as `files/policies/catalogue/<name>.hcl`,
+where `<name>` is `[a-z0-9-]`, 1 to 64 characters, and the key is `<name>.hcl`.
+So the path has no `..` or `.` segment, no empty segment, no leading slash and no
+backslash. Two entries with the same `policy_file` are refused, so no two
+entries share a key, and no key can be `catalogue.yml`. The template takes the
+base name of any path, so this rule is what keeps a file from outside the
+catalogue's folder from being read as an entry's policy.
+
+**Parser.** D2 adds PyYAML to the dependencies of dmf-init's package. Today the
+launcher image installs it for the playbooks, beside ansible-core, and the
+package doesn't declare it, so the service's image wouldn't have it. The
+reader's loader starts from PyYAML's safe loader, with these changes:
+
+- A key that appears twice in one mapping is refused. The safe loader keeps
+  the last value without a word.
+- Anchors, aliases and explicit tags are refused, and the file holds exactly one
+  document.
+- YAML 1.1's implicit types are off. A plain scalar is an integer only in plain
+  decimal (`0`, or a digit from `1` to `9` followed by digits) and a string
+  otherwise. So `yes`, `null`, `1.5`, `0o17`, `1_000` and `1:00` are strings, and
+  the type checks refuse them where an integer is required.
+- The file is UTF-8, with no byte order mark.
+
+**Schema.** The top level holds exactly `schema_version`, the integer `1`, and
+`entries`, a list of at least one entry. Each entry holds exactly these fields:
+
+| Field | Type and rule |
+|---|---|
+| `name` | String, `[a-z0-9-]`, 1 to 64 characters, the session message's `entry` rule. Unique |
+| `consequence` | String, 1 to 1,000 characters, with no control or format character (Unicode categories Cc and Cf) other than a line feed |
+| `policy_name` | String, `[a-z0-9-]`, 1 to 128 characters. Unique |
+| `policy_file` | The path rule above. Unique |
+| `policy_sha256` | 64 lowercase hex characters, equal to the SHA-256 of the entry's key |
+| `requests` | A list of at least one item. Each item holds exactly `path` and `capability`, both non-empty strings, and no item appears twice |
+| `request_count` | Integer, equal to the number of items in `requests` |
+| `parameters` | A mapping of at most 32 names, which may be empty. A name follows the session message's parameter rule: `[a-z0-9_]`, 1 to 64 characters |
+
+Each parameter holds `type`, `minimum` and `maximum`, may hold `default`, and
+holds nothing else. `type` is `integer`, the only type on `main`. Another type
+is refused until a design record adds it. `minimum`, `default` and `maximum`
+are integers from 0 to 2^53 - 1, with `minimum` ≤ `default` ≤ `maximum`.
+
+**Defaults and unknown values.** The reader also checks a request's parameters
+for D6. A name that the entry doesn't list is refused. A listed name without a
+value takes its default, and one with neither a value nor a default is refused.
+A value is an integer within the parameter's bounds. The result lists every
+parameter of the entry with its value, and that full set is what the request
+digest covers and the page shows, so no default is applied on one side only. An
+entry with empty `parameters` takes none.
+
+**What the page shows and what the digest covers.** The page shows parsed text:
+`consequence` after YAML has folded its lines, and each parameter with its
+value. The session message's `policy_sha256` covers the bytes of the policy
+file, and nothing else. No digest in the session message covers `consequence`,
+the parameter bounds or the request list. The service trusts them as the
+ConfigMap delivers them, from the install that rendered it. The reader checks
+`policy_sha256` against the key's bytes when it loads, so the digest in a
+session message is that of the policy file in the ConfigMap. It also refuses a
+policy file unless its bytes end in one line feed with no other whitespace
+before it. The role writes the file to OpenBao with all trailing whitespace
+trimmed and one line feed added, so with this rule the same digest covers the
+policy that OpenBao holds.
+
+**Tests.** Each expected value is a literal or comes from the fixture's bytes,
+never from the reader.
+
+- **The real layout.** A directory built the way a ConfigMap mount builds it (a
+  `..data` link to a dated folder, and one link for each key) holds the
+  catalogue and the policy file from dmf-infra's `main`, byte for byte. The
+  reader returns one entry, the digest of the worked example above, the folded
+  consequence, and `password_length` with default 32 and bounds 20 and 64.
+- **Layout.** A missing key, an extra name, and a key link whose real path
+  leaves the mount are refused. A load during which `..data` moves to a new
+  folder reads every key from the folder it resolved first, or is refused.
+- **Paths.** A `..` segment, a `.` segment, an empty segment, a leading slash, a
+  backslash, a path outside `files/policies/catalogue/`, an uppercase name, a
+  name of 65 characters, and a duplicate `policy_file` are refused.
+- **Parser.** A duplicate key in the top level, in an entry and in a parameter;
+  an anchor; an alias; an explicit tag; two documents; a byte order mark;
+  invalid UTF-8; and `yes`, `null`, `1.5`, `0o17`, `1_000` and `1:00` where an
+  integer is required.
+- **Top level.** A missing `entries`, an unknown top-level key, `schema_version`
+  `2`, and an empty `entries` list are refused.
+- **Entry fields.** A missing field and an unknown field are refused, and so is
+  each of these: `name` uppercase, 65 characters long, or used twice.
+  `consequence` empty, 1,001 characters long, or holding a tab or a
+  right-to-left override; it's accepted with a line feed and at 1,000
+  characters. `policy_name` uppercase, 129 characters long, or used twice.
+  `policy_sha256` in uppercase hex, 63 or 65 characters long, or with a
+  character that isn't hex. `requests` empty, with an item whose `path` or
+  `capability` is empty, missing or not a string, with an item that has an extra
+  key, or with an item listed twice. `request_count` one more than the list.
+  `parameters` with 33 names or with a name that has a hyphen.
+- **Parameter fields.** A missing `type`, `minimum` or `maximum`; an unknown
+  key; a type other than `integer`; `minimum` above `maximum`; a bound of 2^53;
+  a negative bound or default; a bound or default that isn't an integer; and a
+  default below `minimum` or above `maximum` are refused. A default at each
+  bound and a parameter without a default are accepted.
+- **Missing values.** A request without `password_length` gets 32. A request
+  without a value for a parameter that has no default is refused.
+- **Unknown values.** A request with a parameter the entry doesn't list is
+  refused.
+- **Request values.** A value at `minimum` and at `maximum` is accepted. A value
+  one below, one above, a string such as `"32"`, and a boolean are refused.
+- **Digest.** One changed byte in a policy key, and a policy file with no final
+  line feed, with two, or with a space before it, are refused.
+
 ### Design records
 
 Each record holds the properties and tests below, written before the pull
-request that needs it starts. This page doesn't design them.
+request that needs it starts. This page designs G7 in "Catalogue reader (G7)"
+and doesn't design the others.
 
 | # | Record | Required properties | Tests | Gates |
 |---|---|---|---|---|
@@ -1012,7 +1140,7 @@ request that needs it starts. This page doesn't design them.
 | G4 | Limits and the uniform refusal | Which responses may differ from the uniform `404`, with the precedence. Which endpoints a limit may affect. A bound on the harm to a shared or translated address, and the session lifetime | A flood that shares the administrator's source, and a flood from another source | D3, D6 |
 | G5 | Service-to-owner channel | Named identities and audiences, a route-by-route authorization, no caller-supplied actor or event type, token review with rotation, the RBAC to mint and port-forward. One in-process mutex and one volume lock, and a rollout that never runs two writers | Calls from an unauthorized pod; selectors checked against the workloads that actually exist | D5, D10 |
 | G6 | Registration and PRF evidence | The device experiment that shows an authenticator withholds PRF output without user verification (decision 44), with its pass and fail evidence. `topOrigin` absent, `crossOrigin` handled alike in both ceremonies, the allowed backup-flag combinations, and the rules for attested and extension data | The experiment on each supported device, and a negative test for each rule | D4, D8 |
-| G7 | Catalogue reader | The mapping from a role-relative `policy_file` to the ConfigMap's basename, with collision and traversal refusal. The YAML parser and its dependency. Duplicate keys, defaults, schema fields and types, malformed names. Which bytes the page displays (the parsed text) and which bytes the digest covers (the file) | Missing, default and unknown values, and the real ConfigMap layout | D2 |
+| G7 | Catalogue reader | The mapping from a role-relative `policy_file` to the ConfigMap's basename, with collision and traversal refusal. The YAML parser and its dependency. Duplicate keys, defaults, schema fields and types, malformed names. Which bytes the page displays (the parsed text) and which bytes the digest covers (the file). Fixed in [Catalogue reader (G7)](#catalogue-reader-g7) | Missing, default and unknown values, and the real ConfigMap layout | D2 |
 | G8 | Launcher capability signal | How a launcher tells the install role that it can enroll, and that the role stops before it deploys without it | Signal present, absent and malformed | D11, D12 |
 | G9 | Bootstrap confidentiality | The code never reaches a log, a URL, a referrer, a third-party resource or shared terminal output, and has its own rate limit and expiry | Log and request capture during a full enrollment | D7, D11 |
 | G10 | Release smoke check | Each deployed entry point starts with a test configuration and its dependencies. `--help` and a capability report alone don't count | The check runs in R1's job | R1 |
