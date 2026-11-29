@@ -1195,8 +1195,10 @@ and the two sections "Device test" above already show these, and they aren't
 repeated:
 
 - PRF output of 32 bytes with user verification on an iPad, an iPhone, a Mac and
-  an Android phone, the same output on repeated assertions, and the same output
-  on a second device through a synced passkey.
+  an Android phone. The same output on repeated assertions on the iPad, the
+  iPhone and the Android phone. The Mac ran one assertion with its own stored
+  passkey, and its repeat wasn't run.
+- The same output on a second device through a synced passkey.
 - A copy encrypted on one device decrypts on another with the same passkey, and
   a different passkey fails to decrypt it.
 - At registration, the iPad returned the PRF output. The Android phone reported
