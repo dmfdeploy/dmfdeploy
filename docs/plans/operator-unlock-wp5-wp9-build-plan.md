@@ -181,12 +181,14 @@ has the full text.
     exists before the record. The installer revokes it and writes the
     record's first entry, which says so. (Slice B writes no entry: the first
     entry moves to slice D, where the executor's volume gets its first
-    workload. See the [decision comment](https://github.com/dmfdeploy/dmfdeploy/issues/864#issuecomment-7012945072).)
+    workload. See the [decision comment](https://github.com/dmfdeploy/dmfdeploy/issues/864#issuecomment-7012945072).
+    Decision 97 moves the `install` entry on to slice E.)
 
 **Slice A, the audit record**
 
 70. **The record lives on a node volume that only the executor writes to.**
-    The console reads it through the executor.
+    The console reads it through the executor. (In slice D, the one process
+    that writes the record is the audit owner, decision 99.)
 71. **Retention is 13 months or 64 MiB,** whichever comes first. This covers a
     year of monthly check-ins.
 72. **The failed-attempt counter lives on its own small volume,** owned by the
@@ -298,6 +300,7 @@ has decision 93.
     decision 69 to the rotation play and the secret seeding at install. The
     record's first entry, which decision 69 assigns to the installer, moves to
     slice D (see the [decision comment](https://github.com/dmfdeploy/dmfdeploy/issues/864#issuecomment-7012945072)).
+    (Amended by decision 97: the `install` entry moves to slice E.)
 91. **The new model applies to new installs.** The installer never attaches the
     `generate-root` policy to `ops-admin`. Existing sandboxes keep the old
     model until they're rebuilt, so no live removal step is built. (Amended by
@@ -345,6 +348,50 @@ on the tracking issue has the test result.
     ([dmfdeploy/dmf-infra#168](https://github.com/dmfdeploy/dmf-infra/pull/168),
     merged 2026-11-21). It is safe alone on `main`, and it repairs the
     executor login there too.
+
+## Decisions of 2026-11-29
+
+The operator answered the decisions of the slice D build order. Numbering
+continues from decision 94. The cross-device exclusion (O1) and algorithms and
+platforms (O8) wait for the device session.
+
+95. **Older checkouts aren't supported (O11).** The operator confirmed the
+    non-goal in "Releases and launchers": "agree old versions do not exist only
+    new builds from here". An older launcher with a D12 checkout stops, and an
+    install from an older pinned or cached checkout is rebuilt.
+96. **D4 is our own verifier on the `cryptography` package (O4).** No complete
+    WebAuthn library is used. A library would still leave the checks the plan
+    cares most about to us (`crossOrigin`, `topOrigin`, trailing bytes after
+    the attestation object, the credential ID length, `fmt` `none` only, the
+    curve), and would add packages for attestation formats the verifier
+    refuses. `cryptography` is a new dependency of dmf-init, and the slim image
+    carries it.
+97. **The `install` entry moves to slice E (O6).** This amends decision 90.
+    G2, case 38, the installer's install-result step, and the audit owner's
+    watcher and barrier leave slice D. In slice D the record starts at
+    `genesis`, and every enrollment and removal is still recorded through the
+    audit gate. The installer still revokes its initial token (decision 90). An
+    environment installed between slice D and slice E never gets an `install`
+    entry: no install result exists for it, so its record keeps that gap.
+98. **The first enrollment uses the design in "First enrollment" (O2):** a
+    one-time code shown in the terminal only, a fingerprint that the
+    administrator compares, ten wrong codes burn the record, and the record
+    expires after ten minutes.
+99. **The audit owner runs as its own service account,
+    `approval-audit-owner`, with no OpenBao role (O5).** It is the one process
+    that writes the record in slice D.
+100. **Limits and lifetimes are as O3 proposes:** a session lasts 10 minutes;
+     per-source backoff after 5 failures in 10 minutes, doubling from 1 to 30
+     seconds; a global slowdown of 1 second above 60 failures a minute; 10
+     wrong bootstrap codes. G4 may tighten them.
+101. **The page answers `404` when nothing is pending, in LAN mode and in
+     public mode (O7).**
+102. **The public tier holds sessions (O9),** in the state module (D3), with
+     the lifetime of decision 100. D1's `expires_at` is only an integer, so D1
+     has no gate left.
+103. **The verifier refuses a counter that doesn't rise (O10)** when both the
+     stored and the reported counter are non-zero. A stored zero skips the
+     check.
 
 ## How an administrator approves an operation
 
@@ -560,10 +607,10 @@ off until the slices it depends on are in.
 
 | Slice | What it delivers | Done when | Depends on |
 |---|---|---|---|
-| A. Audit record | Audit module done: dmfdeploy/dmf-init#55, merged 2026-11-18. In dmf-init: a stdlib-only audit module with a chained, numbered, append-only record, on a node volume that only the executor writes to. Retention is 13 months or 64 MiB, whichever comes first: it trims whole segments and keeps the hash of the last trimmed entry. Tamper and gap detection. A gate refuses a root token when its record can't be written, and a full record never blocks an unseal. Intent entries for the revoker. The record's first entry, which decision 69 assigns to the installer, moves to slice D (decision 90). The failed-attempt counter lives on the public tier's own small volume. The slim second build target of decision 73 moves to slice D, where the approval service first needs an image. | The retention (13 months, 64 MiB) and the overflow behavior are recorded and tested, including a full record that doesn't block an unseal and a flood of failed attempts that doesn't trim authenticated entries. | None |
+| A. Audit record | Audit module done: dmfdeploy/dmf-init#55, merged 2026-11-18. In dmf-init: a stdlib-only audit module with a chained, numbered, append-only record, on a node volume that only the executor writes to. Retention is 13 months or 64 MiB, whichever comes first: it trims whole segments and keeps the hash of the last trimmed entry. Tamper and gap detection. A gate refuses a root token when its record can't be written, and a full record never blocks an unseal. Intent entries for the revoker. The record's first entry, which decision 69 assigns to the installer, moves to slice D (decision 90), and then to slice E (decision 97). The failed-attempt counter lives on the public tier's own small volume. The slim second build target of decision 73 moves to slice D, where the approval service first needs an image. | The retention (13 months, 64 MiB) and the overflow behavior are recorded and tested, including a full record that doesn't block an unseal and a flood of failed attempts that doesn't trim authenticated entries. | None |
 | C. Modes, name, and CA | Done: dmfdeploy/dmf-env#43, dmfdeploy/dmf-init#56, dmfdeploy/dmf-infra#155 and #156, dmfdeploy/dmf-cms#221, merged 2026-11-18. Four parts in five pull requests (C3 has two) in order, listed below the table. In both modes the install gets one CA, made on the workstation and shared by the console and the page. The CA lasts 730 days (two years). The page detects the Chromium certificate error and shows the guided CA install with a QR code. The cluster's own self-signed CA is replaced for new installs only. | A fresh install in each mode serves a valid certificate under the right name; in LAN mode the fingerprint matches in both places and one CA install covers the console and the page. | The address-change device test (decision 61) |
 | B. Executor identity and catalogue | Seven steps, B0 to B6, listed below the table. They take ten pull requests: B0 to B2 are one each in dmf-infra, and B3 to B5 take seven more in the merge order below (four in dmf-infra, two in dmf-env, one in dmf-init). B6, the dry run, has no pull request. The steps build the executor's identity with no workload, the catalogue and its pinned policies, the standing revoker, the identity verifier, the install path, and a dry run against the fake OpenBao. The ADR-0051 amendment is accepted on #907, and the ADR text is in dmfdeploy/dmfdeploy#944. The steps ship in the seven-step merge order of 2026-11-19, described below the list. All of slice B merged by 2026-11-22. | The executor alone can't finish a root token request. After the install, no path to a root token outside the executor remains in dmf-infra or dmf-env. Drift is refused before the mint; recovery works after a crash at each step; the scan revokes an unrecorded root token, doesn't race an in-flight mint, and a token left by a crash lives 6 minutes at most. | None. It no longer waits for the amendment |
-| D. Page, session, and enrollment | In dmf-init: the public tier, and the slim second build target of decision 73 that the approval service runs from. Sessions are single use and bound to one catalogue entry and its parameters. WebAuthn uses user verification and the relying party ID. The page shows the short code and the catalogue text. Enrollment and removal need an enrolled passkey. The encrypted copy is released only after a verified assertion (decision 42). Rate limits, and a 404 when nothing is pending. The executor writes the record's `install` event when it first starts, built from the pre-seed install result (decision 90). It starts with a fixture credential and a fixture copy, so it doesn't wait for WP6. The real encrypted copy then follows the WP6 sandbox design in the operator unseal plan: a key pair from the PRF output, and the enrolled device makes the new copy. | WP5's negative tests; the rate-limit and 404 tests; an enrollment that another LAN device can't take over; a console session that can't add or remove a passkey; a compromised-console test in which the page shows the real operation. | A, B (the catalogue), C. The real encrypted copy depends on the WP6 key-pair device test (decision 37) |
+| D. Page, session, and enrollment | In dmf-init: the public tier, and the slim second build target of decision 73 that the approval service runs from. Sessions are single use and bound to one catalogue entry and its parameters. WebAuthn uses user verification and the relying party ID. The page shows the short code and the catalogue text. Enrollment and removal need an enrolled passkey. The encrypted copy is released only after a verified assertion (decision 42). Rate limits, and a 404 when nothing is pending. The record's `install` event moves to slice E (decision 97). It starts with a fixture credential and a fixture copy, so it doesn't wait for WP6. The real encrypted copy then follows the WP6 sandbox design in the operator unseal plan: a key pair from the PRF output, and the enrolled device makes the new copy. | WP5's negative tests; the rate-limit and 404 tests; an enrollment that another LAN device can't take over; a console session that can't add or remove a passkey; a compromised-console test in which the page shows the real operation. | A, B (the catalogue), C. The real encrypted copy depends on the WP6 key-pair device test (decision 37) |
 | E. Executor run | In dmf-init: the executor tier, with login, the per-session key, generate-root with the recovery keys, the recorded accessor, the drift checks, the scoped mint, the revokes, and the audit lines. | WP5's sandbox-lane run and its injected-failure tests; the public tier's server side never holds the recovery keys in clear; the page refuses an executor key that isn't signed by the executor. | A, B, D |
 
 The order is A first, then B, and C once the device tests of decision 61 pass, then D and E. Slice B no longer waits for the ADR-0051 amendment.
@@ -787,18 +834,18 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 
 | PR | Gates before it merges | Tests | Size | Callers and races |
 |---|---|---|---|---|
-| D1 | O9 may change the lifetime value. G11 may change purpose rules | Vectors below, each refused class | 2 and 2; 200 and 300 | None break |
+| D1 | None. G11 adds its purpose vectors in its own pull request | Vectors below, each refused class | 2 and 2; 200 and 300 | None break |
 | D2 | G7 | G7's vectors, with the real ConfigMap layout | 2 and 2; 200 and 250 | None |
-| D3 | G1, G4, O3 | The state, limit and crash tests of G1 and G4 | 3 and 2; 450 and 450 | A second process on the state volume refuses to start |
-| D4 | G6, G11, O4, O8, O10 | Rows that name D4, with byte-level vectors | 4 and 3; 450 and 450 | None |
-| D5 | G1, G2, G5, O5, O6 | Idempotent append, job graph, entry points start with their configuration | 3 and 3, plus build files; 250 and 250 | The launcher image keeps its name, tags and digest output |
-| D6 | G11, O7, O9, G4 | Rows that name D6, on both listeners | 4 and 2; 450 and 450 | The launcher's `create_app` isn't touched |
-| D7 | G1, G3, G9, G11, O2 | Rows that name D7 | 3 and 3; 500 and 500 | None |
+| D3 | G1, G4 | The state, limit and crash tests of G1 and G4 | 3 and 2; 450 and 450 | A second process on the state volume refuses to start |
+| D4 | G6, G11, O8 | Rows that name D4, with byte-level vectors | 4 and 3; 450 and 450 | None |
+| D5 | G1, G5 | Idempotent append, job graph, entry points start with their configuration | 3 and 3, plus build files; 170 and 170 | The launcher image keeps its name, tags and digest output |
+| D6 | G11, G4 | Rows that name D6, on both listeners | 4 and 2; 450 and 450 | The launcher's `create_app` isn't touched |
+| D7 | G1, G3, G9, G11 | Rows that name D7 | 3 and 3; 500 and 500 | None |
 | D8 | G3, G11, O1, and the key-pair device test | Cross-language vectors; page rows; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only | 4 and 3; 250 and 200 | None |
-| D10 | G2, G5, G12 | Rendered manifests (see "Deployment objects") | 8; 400 and 250 | The record volume keeps one writer |
-| D11 | G8, G9, O2 | Rows 31, 41 and 42 | 5; 300 and 300 | Merges and ships in R2 before D12 |
-| D12 | G2, G8, O1, O6, O8, O11, device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41) | 3; 40 and 120 | See "Releases and launchers" |
+| D10 | G5, G12 | Rendered manifests (see "Deployment objects") | 8; 380 and 230 | The record volume keeps one writer |
+| D11 | G8, G9 | Rows 31, 41 and 42 | 5; 300 and 300 | Merges and ships in R2 before D12 |
+| D12 | G8, O1, O8, device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41) | 3; 40 and 120 | See "Releases and launchers" |
 
 ### Releases and launchers
 
@@ -830,7 +877,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 - **Non-goal.** Older pinned or cached checkouts aren't supported. A launcher
   with a checkout from before D12 never runs D12's role, so an install made that
   way has no approval passkey and is rebuilt. The project supports no legacy
-  before a first stable install (decision 93). O11 confirms this.
+  before a first stable install (decision 93). Decision 95 confirms this.
 
 ### Session message (D1)
 
@@ -862,10 +909,27 @@ a sign, a leading zero, an exponent, whitespace outside the structure, an
 unknown or missing field, and any base64url or hex value that doesn't decode and
 re-encode to itself (uppercase hex, padding, a non-zero trailing bit).
 
+**Decoding rule.** The decoder accepts input of at most 1,024 bytes (the longest
+valid message is 765). It parses one JSON object, checks every field against the
+table, re-encodes the result with the canonical encoder, and accepts only when
+the re-encoded bytes equal the input. That comparison is the rule, and the
+refusals above are the classes D1's vectors cover. So unsorted keys fail it, and
+so does any escape sequence: no field's set holds a quote or a backslash, and the
+encoder never writes an escape. Only `recipient` may be an empty string. Every
+other string field refuses one, because its rule needs at least one character.
+D1's tests hold one refused vector for each class. The structure classes are an
+unsorted key, a duplicate key, an escape (`\u0061` for `a`), whitespace, a
+missing field, an unknown field, and input over 1,024 bytes. The value classes
+are `null`, a boolean, a float, a sign, a leading zero, an exponent, an empty
+string in a field other than `recipient`, a value too long for its field,
+uppercase hex, padding, and a non-zero trailing bit.
+
 **Request digest.** SHA-256 over the canonical JSON of
 `{"entry": <name>, "params": {<parameters>}}`. In D1 a parameter name is
 `[a-z0-9_]`, 1 to 64 characters, and a value is an integer in the range above or
-a string from `[A-Za-z0-9._-]`. D2 decides which parameters an entry accepts.
+a string from `[A-Za-z0-9._-]` of 1 to 256 characters. `params` holds at most 32
+names and may be empty. Both sides build these bytes with the canonical encoder,
+and nothing decodes them. D2 decides which parameters an entry accepts.
 
 **Challenge and signature.** The challenge is the 32-byte SHA-256 of the
 canonical bytes. The page passes it as the WebAuthn `challenge`, and the browser
@@ -877,7 +941,7 @@ over the bytes it received and never re-serializes `clientDataJSON`.
 **What D1 claims.** Encoding, types, the challenge and the refusals above, with
 one positive vector for each of the five purposes. Which `recipient`, `entry`
 and `registry_version` values are valid together for a purpose is not in D1. G11
-fixes it. The purpose list, the `recipient` rule and the lifetime (O9) are the
+fixes it. The purpose list and the `recipient` rule are the
 parts a later decision may change, and any change brings new vectors to D1's
 tests in the same pull request.
 
@@ -903,7 +967,7 @@ ciphertext once and is unreachable until slice E.
 ### Verifier checks (D4)
 
 All checks run in order, and a failure on the public listener returns the
-uniform refusal.
+uniform refusal. D4 builds them on the `cryptography` package (decision 96).
 
 **Registration** (purpose `register`). The record is in the right state and
 unexpired, and its nonce is unused. `clientDataJSON` has `type`
@@ -932,7 +996,7 @@ ID hash matches. The user-present and user-verified flags are each set, tested
 alone. The ES256 signature verifies over `authenticatorData ||
 SHA-256(clientDataJSON)`. Counter: a stored zero means the credential reported
 zero at its last use, and the check is skipped. With both counters non-zero, one
-that doesn't rise is refused (proposal under O10), because it can mean a cloned
+that doesn't rise is refused (decision 103), because it can mean a cloned
 authenticator. The one-time challenge prevents replay.
 
 ### Design records
@@ -943,7 +1007,7 @@ request that needs it starts. This page doesn't design them.
 | # | Record | Required properties | Tests | Gates |
 |---|---|---|---|---|
 | G1 | Audit and state transaction protocol | Separates a definite rejection from an unknown outcome. Fences in-flight work across restarts. Serializes query and append. Appends once per request ID and refuses the same ID with a changed payload. Survives retention. Publishes the registry and copies atomically, or recovers at start before serving. The last passkey is never removed | A delayed append, a lost reply, owner and service crashes at each boundary, a duplicate ID with another payload, two simultaneous enrollments, two simultaneous removals, an enrollment that adds exactly one copy and leaves the others byte-identical | D3, D5, D7 |
-| G2 | The `install` entry | A durable, non-secret result written on the install's success and rescue paths, including an unreachable cluster. The audit owner watches for it. A barrier appends `install` before any other write. The revoker's timing doesn't change. Or O6 defers the entry, with decision 90 amended before D12 | Missing, false and late objects, crash and restart, a barrier test that blocks `enroll` | D5, D10, D12 |
+| G2 | The `install` entry | Moved to slice E (decision 97) | Slice E's | None in slice D |
 | G3 | WP6 copy design (decision 37) | Freezes the PRF salt and its version, the derivation labels, X25519 with the approved P-256 fallback, the HKDF and cipher suite, the associated data, the copy serialization, and cross-language vectors. It also says what makes the binding check meaningful, because the server can't see a ciphertext's recipient. G11 must agree with it | Vectors for each item. A missing PRF result, a substituted key or recipient, altered ciphertext, replay, a stale registry version, races | D7, D8 |
 | G4 | Limits and the uniform refusal | Which responses may differ from the uniform `404`, with the precedence. Which endpoints a limit may affect. A bound on the harm to a shared or translated address, and the session lifetime | A flood that shares the administrator's source, and a flood from another source | D3, D6 |
 | G5 | Service-to-owner channel | Named identities and audiences, a route-by-route authorization, no caller-supplied actor or event type, token review with rotation, the RBAC to mint and port-forward. One in-process mutex and one volume lock, and a rollout that never runs two writers | Calls from an unauthorized pod; selectors checked against the workloads that actually exist | D5, D10 |
@@ -954,7 +1018,7 @@ request that needs it starts. This page doesn't design them.
 | G10 | Release smoke check | Each deployed entry point starts with a test configuration and its dependencies. `--help` and a capability report alone don't count | The check runs in R1's job | R1 |
 | G11 | Purpose semantics | Which `recipient`, `entry`, `policy_sha256`, `registry_version` and `request_digest` values are valid for each purpose, how `bind` binds a public key, and point validity if the P-256 fallback applies. It must agree with G3 | Purpose-specific positive and negative vectors, checked against G3's | D4, D6, D7, D8 |
 
-### First enrollment (proposal for O2)
+### First enrollment (decision 98)
 
 1. dmf-init asks the internal listener for a bootstrap record. The service
    returns a session ID and a one-time code of 8 characters from a 32-symbol
@@ -1027,7 +1091,7 @@ ConfigMap lives in `dmf-setup-requests`, so D10 renders a copy into
 | RBAC for token review, and for the installer's token and port-forward (G5) | Dormant until a pod runs. The test lists the subjects that can create pods in both namespaces |
 | NetworkPolicies for the console and installer, the page, and service to audit owner | They select pods that don't exist yet. The test checks every selector against actual workloads |
 | PVCs `approval-state` and `approval-counter`, and the audit owner's read-write mount of the record volume | Empty. The revoker keeps its read-only mount, and both pods are pinned to one node. Losing the state volume means a rebuild (decisions 64 and 79) |
-| The install-result object (G2) and the catalogue copy | Data only |
+| The catalogue copy | Data only |
 
 **G12, exposure record**, before D10: the page's port and mechanism (the mDNS
 name carries no port), the client address the service sees, and how the
@@ -1051,8 +1115,8 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 8 | User-present set, user-verified clear: refused | D4 |
 | 9 | User-verified set, user-present clear: refused | D4 |
 | 10 | Wrong RP ID hash, origin or challenge, a bad signature, or changed client data: each refused | D4 |
-| 11 | Counter: a stored zero is skipped. Both non-zero and not rising is refused (O10) | D4 |
-| 12 | `approve` with an empty `recipient`: refused. The console's request gets `409` | D1, D6 |
+| 11 | Counter: a stored zero is skipped. Both non-zero and not rising is refused (decision 103) | D4 |
+| 12 | `approve` with an empty `recipient`: refused, by G11's rule. The console's request gets `409` | D6 |
 | 13 | A flood of bad assertions never fails the session. The administrator's valid assertion succeeds, from another source and from a shared one, within G4's bound | D3, D6 |
 | 14 | A failure flood: the record doesn't grow, the counter's ring stays at 1,000 | D3, D6 |
 | 15 | Nothing pending: every public path and method gets the uniform `404`. No health route | D6 |
@@ -1078,7 +1142,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 35 | PRF absent at the `bind` step: the pending credential is discarded and a message shows | D8 |
 | 36 | A result that reports `cross-platform` or no attachment: the page discards it and doesn't call `finish` | D8 |
 | 37 | A full approval and a refused one leave no session ID, response, copy or PRF value in a log | D6, D8 |
-| 38 | `install`: result present, missing, false and late, and a restart | D5 |
+| 38 | `install`: result present, missing, false and late, and a restart | Slice E (decision 97) |
 | 39 | The audit owner can't write: the enrollment is refused and the registry doesn't change | D5, D7 |
 | 40 | A crash at each journal boundary | D3, D7 |
 | 41 | A launcher without the signal and a D12 checkout: the install stops before the page deploys, with a message. A launcher with the signal and a service that doesn't report the capability: the install pauses recoverably. A pre-D12 checkout is out of support, and no row claims it stops | D11, D12 |
@@ -1112,28 +1176,54 @@ removal, and never relaxes the last-passkey rule.
 | # | Decision | Options and proposal | Gates |
 |---|---|---|---|
 | O1 | Cross-device exclusion and hardware keys | See "Cross-device flow" | D8, D12 |
-| O2 | First-enrollment takeover design | The design above, or another | D7, D11 |
-| O3 | Limits and lifetimes | Session 10 minutes. Per-source backoff after 5 failures in 10 minutes, doubling from 1 to 30 seconds. A global slowdown of 1 second above 60 failures a minute. 10 wrong bootstrap codes. Subject to G4 | D3 |
-| O4 | WebAuthn dependency | A maintained cryptography package with our own small verifier (the plan's assumption), or a complete library | D4 |
-| O5 | Audit owner identity | A separate service account with no OpenBao role (proposal), or the executor's | D5, D10 |
-| O6 | The `install` entry | Keep it in D under G2, or defer it to slice E and amend decision 90 | D5, D12 |
-| O7 | The 404 rule in LAN mode | The plan states it under public mode. Apply it in both (proposal) | D6 |
+| O2 | First-enrollment takeover design | Decided: the design above (decision 98) | D7, D11 |
+| O3 | Limits and lifetimes | Decided: as proposed, subject to G4 (decision 100) | D3 |
+| O4 | WebAuthn dependency | Decided: our own verifier on `cryptography` (decision 96) | D4 |
+| O5 | Audit owner identity | Decided: a separate service account with no OpenBao role (decision 99) | D5, D10 |
+| O6 | The `install` entry | Decided: moved to slice E, decision 90 amended (decision 97) | None in slice D |
+| O7 | The 404 rule in LAN mode | Decided: both modes (decision 101) | D6 |
 | O8 | Algorithms and platforms | ES256 and `none` only. Record which devices produce them and how a missing PRF fails | D4, D12 |
-| O9 | Session ownership and lifetime | The public tier holds sessions (proposal) | D6 |
-| O10 | Counter policy | Refuse a non-rising non-zero counter (proposal), or accept and flag | D4 |
-| O11 | Older launchers and older checkouts | Confirm the non-goal above: an older launcher with a D12 checkout stops, and installs from older pinned or cached checkouts rebuild (proposal) | D12 |
+| O9 | Session ownership and lifetime | Decided: the public tier (decision 102) | D6 |
+| O10 | Counter policy | Decided: refuse (decision 103) | D4 |
+| O11 | Older launchers and older checkouts | Decided: the non-goal above (decision 95) | D12 |
 
 The signed executor key's trust anchor is slice E's decision.
 
-**Device tests, in order.** Before D8: the key-pair test on WebKit (iPadOS and
-macOS) and on Chromium (Android, with the CA installed), with the P-256 fallback
-if the X25519 import fails. Before D4 merges: G6's experiment. Before O1 is
-decided, and so before D8: the cross-device findings listed under "Cross-device
-flow". Before D12: the cross-device findings again on the final page, and
-whether PRF output returns at `create()`. Also before D12, from the
-D11 and D12 branches together, a fresh install in each mode, a second
-enrollment, a removal, a restart, an interrupted enrollment and a takeover race
-on a real LAN (cases 29 to 33).
+**Device results that exist.** The device results of 2026-11-09 and 2026-11-12
+([comment on #864](https://github.com/dmfdeploy/dmfdeploy/issues/864#issuecomment-6825130858))
+and the two sections "Device test" above already show these, and they aren't
+repeated:
+
+- PRF output of 32 bytes with user verification on an iPad, an iPhone, a Mac and
+  an Android phone, the same output on repeated assertions, and the same output
+  on a second device through a synced passkey.
+- A copy encrypted on one device decrypts on another with the same passkey, and
+  a different passkey fails to decrypt it.
+- At registration, the iPad returned the PRF output. The Android phone reported
+  PRF as enabled and returned the output at the first assertion. The page
+  handles both.
+- On the QR option, a Mac in Chrome received the Android passkey's full PRF
+  output, and the result reported `cross-platform`. No steering options were
+  set.
+
+**Device session.** One session with an iPad, a Mac and an Android phone runs
+only what is new:
+
+1. The key-pair test (G3) on WebKit (iPadOS, and Safari on macOS) and on
+   Chromium (Android, with the CA installed, through a completed enrollment on
+   the owner's account), with the P-256 fallback if the X25519 import fails.
+   Before D8.
+2. G6's experiment: an assertion without user verification is refused and gives
+   no PRF output (decision 44). Before D4 merges.
+3. With the steering options set: whether the QR option still appears, and what
+   attachment the result reports, in Chrome and in Safari on macOS. Before O1 is
+   decided, and so before D8.
+4. A hardware key with a PIN, only if O1 is to admit hardware keys.
+
+Before D12, from the D11 and D12 branches together: the cross-device check on
+the final page, and a fresh install in each mode, a second enrollment, a
+removal, a restart, an interrupted enrollment and a takeover race on a real LAN
+(cases 29 to 33).
 
 ## Audit record design
 
