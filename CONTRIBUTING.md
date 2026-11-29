@@ -143,8 +143,11 @@ more than its name says. Its step also confirms that
 
 Run `ruff check .` to check the function rules. For the policy, see
 [CODE-PRINCIPLES](https://github.com/dmfdeploy/dmfdeploy/blob/main/docs/CODE-PRINCIPLES.md).
-A required check fails a PR that raises the number of `# noqa` marks for those
-rules.
+A required check fails a PR whose code breaks those rules more often than its
+base. Ruff does the counting, with every suppression comment ignored. Review
+still checks a PR that fixes one breach and adds another, a change to the ruff
+settings that hides a breach, and Python files that ruff doesn't read, such as
+`.pyw` files.
 CI installs ruff with `pipx run --spec ruff==0.17.6` in the `shellcheck` job.
 
 CI runs the `vale` step only when your pull request changes a path that the
