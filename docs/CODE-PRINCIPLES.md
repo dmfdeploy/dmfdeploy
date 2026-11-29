@@ -55,7 +55,7 @@ The operator's text, as given:
   suppression comment ignored, so a mark or a file-level `noqa` doesn't hide a
   new breach. Review still checks a PR that fixes one breach and adds another,
   a change to ruff's settings that hides a breach, and Python files that ruff
-  doesn't read, such as `*.pyw` files.
+  doesn't read with the repo's settings, such as `*.pyw` files.
 - When a rule doesn't fit a case, say why in the PR. A maintainer can then
   change that repo's ruff settings, and the change shows in the diff.
 - To run the check locally, use `ruff check .` (in dmf-promsd,
