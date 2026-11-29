@@ -361,7 +361,8 @@ needs a different scope, stop and ask for a new decision.
     lost account takes both. The second passkey lives in a different sync
     account or on a hardware security key with a PIN. *Sandbox lane,
     decision 80 of the build plan:* the second passkey is recommended, not
-    required. Enrollment asks where
+    required. A sandbox install completes with one passkey, and the page
+    recommends, or warns, to enroll a second device. Enrollment asks where
     each passkey lives and records the admin's answer. The authenticator's
     reported model is a hint only, so independence rests on the admin's
     statement.
@@ -477,8 +478,8 @@ that needs no device result can run before that.
 
 *Changed on 2026-11-14 (decision 29).* The operator accepted the device
 results recorded so far as enough to start building. Those results cover the
-iPhone, the Android phone and the iPad. The hardware security key with a PIN
-has no result, and the Mac stability repeat has not run. Code in WP5 to WP10
+iPhone, the Android phone and the iPad. They didn't cover the hardware
+security key with a PIN or the Mac stability repeat. Code in WP5 to WP10
 may start. A full test on the real approval page comes before any rollout.
 The rule in "What each WP1 result opens" still applies to each device type or
 platform whose result is not recorded. *Added on 2026-11-14 (decision 44):*
@@ -635,15 +636,14 @@ share appears in it.
 
 **Done when.**
 
-- [ ] Every RFC Appendix B item has a recorded result or an explicit reason it
-      is closed.
-- [ ] Results that contradict a decision are flagged on #864 for the operator.
-- [ ] Each result is mapped to the work it opens, using "What each WP1 result
-      opens". An essential property that is unconfirmed or failed has an
-      operator decision recorded before its dependent work starts.
-- [ ] The full session test has a recorded result on the real approval page
-      (decision 29). It gates rollout. WP5 can start without it.
-- [ ] The Status section below is updated, and the gate is open or stays shut.
+- Every RFC Appendix B item has a recorded result or an explicit reason it
+  is closed.
+- Results that contradict a decision are flagged on #864 for the operator.
+- Each result is mapped to the work it opens, using "What each WP1 result
+  opens". An essential property that is unconfirmed or failed has an
+  operator decision recorded before its dependent work starts.
+- The full session test has a recorded result on the real approval page
+  (decision 29). It gates rollout. WP5 can start without it.
 
 ### WP2 ADR-0029 amendments
 
@@ -746,12 +746,11 @@ announcement thread that the RFC process requires.
 
 **Done when.**
 
-- [x] The five ADR-0029 amendments and the ADR-0009 amendment are merged and
-      accepted.
-- [x] The recovery package specification names the contents for restore,
-      approve, check in and enrol, and the ADR-0009 amendment matches it.
-- [x] The announcement thread is posted.
-- [x] The Status section is updated.
+- The five ADR-0029 amendments and the ADR-0009 amendment are merged and
+  accepted.
+- The recovery package specification names the contents for restore,
+  approve, check in and enrol, and the ADR-0009 amendment matches it.
+- The announcement thread is posted.
 
 ### WP3 HA OpenBao with Raft for long-lived sites
 
@@ -781,7 +780,7 @@ shrink.
 grow procedure from one server to three merged in
 [dmf-infra#130](https://github.com/dmfdeploy/dmf-infra/pull/130). The
 pull request records a rehearsal of the grow and restart paths on the test
-sandbox, under a Shamir seal. The Status table says what remains open.
+sandbox, under a Shamir seal.
 
 **Properties that must hold.**
 
@@ -807,8 +806,7 @@ sandbox, under a Shamir seal. The Status table says what remains open.
   value is recorded. The move from a one-share sandbox to the auto-unseal seal
   belongs to WP4.
 - Single-replica installs stay supported in the sandbox lane, with the visible
-  warning that WP2 requires. On 2026-11-14 the role's defaults file still
-  records that this warning is not built.
+  warning that WP2 requires.
 
 **Closing evidence.** A rehearsal on a disposable environment: the cluster
 state after a single-node restart, the time to serve, the sealed state of the
@@ -820,16 +818,15 @@ admin device. Records carry no secret values.
 
 **Done when.**
 
-- [ ] A new long-lived install runs the Raft cluster.
-- [ ] A restart of one node leaves OpenBao serving, and the rolling-restart
-      guard works.
-- [ ] The migration from a single replica is rehearsed, with the before and
-      after data read and the seal-appropriate evidence: the recovery-share
-      unseal under a Shamir seal, or an unseal on restart plus a device
-      approval in the sandbox lane after the WP4 seal change. An installed
-      environment moves only after a separate approval.
-- [ ] #12's HA item is closed or re-scoped, and its other items are untouched.
-- [ ] The Status section is updated.
+- A new long-lived install runs the Raft cluster.
+- A restart of one node leaves OpenBao serving, and the rolling-restart
+  guard works.
+- The migration from a single replica is rehearsed, with the before and
+  after data read and the seal-appropriate evidence: the recovery-share
+  unseal under a Shamir seal, or an unseal on restart plus a device
+  approval in the sandbox lane after the WP4 seal change. An installed
+  environment moves only after a separate approval.
+- #12's HA item is closed or re-scoped, and its other items are untouched.
 
 ### WP5 unseal page and unseal session
 
@@ -1009,25 +1006,24 @@ from WP1 for the end-to-end check.
 
 **Done when.**
 
-- [ ] In the sandbox lane, a change is approved from an enrolled admin device
-      and run through the executor. The root token lookup fails afterward, and
-      the scoped token refuses a second or unrelated mutation. A changed
-      policy and a changed request are each refused before the mint. Both
-      injected-failure tests pass, and the audit entries are complete.
-- [ ] In a lane with a boot-time unseal, a cold boot is unsealed from an
-      enrolled admin device on the disposable environment, and the
-      no-material-at-rest scan, crash dumps included, passes.
-- [ ] The executor uses its own narrow identity. Tests show that it cannot finish
-      a root token request alone, that every login token is revoked on every
-      exit path, and that an unwritable audit record creates no root token.
-- [ ] Every negative test and the rate-limit test pass.
-- [ ] A tampered or lower tier, or a tier that differs from the seal, is
-      refused at boot, and an audited signed downgrade works.
-- [ ] In a lane with a boot-time unseal, the online notification and link
-      flows unseal end to end.
-- [ ] Before rollout, the approval session passes a full test on the real
-      approval page, with the unwrap on the phone.
-- [ ] The Status section is updated.
+- In the sandbox lane, a change is approved from an enrolled admin device
+  and run through the executor. The root token lookup fails afterward, and
+  the scoped token refuses a second or unrelated mutation. A changed
+  policy and a changed request are each refused before the mint. Both
+  injected-failure tests pass, and the audit entries are complete.
+- In a lane with a boot-time unseal, a cold boot is unsealed from an
+  enrolled admin device on the disposable environment, and the
+  no-material-at-rest scan, crash dumps included, passes.
+- The executor uses its own narrow identity. Tests show that it cannot finish
+  a root token request alone, that every login token is revoked on every
+  exit path, and that an unwritable audit record creates no root token.
+- Every negative test and the rate-limit test pass.
+- A tampered or lower tier, or a tier that differs from the seal, is
+  refused at boot, and an audited signed downgrade works.
+- In a lane with a boot-time unseal, the online notification and link
+  flows unseal end to end.
+- Before rollout, the approval session passes a full test on the real
+  approval page, with the unwrap on the phone.
 
 ### WP9 audit spool and delivery
 
@@ -1101,16 +1097,15 @@ record creates no root token.
 
 **Done when.**
 
-- [ ] Records carry the fields above. In a lane that keeps delivery, they are
-      delivered after an outage.
-- [ ] In the sandbox lane, a full or unavailable spool never blocks an
-      unseal, and the test shows the lost record and the visible gap where
-      one is detectable.
-- [ ] In the sandbox lane, the on-server chain and sequence detect a changed
-      record and a gap, and an unwritable record creates no root token.
-- [ ] In the sandbox lane, the design records a bounded local retention and
-      overflow strategy, with what a gap or a truncation loses.
-- [ ] The Status section is updated.
+- Records carry the fields above. In a lane that keeps delivery, they are
+  delivered after an outage.
+- In the sandbox lane, a full or unavailable spool never blocks an
+  unseal, and the test shows the lost record and the visible gap where
+  one is detectable.
+- In the sandbox lane, the on-server chain and sequence detect a changed
+  record and a gap, and an unwritable record creates no root token.
+- In the sandbox lane, the design records a bounded local retention and
+  overflow strategy, with what a gap or a truncation loses.
 
 ### WP6 enrollment, device lifecycle, rotation and recovery material
 
@@ -1220,21 +1215,20 @@ sandbox evidence is in the subsection below.)
 
 **Done when.**
 
-- [ ] A fresh install enrolls two independent passkeys (decision 26, which
-      replaces "two devices"), and each one approves alone. (Long-lived sites.
-      Sandbox lane: decision 80, one passkey finishes an install.)
-- [ ] Both enrollment paths work, and the owner is notified. (Long-lived
-      sites. Sandbox lane: decision 79, the package doesn't enroll.)
-- [ ] A removed device cannot approve after the rotation, and a retained device
-      and the reissued recovery package both do. (Long-lived sites. Sandbox
-      lane: decision 81, no rotation. Removal deletes the credential and its
-      copy.)
-- [ ] The recovery package is reissued and re-verified. (Long-lived sites.
-      Sandbox lane: decision 81, no reissue on removal.)
-- [ ] An interrupted rotation is recovered by a written procedure. (Long-lived
-      sites. Sandbox lane: decision 81, no rotation.)
-- [ ] The synced-passkey risk is shown at enrollment and recorded.
-- [ ] The Status section is updated.
+- A fresh install enrolls two independent passkeys (decision 26, which
+  replaces "two devices"), and each one approves alone. (Long-lived sites.
+  Sandbox lane: decision 80, one passkey finishes an install.)
+- Both enrollment paths work, and the owner is notified. (Long-lived
+  sites. Sandbox lane: decision 79, the package doesn't enroll.)
+- A removed device cannot approve after the rotation, and a retained device
+  and the reissued recovery package both do. (Long-lived sites. Sandbox
+  lane: decision 81, no rotation. Removal deletes the credential and its
+  copy.)
+- The recovery package is reissued and re-verified. (Long-lived sites.
+  Sandbox lane: decision 81, no reissue on removal.)
+- An interrupted rotation is recovered by a written procedure. (Long-lived
+  sites. Sandbox lane: decision 81, no rotation.)
+- The synced-passkey risk is shown at enrollment and recorded.
 
 ### Sandbox lane design (2026-11-18)
 
@@ -1263,9 +1257,10 @@ this subsection. These properties must hold in the sandbox lane.
   keys at that point.
 - The recovery package restores only (decision 79). It doesn't enroll a
   passkey or approve an operation. Losing every passkey means a rebuild.
-- One passkey finishes an install (decision 80). dmf-init and the console
-  recommend a second passkey from a different sync account until one is
-  enrolled. The documentation says that losing a lone passkey means a rebuild.
+- One passkey finishes an install (decision 80), and the page recommends, or
+  warns, to enroll a second device. dmf-init and the console recommend a
+  second passkey from a different sync account until one is enrolled. The
+  documentation says that losing a lone passkey means a rebuild.
 - Removing a passkey deletes its credential and its copy, and rotates no keys
   (decision 81). The removal record states the limit: the removed device has
   seen the recovery keys during earlier approvals.
@@ -1288,8 +1283,8 @@ this subsection. These properties must hold in the sandbox lane.
 
 *Moved on 2026-11-14 (decision 48).* This package is tracked in
 [#909](https://github.com/dmfdeploy/dmfdeploy/issues/909). Its text stays here
-for reference until #909 gets its own plan. Its checkboxes do not gate this
-plan's completion or any site in this plan.
+for reference until #909 gets its own plan. Its "Done when" list doesn't
+gate this plan's completion or any site in this plan.
 
 **Goal.** Make the unseal page and its approvals work on an offline kit on
 its own local network. In the sandbox lane the kit unseals itself at boot, and
@@ -1347,16 +1342,15 @@ and the conflict recorded if the ADR is still Proposed.
 
 **Done when.**
 
-- [ ] With no internet, the sandbox-lane kit unseals itself and approves a
-      root token through the saved page. A kit in a lane with a boot-time
-      unseal unseals from an enrolled admin device through the saved page,
-      and through the alert where WP1 showed that it works.
-- [ ] ADR-0050 is Proposed with the conflict recorded, or accepted without
-      the conflicting constraint, or amended to remove it before the kit
-      ships.
-- [ ] The certificate path works and a removed kit is removed from the device.
-- [ ] The expired-certificate case recovers.
-- [ ] The Status section is updated.
+- With no internet, the sandbox-lane kit unseals itself and approves a
+  root token through the saved page. A kit in a lane with a boot-time
+  unseal unseals from an enrolled admin device through the saved page,
+  and through the alert where WP1 showed that it works.
+- ADR-0050 is Proposed with the conflict recorded, or accepted without
+  the conflicting constraint, or amended to remove it before the kit
+  ships.
+- The certificate path works and a removed kit is removed from the device.
+- The expired-certificate case recovers.
 
 ### WP8 periodic check-in
 
@@ -1412,12 +1406,11 @@ passkey check-in after expiry instead (decision 79 of the build plan).
 
 **Done when.**
 
-- [ ] The period, the warnings and the expiry behave as described.
-- [ ] The device list shows last check-ins and warns about an unseen device.
-- [ ] The recovery package path works after expiry. (Long-lived sites.
-      Sandbox lane: a passkey check-in after expiry resumes privileged
-      changes, per decision 79 of the build plan.)
-- [ ] The Status section is updated.
+- The period, the warnings and the expiry behave as described.
+- The device list shows last check-ins and warns about an unseen device.
+- The recovery package path works after expiry. (Long-lived sites.
+  Sandbox lane: a passkey check-in after expiry resumes privileged
+  changes, per decision 79 of the build plan.)
 
 ### WP10 restore with an enrolled admin device
 
@@ -1484,21 +1477,20 @@ secret value.
 
 **Done when.**
 
-- [ ] A restore after the loss of every seal key copy on the nodes succeeds
-      with one confirmation from one enrolled admin device, on the device that
-      holds the passkey, with no cross-device passkey flow (decision 41).
-- [ ] The same restore succeeds from the recovery package copy with no
-      enrolled device.
-- [ ] The snapshot and the encrypted copy of the seal key are kept off the
-      server as decision 33 describes, and the full restore ran with a real
-      download and with the package and a real later download.
-- [ ] The data read matches before and after, and the retained devices still
-      approve.
-- [ ] The credential reconcilers run after the restore and reissue expired
-      credentials.
-- [ ] A restore to a new cluster whose API Service IP differs from the source
-      cluster's logs in over Kubernetes auth without a root token write.
-- [ ] The Status section is updated.
+- A restore after the loss of every seal key copy on the nodes succeeds
+  with one confirmation from one enrolled admin device, on the device that
+  holds the passkey, with no cross-device passkey flow (decision 41).
+- The same restore succeeds from the recovery package copy with no
+  enrolled device.
+- The snapshot and the encrypted copy of the seal key are kept off the
+  server as decision 33 describes, and the full restore ran with a real
+  download and with the package and a real later download.
+- The data read matches before and after, and the retained devices still
+  approve.
+- The credential reconcilers run after the restore and reissue expired
+  credentials.
+- A restore to a new cluster whose API Service IP differs from the source
+  cluster's logs in over Kubernetes auth without a root token write.
 
 ### WP4 seal transition and retiring the automation quorum
 
@@ -1611,41 +1603,21 @@ value.
 
 **Done when.**
 
-- [ ] The transition is rehearsed and then done on the site, with the data
-      preserved. In the sandbox lane, OpenBao unseals on restart with no
-      admin action and one enrolled admin device approves a root token. In a
-      lane with a boot-time unseal, custody of the five shares is verified and
-      both a device unseal and a recovery-quorum unseal succeed.
-- [ ] In the sandbox lane, the seal key backup is verified before the old path
-      is retired, and an old share no longer works as a recovery key.
-- [ ] The automation file and its backups are gone, with a recorded check.
-- [ ] The recovery material is re-checked.
-- [ ] The failure between deletion and the first approval or unseal from an
-      enrolled admin device is rehearsed and recovered without the automation
-      quorum.
-- [ ] The operator's approval for the site is recorded.
-- [ ] The tier is declared through the signed path and the device approval or
-      unseal works.
-
-## Status
-
-Update this table as the work moves. Each row links the evidence.
-
-| WP | Status | Links |
-|---|---|---|
-| WP1 device confirmations | in progress | [Part 1 results, recorded 2026-11-12](https://github.com/dmfdeploy/dmfdeploy/issues/864#issuecomment-6825130858). The gate opened for building on 2026-11-14 (decision 29). Rollout needs the full test on the real approval page. |
-| WP2 ADR-0029 amendments | done | ADR-0029 and ADR-0009 amended and ADR-0052 proposed in [#930](https://github.com/dmfdeploy/dmfdeploy/pull/930), merged on 2026-11-17. The announcement is [Discussion #931](https://github.com/orgs/dmfdeploy/discussions/931). ADR-0052 stays Proposed. |
-| WP3 HA OpenBao | in progress | Raft install, guard and grow procedure merged in [dmf-infra#130](https://github.com/dmfdeploy/dmf-infra/pull/130) on 2026-11-08. Open: the single-server warning is not built, and [#12](https://github.com/dmfdeploy/dmfdeploy/issues/12) is open. |
-| WP4 seal transition and retiring the automation quorum | not started | |
-| WP5 unseal page and session | not started | |
-| WP6 enrollment and lifecycle | not started | |
-| WP7 portable kit | not started | The portable sandbox kit is dropped for now (decision 30). The package moved to [#909](https://github.com/dmfdeploy/dmfdeploy/issues/909) (decision 48). |
-| WP8 periodic check-in | not started | |
-| WP9 audit spool and delivery | not started | |
-| WP10 restore with an enrolled admin device | not started | |
-
-Allowed values: not started, in progress, done. Record the date the gate
-opens on the WP1 row.
+- The transition is rehearsed and then done on the site, with the data
+  preserved. In the sandbox lane, OpenBao unseals on restart with no
+  admin action and one enrolled admin device approves a root token. In a
+  lane with a boot-time unseal, custody of the five shares is verified and
+  both a device unseal and a recovery-quorum unseal succeed.
+- In the sandbox lane, the seal key backup is verified before the old path
+  is retired, and an old share no longer works as a recovery key.
+- The automation file and its backups are gone, with a recorded check.
+- The recovery material is re-checked.
+- The failure between deletion and the first approval or unseal from an
+  enrolled admin device is rehearsed and recovered without the automation
+  quorum.
+- The operator's approval for the site is recorded.
+- The tier is declared through the signed path and the device approval or
+  unseal works.
 
 ## Open items
 

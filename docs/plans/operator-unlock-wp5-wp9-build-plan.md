@@ -1,5 +1,5 @@
 ---
-status: draft
+status: active
 date: 2026-11-18
 tracking_issue: https://github.com/dmfdeploy/dmfdeploy/issues/864
 ---
@@ -238,8 +238,9 @@ the WP6 text in the operator unseal plan as it stands.
     with decisions 32 and 45, and closes open point 2.
 80. **One passkey finishes a sandbox install.** dmf-init and the console keep
     recommending a second passkey from a different sync account until one is
-    enrolled. The documentation says that losing a lone passkey means a
-    rebuild. This amends decision 26 for the sandbox lane.
+    enrolled. The page recommends, or warns, to enroll a second device. The
+    documentation says that losing a lone passkey means a rebuild. This amends
+    decision 26 for the sandbox lane.
 81. **Removing a passkey deletes its credential and its copy, and rotates no
     keys, in the sandbox lane.** The removal record states the limit: the
     removed device has seen the recovery keys during earlier approvals. This
@@ -322,7 +323,7 @@ has decision 93.
 These follow a live end-state test of slice B. Numbering continues from
 decision 93. The
 [progress comment](https://github.com/dmfdeploy/dmfdeploy/issues/864#issuecomment-7060931751)
-on the tracking issue has the test result and the next steps.
+on the tracking issue has the test result.
 
 94. **Reviewer mode becomes the install default.** A from-scratch sandbox
     install on the final branches of steps 4 to 7 passed the seed-in-install
@@ -339,8 +340,10 @@ on the tracking issue has the test result and the next steps.
     show this, so the static and fake tests passed. ADR-0051 decides the fix
     (reviewer mode, and its record that the stored pod token fails): OpenBao
     runs as its own ServiceAccount, and a ClusterRole grants that account only
-    `create` on `tokenreviews`. The change lands as its own dmf-infra pull
-    request before step 7. It is safe alone on `main`, and it repairs the
+    `create` on `tokenreviews`. The change landed as its own dmf-infra pull
+    request before step 7
+    ([dmfdeploy/dmf-infra#168](https://github.com/dmfdeploy/dmf-infra/pull/168),
+    merged 2026-11-21). It is safe alone on `main`, and it repairs the
     executor login there too.
 
 ## How an administrator approves an operation
@@ -557,10 +560,10 @@ off until the slices it depends on are in.
 
 | Slice | What it delivers | Done when | Depends on |
 |---|---|---|---|
-| A. Audit record | Audit module done: dmfdeploy/dmf-init#55, merged 2026-11-18. In dmf-init: a stdlib-only audit module with a chained, numbered, append-only record, on a node volume that only the executor writes to. Retention is 13 months or 64 MiB, whichever comes first: it trims whole segments and keeps the hash of the last trimmed entry. Tamper and gap detection. A gate refuses a root token when its record can't be written, and a full record never blocks an unseal. Intent entries for the revoker. The installer's first entry records its initial root token (decision 69). The failed-attempt counter lives on the public tier's own small volume. The slim second build target of decision 73 moves to slice D, where the approval service first needs an image. | The retention (13 months, 64 MiB) and the overflow behavior are recorded and tested, including a full record that doesn't block an unseal and a flood of failed attempts that doesn't trim authenticated entries. | None |
+| A. Audit record | Audit module done: dmfdeploy/dmf-init#55, merged 2026-11-18. In dmf-init: a stdlib-only audit module with a chained, numbered, append-only record, on a node volume that only the executor writes to. Retention is 13 months or 64 MiB, whichever comes first: it trims whole segments and keeps the hash of the last trimmed entry. Tamper and gap detection. A gate refuses a root token when its record can't be written, and a full record never blocks an unseal. Intent entries for the revoker. The record's first entry, which decision 69 assigns to the installer, moves to slice D (decision 90). The failed-attempt counter lives on the public tier's own small volume. The slim second build target of decision 73 moves to slice D, where the approval service first needs an image. | The retention (13 months, 64 MiB) and the overflow behavior are recorded and tested, including a full record that doesn't block an unseal and a flood of failed attempts that doesn't trim authenticated entries. | None |
 | C. Modes, name, and CA | Done: dmfdeploy/dmf-env#43, dmfdeploy/dmf-init#56, dmfdeploy/dmf-infra#155 and #156, dmfdeploy/dmf-cms#221, merged 2026-11-18. Four parts in five pull requests (C3 has two) in order, listed below the table. In both modes the install gets one CA, made on the workstation and shared by the console and the page. The CA lasts 730 days (two years). The page detects the Chromium certificate error and shows the guided CA install with a QR code. The cluster's own self-signed CA is replaced for new installs only. | A fresh install in each mode serves a valid certificate under the right name; in LAN mode the fingerprint matches in both places and one CA install covers the console and the page. | The address-change device test (decision 61) |
-| B. Executor identity and catalogue | Seven steps, B0 to B6, listed below the table. They take ten pull requests: B0 to B2 are one each in dmf-infra, and B3 to B5 take seven more in the merge order below (four in dmf-infra, two in dmf-env, one in dmf-init). B6, the dry run, has no pull request. The steps build the executor's identity with no workload, the catalogue and its pinned policies, the standing revoker, the identity verifier, the install path, and a dry run against the fake OpenBao. The ADR-0051 amendment is accepted on #907, and the ADR text is in dmfdeploy/dmfdeploy#944. The steps ship in the seven-step merge order of 2026-11-19, described below the list. State on 2026-11-22: B0 to B2 and merge steps 1 to 4 are merged; steps 5 to 7 are built but not merged, and a marker pull request in dmf-infra merges before step 5. | The executor alone can't finish a root token request. After the install, no path to a root token outside the executor remains in dmf-infra or dmf-env. Drift is refused before the mint; recovery works after a crash at each step; the scan revokes an unrecorded root token, doesn't race an in-flight mint, and a token left by a crash lives 6 minutes at most. | None. It no longer waits for the amendment |
-| D. Page, session, and enrollment | In dmf-init: the public tier, and the slim second build target of decision 73 that the approval service runs from. Sessions are single use and bound to one catalogue entry and its parameters. WebAuthn uses user verification and the relying party ID. The page shows the short code and the catalogue text. Enrollment and removal need an enrolled passkey. The encrypted copy is released only after a verified assertion (decision 42). Rate limits, and a 404 when nothing is pending. It starts with a fixture credential and a fixture copy, so it doesn't wait for WP6. The real encrypted copy then follows the WP6 sandbox design in the operator unseal plan: a key pair from the PRF output, and the enrolled device makes the new copy. | WP5's negative tests; the rate-limit and 404 tests; an enrollment that another LAN device can't take over; a console session that can't add or remove a passkey; a compromised-console test in which the page shows the real operation. | A, B (the catalogue), C. The real encrypted copy depends on the WP6 key-pair device test (decision 37) |
+| B. Executor identity and catalogue | Seven steps, B0 to B6, listed below the table. They take ten pull requests: B0 to B2 are one each in dmf-infra, and B3 to B5 take seven more in the merge order below (four in dmf-infra, two in dmf-env, one in dmf-init). B6, the dry run, has no pull request. The steps build the executor's identity with no workload, the catalogue and its pinned policies, the standing revoker, the identity verifier, the install path, and a dry run against the fake OpenBao. The ADR-0051 amendment is accepted on #907, and the ADR text is in dmfdeploy/dmfdeploy#944. The steps ship in the seven-step merge order of 2026-11-19, described below the list. All of slice B merged by 2026-11-22. | The executor alone can't finish a root token request. After the install, no path to a root token outside the executor remains in dmf-infra or dmf-env. Drift is refused before the mint; recovery works after a crash at each step; the scan revokes an unrecorded root token, doesn't race an in-flight mint, and a token left by a crash lives 6 minutes at most. | None. It no longer waits for the amendment |
+| D. Page, session, and enrollment | In dmf-init: the public tier, and the slim second build target of decision 73 that the approval service runs from. Sessions are single use and bound to one catalogue entry and its parameters. WebAuthn uses user verification and the relying party ID. The page shows the short code and the catalogue text. Enrollment and removal need an enrolled passkey. The encrypted copy is released only after a verified assertion (decision 42). Rate limits, and a 404 when nothing is pending. The executor writes the record's `install` event when it first starts, built from the pre-seed install result (decision 90). It starts with a fixture credential and a fixture copy, so it doesn't wait for WP6. The real encrypted copy then follows the WP6 sandbox design in the operator unseal plan: a key pair from the PRF output, and the enrolled device makes the new copy. | WP5's negative tests; the rate-limit and 404 tests; an enrollment that another LAN device can't take over; a console session that can't add or remove a passkey; a compromised-console test in which the page shows the real operation. | A, B (the catalogue), C. The real encrypted copy depends on the WP6 key-pair device test (decision 37) |
 | E. Executor run | In dmf-init: the executor tier, with login, the per-session key, generate-root with the recovery keys, the recorded accessor, the drift checks, the scoped mint, the revokes, and the audit lines. | WP5's sandbox-lane run and its injected-failure tests; the public tier's server side never holds the recovery keys in clear; the page refuses an executor key that isn't signed by the executor. | A, B, D |
 
 The order is A first, then B, and C once the device tests of decision 61 pass, then D and E. Slice B no longer waits for the ADR-0051 amendment.
@@ -635,8 +638,13 @@ the executor identity
 and the catalogue
 ([dmfdeploy/dmf-infra#158](https://github.com/dmfdeploy/dmf-infra/pull/158)).
 The seven steps below cover B3 to B5. B6, the dry run, has no pull request of
-its own in this table; the live end-state test described in decision 94 takes
-its place until step 7 opens.
+its own in this table; the live end-state tests of 2026-11-21 and 2026-11-22
+(decision 94) took its place.
+
+The design order of B0 to B2 is B0 first, because the other steps use the test
+fake. What merged differs: the catalogue (dmf-infra#158, 2026-11-18) and the
+executor identity (dmf-infra#159, 2026-11-19) merged before the test fake
+(dmf-infra#157, 2026-11-19).
 
 | Step | Maps to | Repository | Content | Why it's safe alone | State |
 |---|---|---|---|---|---|
@@ -644,14 +652,17 @@ its place until step 7 opens.
 | 2 | B4 | dmf-infra | The verifier's code and tests. The existing checks keep running. The new checks that fail before activation (the `generate-root` holders) don't run yet. | Today's checks still run, and the new ones wait for step 7. | Merged, [dmfdeploy/dmf-infra#161](https://github.com/dmfdeploy/dmf-infra/pull/161) |
 | 3 | B5, dmf-env part | dmf-env | A `seed-install` command that seeds OpenBao only. The AWX role stays the single writer of the AWX key. The wrappers pass `openbao_install_seed_command`. The temporary root helper and the post-install seed path stay. | The current dmf-infra ignores the extra variable, and the old seed path still runs. | Merged, [dmfdeploy/dmf-env#44](https://github.com/dmfdeploy/dmf-env/pull/44) |
 | 4 | B5, install path | dmf-infra | The install seeds from the command. Playbooks 106 and 120 retire. `ops-admin` keeps `generate-root`, and the revoker stays stopped. | dmf-env already passes the command. The old post-install seed still works, because the revoker is stopped and `ops-admin` still holds `generate-root`, which OpenBao 2.6 and later require. Seeding twice is safe: every write is a no-op, is skipped, or errors. | Merged, [dmfdeploy/dmf-infra#171](https://github.com/dmfdeploy/dmf-infra/pull/171) |
-| 5 | B5, dmf-init part | dmf-init | The post-install `seed-bao` step goes. The Manage "Upgrade in place" action stays. A fresh dmf-init clone takes `main`, so the merge order protects it; a cached checkout is protected by the capability guard that this step ships (see the section below the list). It needs the dmf-init fix that gives the upgrade-in-place script test a provider merged first. | The install already seeds, once step 4 is in. | Built; no pull request yet |
-| 6 | B5, dmf-env part | dmf-env | The temporary root helper and the post-install seed path go. `upgrade-in-place` loses only its seed stage and stays as the upgrade path (decision 93). | Step 5 leaves no caller, once it is in. | Built; no pull request yet |
-| 7 | B5, activation | dmf-infra | `ops-admin` loses `generate-root`. The revoker starts, with a pause and resume around the install, the rescue rule, and the `absent()` alert clause. The new verifier checks run. | Every temporary-root path is gone, and `ops-admin` no longer holds `generate-root`. | Built; no pull request yet |
+| 5 | B5, dmf-init part | dmf-init | The post-install `seed-bao` step goes. The Manage "Upgrade in place" action stays. A fresh dmf-init clone takes `main`, so the merge order protects it; a cached checkout is protected by the capability guard that this step ships (see the section below the list). It needs the dmf-init fix that gives the upgrade-in-place script test a provider merged first. | The install already seeds, once step 4 is in. | Merged on 2026-11-22, [dmfdeploy/dmf-init#60](https://github.com/dmfdeploy/dmf-init/pull/60) |
+| 6 | B5, dmf-env part | dmf-env | The temporary root helper and the post-install seed path go. `upgrade-in-place` loses only its seed stage and stays as the upgrade path (decision 93). | Step 5 leaves no caller, once it is in. | Merged on 2026-11-22, [dmfdeploy/dmf-env#47](https://github.com/dmfdeploy/dmf-env/pull/47) |
+| 7 | B5, activation | dmf-infra | `ops-admin` loses `generate-root`. The revoker starts, with a pause and resume around the install, the rescue rule, and the `absent()` alert clause. The new verifier checks run. | Every temporary-root path is gone, and `ops-admin` no longer holds `generate-root`. | Merged on 2026-11-22, [dmfdeploy/dmf-infra#174](https://github.com/dmfdeploy/dmf-infra/pull/174) |
 
-Each step depends on the one before it. A fresh dmf-init clone takes `main`, so
-the order of the merges protects it. dmf-init also reuses cached repositories and
-allows refs other than `main`, so a cached checkout is protected by the
-capability guard. Reversing a pair breaks or skips seeding:
+Each step was designed to depend on the one before it. Step 3 merged before
+step 2: dmfdeploy/dmf-env#44 on 2026-11-20 at 12:31 UTC, and
+dmfdeploy/dmf-infra#161 at 22:17 UTC. That was safe, because the current
+dmf-infra ignores the extra variable that step 3 passes. A fresh dmf-init clone
+takes `main`, so the order of the merges protects it. dmf-init also reuses
+cached repositories and allows refs other than `main`, so a cached checkout is
+protected by the capability guard. Reversing a pair breaks or skips seeding:
 
 - **Steps 4 and 5 reversed:** dmf-init no longer seeds after the install, and the
   install doesn't seed yet, so a fresh install skips the seed.
@@ -671,16 +682,18 @@ Two fixes merge before the steps that build on them:
   gives those eight playbooks a longer limit, and step 6 is built on it. Without
   it, an upgrade in place still stops at 900 seconds.
 
-### Remaining order, and no earlier environments
+### The marker pull request, and no earlier environments
 
-Steps 1 to 4 and three fixes have merged: the dmf-init test provider
-fix, the dmf-env time limit fix, and the AWX wake fix. The merges that remain go
-in this order:
-
-1. The marker pull request in dmf-infra.
-2. Step 5.
-3. Step 6.
-4. Step 7.
+Steps 1 to 7 and the fixes that precede them merged on 2026-11-22 or earlier:
+the dmf-init test provider fix
+([dmfdeploy/dmf-init#59](https://github.com/dmfdeploy/dmf-init/pull/59)), the
+dmf-env time limit fix
+([dmfdeploy/dmf-env#46](https://github.com/dmfdeploy/dmf-env/pull/46)), and the
+AWX wake fix
+([dmfdeploy/dmf-infra#172](https://github.com/dmfdeploy/dmf-infra/pull/172)).
+The marker pull request merged between steps 4 and 5
+([dmfdeploy/dmf-infra#173](https://github.com/dmfdeploy/dmf-infra/pull/173),
+2026-11-22).
 
 The marker pull request adds `k3s-lab-bootstrap/install-capabilities.txt`, where
 dmf-infra declares what its install provides. The first non-comment line is
@@ -822,15 +835,8 @@ Slice A is dmfdeploy/dmf-init#55.
 3. **The device results** listed in the device test section, before the
    sandbox rollout.
 4. **The order of the device tests** (decision 61): the address-change test
-   runs before slice C.
+   runs before slice C. It passed on 2026-11-18.
 5. **Console login with the enrolled passkeys** comes later, outside WP5
    (decision 63), tracked in [#936](https://github.com/dmfdeploy/dmfdeploy/issues/936).
 6. **Losses mean a rebuild:** losing every enrolled passkey, or the workstation
    with the recovery passphrase (decision 64).
-7. **Slice B's remaining work, in order:**
-   1. The dmf-infra pull request that makes reviewer mode the default
-      (decision 94), with a test that fails when a default install would write
-      the stored-token config.
-   2. A rerun of the live end-state test on the final branches, with that
-      change included.
-   3. The marker pull request, then steps 5 to 7 of the merge order, each opened after a sequence check.
