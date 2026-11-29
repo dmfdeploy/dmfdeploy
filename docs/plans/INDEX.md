@@ -8,18 +8,18 @@ replaced by a named successor; **historical** = point-in-time / frozen /
 shelved, kept for provenance.
 
 
-## Active (6)
+## Active (7)
 
 - [staying-current-plan](staying-current-plan.md) — 2026-11-25
+- [operator-unlock-wp5-wp9-build-plan](operator-unlock-wp5-wp9-build-plan.md) — 2026-11-18
 - [dmf-maintainable-codebase-plan](dmf-maintainable-codebase-plan.md) — 2026-11-14
 - [eso-kubernetes-auth-migration-plan](eso-kubernetes-auth-migration-plan.md) — 2026-11-07
 - [operator-unlock-tier2-plan](operator-unlock-tier2-plan.md) — 2026-11-07
 - [openbao-approle-credential-lifecycle-plan](openbao-approle-credential-lifecycle-plan.md) — 2026-10-26
 - [dmf-internal-ansible-collection-source-plan](dmf-internal-ansible-collection-source-plan.md) — 2026-05-29
 
-## Draft (4)
+## Draft (3)
 
-- [operator-unlock-wp5-wp9-build-plan](operator-unlock-wp5-wp9-build-plan.md) — 2026-11-18
 - [dmf-closed-loop-assurance-pattern-plan](dmf-closed-loop-assurance-pattern-plan.md) — 2026-10-21
 - [dmf-facility-console-born-inventoried-env-surfacing-plan](dmf-facility-console-born-inventoried-env-surfacing-plan.md) — 2026-10-21
 - [dmf-media-workload-design-canvas-plan](dmf-media-workload-design-canvas-plan.md) — 2026-10-20
