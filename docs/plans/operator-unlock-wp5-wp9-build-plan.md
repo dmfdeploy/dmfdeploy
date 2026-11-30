@@ -464,9 +464,15 @@ decision 110.
      the new passkey's copy, and no step released that copy. The first request
      holds the verified assertion and no copy. After the assertion verifies, the
      service answers with that approver's own copy, so decision 42 stands: a copy
-     is released only after a verified assertion. The second request posts the
-     new copy, with no assertion, into the enrollment's transaction (G1), which
-     still checks the registry version under the state lock (case 24). The
+     is released only after a verified assertion. The same answer holds a
+     one-time secret of 32 random bytes. The second request posts the new copy,
+     with no assertion and with that secret, into the enrollment's transaction
+     (G1), which still checks the registry version under the state lock (case 24).
+     The service compares the secret in constant time and accepts it once, so
+     another holder of the session link can't post a copy of its own between the
+     two requests. The secret follows the page's rules for every secret: it never
+     reaches a URL, a log or storage. The operator chose it over a second
+     assertion, which adds a prompt. The
      operator rejected releasing the copies at `begin`, because that breaks
      decision 42. A small dmf-init pull request, D7a, carries the change.
 112. **The console shows no second-passkey recommendation (D9).** This amends
@@ -996,7 +1002,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 | D5 | [G1](#transaction-protocol-g1), [G5](#service-to-owner-channel-g5) | Idempotent append, job graph, entry points start with their configuration | 3 and 3, plus build files; 170 and 170 | The launcher image keeps its name, tags and digest output |
 | D6 | [G11](#purpose-semantics-g11), [G4](#limits-and-the-uniform-refusal-g4) | Rows that name D6, on both listeners | 4 and 2; 450 and 450 | The launcher's `create_app` isn't touched |
 | D7 | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), [G9](#bootstrap-confidentiality-g9), [G11](#purpose-semantics-g11) | Rows that name D7; the fingerprint at a later enrollment ([G3](#copy-design-g3), decision 109) | 3 and 3; 500 and 500 | None |
-| D7a | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), [G11](#purpose-semantics-g11) | Row 44, with rows 24 and 28 | 2 and 2; 150 and 250 | None until D8's page calls it |
+| D7a | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), [G11](#purpose-semantics-g11) | Rows 44 and 45, with rows 24 and 28 | 2 and 2; 150 and 250 | None until D8's page calls it |
 | D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only; the console shows no recommendation | 4 and 3; 250 and 200 | None |
 | D10 | [G5](#service-to-owner-channel-g5), [G12](#deployment-objects-d10) | Rendered manifests (see "Deployment objects") | 8; 380 and 230 | The record volume keeps one writer |
@@ -2008,11 +2014,15 @@ enrolled device decrypts its own copy only after a verified assertion, and it
 makes the new passkey's copy from what it decrypts. `begin` releases no copy, so
 `finish` of `enroll-approve` takes two requests. The first holds the verified
 assertion and no copy. After the assertion verifies, the service answers with
-that approver's own copy, as decision 42 requires. The page has already run the
+that approver's own copy, as decision 42 requires, and a one-time secret of 32
+random bytes. The page has already run the
 four checks above before it signed `enroll-approve`. It decrypts the copy with
 the PRF output of that assertion and makes the new copy from it. The second
-request posts the new copy with no assertion, into the enrollment's transaction
-(G1). The service still checks the registry version under the state lock
+request posts the new copy with no assertion and with the secret, into the
+enrollment's transaction (G1). The service compares the secret in constant time
+and accepts it once, so another holder of the session link can't post a copy of
+its own between the two requests. The page keeps the secret in memory only, as
+it keeps the PRF output. The service still checks the registry version under the state lock
 (case 24), and it checks the layout and the length of the copy and nothing else
 about it. It refuses the second request unless the first released a copy to this
 session. It also refuses it after the session expires, from another session, and
@@ -2047,6 +2057,11 @@ against a changed registry version. A replay of the first request is refused
   request with no released copy, after expiry, from another session, or against
   a changed registry version is refused, and the registry doesn't change. A
   replay of the first request is refused (case 44).
+- **The one-time secret:** a second request from another holder of the session
+  link, without the secret or with a wrong one, is refused, the registry doesn't
+  change, and the enrolled device's own second request still succeeds. A second
+  use of the secret is refused. A log capture over a full later enrollment never
+  holds the secret (case 45).
 - **Altered ciphertext:** a flipped bit in the version, `enc`, the ciphertext or
   the tag, a truncated copy, an extended copy and a copy under another
   credential ID each fail to decrypt. A version other than `0x01` and a length
@@ -2603,6 +2618,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 42 | The warning shows for one passkey, for unknowns only, and for two passkeys in one claimed group. It clears for two explicitly claimed groups. The install still completes | D8, D11 |
 | 43 | The console shows nothing while its value is off. Session start sends an entry name only. After D12, a second enrollment and a removal work through the deployed console | D9, D12 |
 | 44 | A later enrollment's `finish` takes two requests. The first, with a verified assertion and no copy, gets the approver's own copy, and no earlier call returns one. The second posts the new copy with no assertion and commits. A second request with no released copy, after expiry, from another session, or against a changed registry version is refused, and a replay of the first request is refused | D7a |
+| 45 | Between the two requests, another holder of the session link sends the second request without the one-time secret or with a wrong one: refused, the registry doesn't change, and the enrolled device's own second request still succeeds. A second use of the secret is refused. The secret never reaches a URL, a log or storage | D7a |
 
 Drift, injected-failure, scoped-token and executor-identity tests are slice E's.
 D leaves the `recipient` field, the empty executor-key field, the internal
