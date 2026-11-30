@@ -783,7 +783,7 @@ sections of the plan that fix one contract, with the tests that prove it. This
 page fixes the order, the gates, the case table, and the two design records that
 open point 1 of the build plan asks for (the session message and the
 cross-device flow). It also fixes two records of the table below, the catalogue
-reader (G7) and the transaction protocol (G1). Each design record is reviewed and approved before the pull request
+reader (G7), the transaction protocol (G1), and limits and the uniform refusal (G4). Each design record is reviewed and approved before the pull request
 that needs it starts.
 
 Each pull request is safe alone on the `main` of the moment it merges, and
@@ -837,10 +837,10 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 |---|---|---|---|---|
 | D1 | None. G11 adds its purpose vectors in its own pull request | Vectors below, each refused class | 2 and 2; 200 and 300 | None break |
 | D2 | G7, fixed in [Catalogue reader (G7)](#catalogue-reader-g7) | G7's vectors, with the real ConfigMap layout | 2 and 2; 200 and 250 | None |
-| D3 | [G1](#transaction-protocol-g1), G4 | The state, limit and crash tests of G1 and G4 | 3 and 2; 450 and 450 | A second process on the state volume refuses to start |
+| D3 | [G1](#transaction-protocol-g1), [G4](#limits-and-the-uniform-refusal-g4) | The state, limit and crash tests of G1 and G4 | 3 and 2; 450 and 450 | A second process on the state volume refuses to start |
 | D4 | G6, G11, O8 | Rows that name D4, with byte-level vectors | 4 and 3; 450 and 450 | None |
 | D5 | [G1](#transaction-protocol-g1), G5 | Idempotent append, job graph, entry points start with their configuration | 3 and 3, plus build files; 170 and 170 | The launcher image keeps its name, tags and digest output |
-| D6 | G11, G4 | Rows that name D6, on both listeners | 4 and 2; 450 and 450 | The launcher's `create_app` isn't touched |
+| D6 | G11, [G4](#limits-and-the-uniform-refusal-g4) | Rows that name D6, on both listeners | 4 and 2; 450 and 450 | The launcher's `create_app` isn't touched |
 | D7 | [G1](#transaction-protocol-g1), G3, G9, G11 | Rows that name D7 | 3 and 3; 500 and 500 | None |
 | D8 | G3, G11, O1, and the key-pair device test | Cross-language vectors; page rows; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only | 4 and 3; 250 and 200 | None |
@@ -1302,18 +1302,164 @@ fixture's bytes.
 - **Second process:** a second service on the same state volume refuses to
   start.
 
+### Limits and the uniform refusal (G4)
+
+This record fixes what the public listener answers, which requests a limit
+may touch, and how long a session lives. It uses the numbers of decision 100
+unchanged, the `404` rule of decision 101, and the sessions that the public
+tier holds (decision 102). The rules are the same in LAN mode and in public
+mode. The internal listener keeps its own answers (cases 12, 17 and 18), and no
+limit applies to it.
+
+**The uniform refusal.** It is one fixed response: status `404`, the same
+headers and the same body bytes, whatever the path, the method or the reason.
+The public listener sends only three kinds of response:
+
+1. **The uniform refusal.** It is the answer to everything that the next two
+   items don't cover.
+2. **The page's static files,** with `200`, while at least one session or
+   bootstrap record is live. This tells an outsider that something is pending,
+   as "Public mode" states. It doesn't name the session.
+3. **A successful session call,** with `200`: a call that names a live
+   session, is valid for its state and passes every check.
+
+So no `400`, `401`, `403`, `405`, `409`, `413` or `429` leaves the public
+listener. An expired, used, unknown or earlier-start session, a failed
+assertion, a wrong code, an oversize body, a wrong method and a paused source
+all get the same bytes. `409 executor_unavailable` is the internal listener's
+answer to the console (case 12). The response time isn't uniform: a request
+that does no work is answered sooner. Timing tells a client only whether its
+own request named a live session, which it can't do without the session ID,
+and holding the ID already shows the session through a successful `begin`.
+
+**The order of the checks** on the public listener:
+
+1. Nothing is live: the uniform refusal, without reading the body and without
+   counting a failure.
+2. A `GET` of a static file: `200`. Any other request outside the session
+   calls: the uniform refusal, and no failure is counted.
+3. A session call that isn't a `POST`, or has a body over 16 KiB: the uniform
+   refusal, without reading past the first 16 KiB. If its source or the whole
+   listener is paused, no failure is counted. Otherwise it is a counted
+   failure.
+4. The call names no live session: the same as step 3. The uniform refusal,
+   counted only if neither its source nor the listener is paused.
+5. The call names a live session: no limit applies. The service runs the
+   call's checks. A pass gets its `200`. A fail gets the uniform refusal, is
+   counted for that session only, and leaves the session as it was, except that
+   a wrong bootstrap code counts toward the ten that burn the record (decision
+   98).
+
+**What a limit touches.** A limit touches only the session calls of steps 3
+and 4 on the public listener: a wrong method, an oversize body, or a call that
+names no live session. A wrong-method or oversize call is in step 3 even if it
+names a live session. Each of these calls fails whatever the limit does, so a
+limit changes no answer. It only saves the work of the call and the counter's
+write. A limit never touches the static files, the internal listener or a
+`POST` of at most 16 KiB that names a live session (step 5). Without that last
+rule, a flood from the administrator's address would pause the administrator's
+own valid assertion.
+
+**The limits,** with the numbers of decision 100. A failure counts here only
+in step 3 or 4 above.
+
+- **Per source.** The source is the client address that the service sees
+  (G12 fixes which address that is). When a source has 5 counted failures in
+  the last 10 minutes, it is paused for 1 second. Each further counted failure
+  doubles the pause, to at most 30 seconds. A paused source's calls aren't
+  counted, so its next counted failure comes after the pause ends. When fewer
+  than 5 counted failures remain in the last 10 minutes, the next pause starts
+  again at 1 second.
+- **Global.** When the whole listener has more than 60 counted failures in the
+  last minute, each further counted failure pauses every source for 1 second.
+  So the listener counts at most 60 failures in a minute, plus one a second
+  beyond that.
+- **The counter.** Every counted failure, and every failure on a live session,
+  goes to the failed-attempt counter of slice A, never to the audit record. Its
+  ring keeps the last 1,000 (case 14).
+- **The bootstrap code.** Ten wrong codes burn the record, whatever their
+  source (decision 98).
+
+The service decides whether a failure counts, records it and updates both
+pauses under one lock, so two calls at once can't both slip past a pause that
+the first of them starts.
+
+The limit state lives in the service's memory, like the sessions, and a
+restart clears it. The per-source table holds only sources with a counted
+failure in the last 10 minutes, and the global pause bounds those to about
+1,200 entries. An attacker who changes addresses reaches only the global pause.
+
+**The bound on a shared or translated address.** A limit adds no delay and no
+refusal to a step 5 call. So a flood from the
+administrator's own address, or from any other, can't make a limit refuse or
+delay the administrator's valid assertion. The flood's own calls fail as they
+would without it, and a flood of bad assertions on a live session doesn't end
+the session (case 13). What no limit here bounds is capacity: a flood big
+enough to use up the listener's connections or processor slows or denies
+every client alike. The session's lifetime limits how long one session can be
+held up. After it ends, the administrator starts a new session from the
+console.
+
+Someone who holds the session link can send failed calls on that session
+without a pause until the session ends. Each one costs one parse of at most
+16 KiB and one signature check, and adds a line to the counter's ring, never
+to the record.
+
+**Session lifetime.** A session lives 10 minutes from its creation, and its
+`expires_at` is the creation time plus 600 seconds. Nothing extends it. It ends
+when it expires, when its call succeeds and uses it, or when the service
+restarts. A failed call doesn't end it. A bootstrap record also expires after
+10 minutes (decision 98), or ends when it is done or burned. An ended session
+or record is the same as an unknown one: the uniform refusal.
+
+**Tests.** D3 tests the limit and lifetime rules with an injected clock. D6
+tests the answers on the listener. Each expected value is a literal.
+
+- **Per-source pause:** 4 counted failures within 10 minutes cause no pause.
+  The fifth to the tenth cause pauses of 1, 2, 4, 8, 16 and 30 seconds, and
+  the eleventh causes 30 again. Calls during a pause aren't counted, whether they
+  name an unknown session, use a wrong method or carry an oversize body, and
+  the same holds during the global pause. Once the
+  failures age past 10 minutes, the next pause is 1 second.
+- **Global pause:** 60 counted failures in a minute from 60 sources cause no
+  pause. One more pauses every source for 1 second. After a quiet minute,
+  nothing is paused.
+- **A flood that shares the administrator's source:** from one address,
+  1,000 calls with unknown session IDs and 1,000 bad assertions on the live
+  session. The administrator's valid assertion from the same address then
+  succeeds with no added wait, the session was still `pending` before it, the
+  record didn't grow, and the counter's ring holds 1,000 entries.
+- **A flood from another source:** the same flood from a second address, and
+  from 100 rotating addresses. The administrator's valid assertion from the
+  first address succeeds with no added wait. The administrator's address
+  isn't paused by the other source's failures, only by the global pause.
+- **Lifetime:** a session is live 599 seconds after its creation and unknown at
+  600. 100 failed assertions don't end it. A success ends it, and a second
+  `finish` gets the uniform refusal.
+- **Bootstrap code:** 9 wrong codes leave the record open. The tenth burns it,
+  from any mix of sources, and the right code then gets the uniform refusal.
+- **One refusal:** with nothing live, every path and method. Then, with a
+  session live, an unknown, an expired, a used and an earlier-start session, a
+  failed assertion, a wrong code, an oversize body, a wrong method and a call
+  from a paused source. Each gets the same status, headers and body bytes as
+  the literal. Both modes.
+- **Only three kinds of answer:** with a session live, every session call and
+  method in every session state gets either the uniform refusal or a
+  successful `200`, and only a static file gets any other `200`.
+
 ### Design records
 
 Each record holds the properties and tests below, written before the pull
-request that needs it starts. This page designs G7 in "Catalogue reader (G7)"
-and G1 in "Transaction protocol (G1)", and doesn't design the others.
+request that needs it starts. This page designs G7 in "Catalogue reader (G7)",
+G1 in "Transaction protocol (G1)", and G4 in "Limits and the uniform refusal
+(G4)", and doesn't design the others.
 
 | # | Record | Required properties | Tests | Gates |
 |---|---|---|---|---|
 | G1 | Audit and state transaction protocol | Separates a definite rejection from an unknown outcome. Fences in-flight work across restarts. Serializes query and append. Appends once per request ID and refuses the same ID with a changed payload. Survives retention. Publishes the registry and copies atomically, or recovers at start before serving. The last passkey is never removed. Fixed in [Transaction protocol (G1)](#transaction-protocol-g1) | A delayed append, a lost reply, owner and service crashes at each boundary, a duplicate ID with another payload, two simultaneous enrollments, two simultaneous removals, an enrollment that adds exactly one copy and leaves the others byte-identical | D3, D5, D7 |
 | G2 | The `install` entry | Moved to slice E (decision 97) | Slice E's | None in slice D |
 | G3 | WP6 copy design (decision 37) | Freezes the PRF salt and its version, the derivation labels, X25519 with the approved P-256 fallback, the HKDF and cipher suite, the associated data, the copy serialization, and cross-language vectors. It also says what makes the binding check meaningful, because the server can't see a ciphertext's recipient. G11 must agree with it | Vectors for each item. A missing PRF result, a substituted key or recipient, altered ciphertext, replay, a stale registry version, races | D7, D8 |
-| G4 | Limits and the uniform refusal | Which responses may differ from the uniform `404`, with the precedence. Which endpoints a limit may affect. A bound on the harm to a shared or translated address, and the session lifetime | A flood that shares the administrator's source, and a flood from another source | D3, D6 |
+| G4 | Limits and the uniform refusal | Which responses may differ from the uniform `404`, with the precedence. Which endpoints a limit may affect. A bound on the harm to a shared or translated address, and the session lifetime. Fixed in [Limits and the uniform refusal (G4)](#limits-and-the-uniform-refusal-g4) | A flood that shares the administrator's source, and a flood from another source | D3, D6 |
 | G5 | Service-to-owner channel | Named identities and audiences, a route-by-route authorization, no caller-supplied actor or event type, token review with rotation, the RBAC to mint and port-forward. One in-process mutex and one volume lock, and a rollout that never runs two writers | Calls from an unauthorized pod; selectors checked against the workloads that actually exist | D5, D10 |
 | G6 | Registration and PRF evidence | The device experiment that shows an authenticator withholds PRF output without user verification (decision 44), with its pass and fail evidence. `topOrigin` absent, `crossOrigin` handled alike in both ceremonies, the allowed backup-flag combinations, and the rules for attested and extension data | The experiment on each supported device, and a negative test for each rule | D4, D8 |
 | G7 | Catalogue reader | The mapping from a role-relative `policy_file` to the ConfigMap's basename, with collision and traversal refusal. The YAML parser and its dependency. Duplicate keys, defaults, schema fields and types, malformed names. Which bytes the page displays (the parsed text) and which bytes the digest covers (the file). Fixed in [Catalogue reader (G7)](#catalogue-reader-g7) | Missing, default and unknown values, and the real ConfigMap layout | D2 |
