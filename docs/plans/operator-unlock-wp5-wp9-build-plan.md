@@ -1632,10 +1632,24 @@ seconds, which is also an unknown outcome.
 the owner's port only from pods in `dmf-approval` with the service's label.
 Token review is the authorization, and the policy narrows who can try. Anyone
 who can make a pod run as one of these service accounts, or make a token for
-one, can call as it. So D10 makes sure that no workload's account can
-`create` pods in `openbao` or `dmf-approval`, `create` tokens for the three
-accounts, or use `pods/portforward` or `pods/exec` there. Only cluster
-administrators and the cluster's own controllers can.
+one, can call as it. The paths there are many, among them a resource that
+produces pods, a token Secret and an ephemeral container, and a list of them
+is easy to leave short. So the property is stated once: no subject outside
+this allowlist holds a right, at any scope, that reaches a token of the three
+accounts or a pod in `openbao` or `dmf-approval` that runs as one of them. The
+property covers rights granted through the Kubernetes API. Root on a node is
+outside it, because the lane accepts local root access to the node as a known
+risk (the scope of the [operator unseal plan](operator-unlock-tier2-plan.md),
+and "Residual risks").
+
+| Allowed subject | Why |
+|---|---|
+| Cluster administrators | They install and operate the cluster and hold every right anyway. The installer runs as one |
+| The cluster's own controllers | They turn Deployments and Jobs into pods, and fill token Secrets. Without them no pod runs |
+| The nodes' kubelets | A kubelet requests the projected token for each pod it runs |
+
+The three accounts hold no right in those namespaces. Their one right is
+`create` on `tokenreviews`, which reaches no token or pod.
 
 **The installer's mint and port-forward.** The installer runs with the
 install's administrator credential, which can already mint a token and
@@ -1673,10 +1687,10 @@ bytes.
   checked against the workloads that actually exist in the cluster, so each
   selects only the pods it names. A workload added later by someone else is
   caught.
-- **D10, rights:** the subjects that can create pods, create tokens for the
-  three accounts, or port-forward or exec in both namespaces are listed, and
-  the list holds only cluster administrators and the cluster's own
-  controllers.
+- **D10, rights:** every subject that holds a right, at any scope, that
+  reaches a token of the three accounts or a pod in either namespace that runs
+  as one, is on the allowlist. A test account given only `create` on Secrets in `dmf-approval`
+  makes the test fail, and so does one given only `create` on Deployments.
 - **D12, calls from an unauthorized pod:** a pod in another namespace, and a
   pod in `dmf-approval` that runs as another account, each fail to append, and
   the record is unchanged.
