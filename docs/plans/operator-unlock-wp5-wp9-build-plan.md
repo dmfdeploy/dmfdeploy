@@ -575,6 +575,13 @@ and none of them uses "copy", "bind", "assertion" or "PRF". The brackets name
 the plan's source for each point. A point from the device sitting of
 2026-11-30 that the plan doesn't hold says "not in the plan".
 
+**A screen says only what the page can know.** A screen states a cause, a
+result or a time only where the page has evidence of its own: its own state, its
+own result from the device, or an answer that the table of feeds names. No screen
+says that nothing changed unless a cited case guarantees it. Where nothing backs a
+statement, the table of feeds says "no route", and the open points list it as a
+question for the operator.
+
 ### What the administrator needs to know
 
 - **A fingerprint** is a short code that a screen works out from something, such
@@ -613,19 +620,22 @@ of feeds).
 | F1. First enrollment, installer | "Open this address on your device and enter this code. The code appears only here." | Open the address on the device | "Waiting for a passkey on your device. This session ends in 10 minutes." | "The first passkey is enrolled." | W1, W2 |
 | F2. Enter the code (page) | "Enter the code from the installer." | Type the 8 characters and tap "Continue" | "Checking the code." | F3 | W1 |
 | F3. Create the passkey (page, new device) | "This device will keep a passkey. You can change its name." The field holds the proposal, for example "iPad, Chrome" | Tap "Create passkey" and confirm with the screen lock | "Making the passkey. Confirm with your screen lock when asked." | F4 | W3 to W8 |
-| F4. Compare (page, new device) | "The installer must show these 16 characters: ABCD EFGH JKLM NPQR." | Compare. Tap "Cancel" if they differ | "Waiting for you to confirm in the installer. This session ends in 10 minutes." A "Cancel" button stays visible | F6 | W9 |
-| F5. Compare and confirm (installer) | "Your device shows 16 characters. Do they match these?" | Answer "Yes, they match" or "No, cancel" | "Confirming." | "The first passkey is enrolled." | W9, W12, W16 |
-| F6. Done (page, new device) | "This passkey is enrolled. It can approve from now on." | None. The screen holds this message, the second-passkey warning if it applies, and nothing else | None | None | None |
+| F4. Compare (page, new device) | "Check that the installer shows these 16 characters: ABCD EFGH JKLM NPQR." | Compare. Tap "Cancel" if they differ | "Confirm in the installer. The installer shows whether the passkey was enrolled. A session lasts 10 minutes." A "Cancel" button stays visible | F6, once a route tells the page (no route today). Until then the page stays here | W9 |
+| F5. Compare and confirm (installer) | "Does your device show these 16 characters?" | Answer "Yes, they match" or "No, cancel" | "Confirming." | "The first passkey is enrolled." | W9, W12, W16 |
+| F6. Done (page, new device). No route today | "This passkey is enrolled. It can approve from now on." | None. The screen holds this message, the second-passkey warning if it applies, and nothing else | None | None | None |
 | L1. Add a passkey (page, new device) | "This device will keep a passkey. You can change its name." The field holds the proposal | Tap "Create passkey" and confirm with the screen lock | "Making the passkey. Confirm with your screen lock when asked." | L2 | W3 to W8 |
-| L2. Compare (page, new device) | "The approving device must show these 16 characters: ABCD EFGH JKLM NPQR." | Wait for the approving device. Tap "Cancel" if they differ | "Waiting for the approving device. This session ends in 10 minutes." A "Cancel" button stays visible | L6 | W9, W10 |
-| L3. Compare (page, approving device) | "The new device shows 16 characters. Do they match these?" | Tap "They match" or "They differ, cancel" | Before the 16 characters show: "Getting the new passkey's details." The page fetches them once and keeps them ("Copy design (G3)") | L4 | W9, W10, W11 |
+| L2. Compare (page, new device) | "Check that the approving device shows these 16 characters: ABCD EFGH JKLM NPQR." | Wait for the approving device. Tap "Cancel" if they differ | "Approve on the other device. That device shows whether the passkey was added. A session lasts 10 minutes." A "Cancel" button stays visible | L6, once a route tells the page (no route today). Until then the page stays here | W9, W10 |
+| L3. Compare (page, approving device) | "Does the new device show these 16 characters?" | Tap "They match" or "They differ, cancel" | Before the 16 characters show: "Getting the new passkey's details." The page fetches them once and keeps them ("Copy design (G3)") | L4 | W9, W10, W11 |
 | L4. Approve (page, approving device) | "Approve the new passkey on the other device." | Tap "Approve" and confirm with the screen lock | "Adding the new passkey. Keep this page open." | L5 | W11, W12, W16 |
 | L5. Done (page, approving device) | "The new passkey was added. It can approve from now on." | None. The screen holds this message, the second-passkey warning if it applies, and nothing else | None | None | None |
-| L6. Done (page, new device) | "This passkey is enrolled. It can approve from now on." | None. The screen holds this message, the second-passkey warning if it applies, and nothing else | None | None | None |
+| L6. Done (page, new device). No route today | "This passkey is enrolled. It can approve from now on." | None. The screen holds this message, the second-passkey warning if it applies, and nothing else | None | None | None |
 | R1. The list (page, approving device) | "These passkeys are enrolled. Choose the one to remove." Each entry shows its label and date, and the approving device's own entry is in the list | Tap one entry | "Loading the passkeys." | R2 | W2, W13 |
 | R2. Remove (page, approving device) | "Remove Anna's iPad, added 12 Nov 2026? It can no longer approve anything. It has already seen the recovery keys during earlier approvals, and removing it doesn't change them." (decision 81) | Tap "Remove" and confirm with the screen lock | "Removing the passkey. Keep this page open." | "The passkey was removed." The second-passkey warning shows below it if it applies ("The second-passkey warning") | W11, W12, W13, W16 |
 
-L5 and L6 and F6 clear everything else at once, as fault 6 requires.
+L5 and L6 and F6 clear everything else at once, as fault 6 requires. F6 and L6
+need a route that tells the new device its enrollment's result, and none exists
+(the table of feeds). Until one does, the new device stays on F4 or L2, which
+points to the other device for the result.
 
 ### When something goes wrong
 
@@ -642,19 +652,19 @@ claims none. A message never shows a code, a session ID or a credential ID.
 |---|---|---|---|
 | W1 | The code step is refused. The cause may be a wrong, used or burned code or an ended session, and the page can't tell which [cases 29 and 33, "First enrollment (decision 98)", "Limits and the uniform refusal (G4)"] | "That code didn't work. It may be wrong or already used, or the session may have ended. Check it and try again. After ten wrong codes, run the installer again for a new code." | Retype, or run the installer again |
 | W2 | The page's own clock shows that more than 10 minutes have passed since it opened the link, so the session has ended, since it started before the link was opened [decision 100, case 3]. A refusal without that evidence gets W12 | "This session has ended. A session lasts 10 minutes. Start a new one." | Start a new session from the console, or the installer |
-| W3 | Another device registered first, or the registration was refused [cases 30 and 31] | "This didn't work. Someone else may have used this code first. If the installer doesn't show your 16 characters, cancel there and start again." | Cancel in the installer and rerun |
-| W4 | No output for the passkey's key [case 35] | "This passkey can't protect the recovery keys, so it wasn't saved. Try another device or browser." | Use another device |
-| W5 | A result that isn't a passkey on this device [case 36, decision 104] | "Use a passkey on this device. Security keys and a phone nearby aren't accepted here." | Create the passkey on this device |
-| W6 | An algorithm other than ES256 [decision 106] | "This device made a passkey of a type that isn't accepted. Try another device or browser." | Use another device |
-| W7 | A device without the PRF feature [decision 106] | "This device can't use a passkey to protect the recovery keys. Try another device or browser." | Use another device |
-| W8 | The first create tap does nothing on Samsung Internet ("Device test, 2026-11-30", "The PRF output before bind") | "Nothing happened. Close the browser completely, open the link again and tap 'Create passkey' once more." | Restart the browser and reopen the link. A new session may be needed |
-| W9 | The 16 characters differ [decision 109, case 32] | "The 16 characters differ. Cancel. Someone else may have made a passkey. Nothing was saved." | Cancel on every screen |
-| W10 | A binding that doesn't match [case 34] | "The details from the service don't match what the new device made. Nothing was added. Cancel and start again." | Cancel and start again |
-| W11 | This device has no passkey for the address ["How an administrator approves an operation"] | "This device has no passkey for dmf-ab12.local. Use a device where you made one, so that you don't enroll again by mistake." | Use an enrolled device |
-| W12 | A step of a change is refused, and the page has no evidence of its own for the cause. The cause may be an ended session, a failed check, a list of passkeys that changed, or a record that the audit owner refused ["Limits and the uniform refusal (G4)", "Transaction protocol (G1)", "A definite refusal and an unknown outcome", case 24] | "Nothing was changed. The service doesn't say why: the session may have ended, the passkeys may have changed while you worked, or the record of this change was refused. Start again, and if this repeats, ask the person who runs the installation." In a removal, the text adds "A passkey can't remove itself, so if you chose this device's own passkey, use another device." | Start again |
+| W3 | The register step is refused. Another device may have registered first, or the session may have ended, and the page can't tell which [cases 30 and 31, "Limits and the uniform refusal (G4)"] | "This didn't work, and the page can't tell why. Someone else may have used this code first, or the session may have ended. If the installer doesn't show your 16 characters, cancel there and start again." | Cancel in the installer and rerun |
+| W4 | No output for the passkey's key, in the page's own result from the device [case 35] | "This passkey can't protect the recovery keys, so the page stopped before enrolling it. Try another device or browser." | Use another device |
+| W5 | The page's own result reports that it isn't a passkey on this device [case 36, decision 104] | "Use a passkey on this device. Security keys and a phone nearby aren't accepted here." | Create the passkey on this device |
+| W6 | The page's own result names an algorithm other than ES256 [decision 106]. A refusal by the verifier alone gets W12 | "This device made a passkey of a type that isn't accepted. Try another device or browser." | Use another device |
+| W7 | The page's own result shows no PRF feature [decision 106]. A refusal by the verifier alone gets W12 | "This device can't use a passkey to protect the recovery keys. Try another device or browser." | Use another device |
+| W8 | The first create tap does nothing on Samsung Internet ("Device test, 2026-11-30", "The PRF output before bind"). The page knows only that no result came back | "If nothing happened, close the browser completely, open the link again and tap 'Create passkey' once more." | Restart the browser and reopen the link. A new session may be needed |
+| W9 | The 16 characters differ [decision 109, case 32] | "If the 16 characters differ, cancel here and on the other device, and don't confirm there. Someone else may have made a passkey." | Cancel on every screen |
+| W10 | The page's own check finds a binding that doesn't match [case 34] | "The details from the service don't match what the new device made, so this device stopped here. Cancel and start again." | Cancel and start again |
+| W11 | The device returned no passkey. The device gives the same result when it has no passkey for the address and when the administrator cancels, so the page can't tell which ["How an administrator approves an operation"] | "No passkey was used. If you cancelled, try again. If this device has no passkey for dmf-ab12.local, use a device where you made one, so that you don't enroll again by mistake." | Use an enrolled device |
+| W12 | A step of a change is refused, and the page has no evidence of its own for the cause. The cause may be an ended session, a failed check, a list of passkeys that changed, or a record that the audit owner refused ["Limits and the uniform refusal (G4)", "Transaction protocol (G1)", "A definite refusal and an unknown outcome", case 24] | "This step was refused, and the service doesn't say why: the session may have ended, the passkeys may have changed while you worked, or the record of this change was refused. If an earlier try of this step got no answer, the change may already have been made, and this page can't tell. The list at the start of a removal shows which passkeys are enrolled. If this repeats, ask the person who runs the installation." In a removal, the text adds "A passkey can't remove itself, so if you chose this device's own passkey, use another device." | Start again |
 | W13 | The page's own list holds one passkey [decision 113, cases 21 and 22]. The page offers no entry to remove, so no refusal is needed. The page can't know before the approval which passkey the device will use, so a removal of the approving passkey itself is refused and gets W12 | "The last passkey can't be removed. Add a passkey first." | Add a passkey |
 | W14 | The second-passkey warning [case 42, "The second-passkey warning"] | See the rules below | The warning never blocks anything |
-| W15 | The certificate warning or a missing trust ("Trusting the certificate authority") | "This device doesn't trust this address yet. Do the trust step first." | Do the trust step |
+| W15 | The device doesn't trust the address ("Trusting the certificate authority") | Nothing: the page doesn't load, and the browser shows its own warning. Screen T says what to do | Do the trust step |
 | W16 | The audit owner gives any answer other than `written` or `refused`, or none, so the outcome is unknown. The service keeps the change pending, sends it again, and starts no other passkey change until the owner answers `written` or `refused` ["Transaction protocol (G1)", "A definite refusal and an unknown outcome"] | "This change hasn't finished yet, and it may still finish. No other passkey can be added or removed until it does. Keep this screen open and tap 'Try again'. If it still hasn't finished, ask the person who runs the installation before you start anything new." | Try again on the same screen. Don't start a new session for the same change |
 
 W14's rules stay as case 42 and "The second-passkey warning" have them: it shows
@@ -677,13 +687,13 @@ word, "Recommended" (or "Warning" in public mode), with an icon.
 | F3 and L1 | `begin` and `finish` of the register step, then `begin` and `finish` of the bind step. The label proposal is from the device and needs nothing. The label's field in the request is no route today (decision 114, D7b) |
 | F4 and L2 | Nothing for the 16 characters, which the page works out from its own result and the session ID ("Bootstrap confidentiality (G9)"). Nothing for the wait |
 | F5 | The installer, from its own calls to the internal listener |
-| F6 and L6 | No route. The session ends when the approval commits, and the uniform refusal that follows can't tell "done" from "expired" |
+| F6 and L6 | No route. The session ends when the approval commits, and the uniform refusal that follows can't tell "done" from "expired". Until a route exists, the new device stays on F4 or L2 (open point 11) |
 | L3 | `credential`, which returns the new passkey's stored values |
 | L4 | `begin` of the enroll-approve step, then the first request of `finish` (the approver's own stored values and the one-time secret), then the second request |
 | L5 | The answer of the second request of `finish` |
 | R1 | Decision 113's answer: the removal session's first `begin`, which names no credential |
-| R2 | `begin` of the remove-approve step, which names the credential. The words are the page's own |
-| W-screens | The page's own state. No refusal names a reason (G4). W16 is fed by the answer that says the change hasn't completed ("Transaction protocol (G1)", "Commit") |
+| R2 | `begin` of the remove-approve step, which names the credential. The words are the page's own. "The passkey was removed." comes from the answer of `finish` that says the change is written |
+| W-screens | The page's own state and its own result from the device. No refusal names a reason (G4). W12's pointer to the list is backed by R1 inside a removal session. A way to see the enrolled passkeys outside a removal session, or to learn an earlier try's result, is no route (open point 11). W16 is fed by the answer that says the change hasn't completed ("Transaction protocol (G1)", "Commit") |
 
 ### Requirements from the sitting
 
@@ -3047,3 +3057,11 @@ Slice A is dmfdeploy/dmf-init#55.
     (G1)" counts a failed write to disk as an unknown outcome, which keeps the
     change pending and sends it again. The operator decides which text changes.
     Until then, the screens W12 and W16 of "The administrator's path" cite G1 and not case 39.
+11. **Two results that no route gives the page** (2026-11-30). The new device
+    can't learn whether its enrollment committed, so the finished screens F6 and
+    L6 of "The administrator's path" have no route. And after a refusal that
+    follows a lost answer, the page can't tell whether the change was made; only
+    the list at the start of a removal session shows the enrolled passkeys. The
+    operator decides whether either needs a route, and if so which: an answer of
+    an existing route, or the screens of the installer and the approving device
+    alone.
