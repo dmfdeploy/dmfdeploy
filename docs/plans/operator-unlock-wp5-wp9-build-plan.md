@@ -428,6 +428,18 @@ The operator answered the three decisions that waited for the device session
      each device before the switch-on (D12). A device that needs RS256 can't
      enroll, and the operator then decides whether to add RS256.
 
+The operator also decided two points on 2026-11-30 that the device session
+and the channel record (G5) left open.
+
+107. **The Mac stability repeat of decision 44 is done.** On 2026-11-30, Safari
+     and Chrome on the Mac each gave two clean key-pair runs with the same
+     public-key fingerprint (see "Device test, 2026-11-30"). These runs count
+     as the Mac stability repeat that decision 44 asks for before a Mac
+     approves.
+108. **Cluster administrators are trusted in this lane (G5).** A path that
+     needs a cluster administrator's rights is outside the property of
+     "Service-to-owner channel (G5)". This changes no rule or test of G5.
+
 ## How an administrator approves an operation
 
 In steady state the sandbox unseals itself, so approvals are rare: the monthly
@@ -1640,7 +1652,9 @@ accounts or a pod in `openbao` or `dmf-approval` that runs as one of them. The
 property covers rights granted through the Kubernetes API. Root on a node is
 outside it, because the lane accepts local root access to the node as a known
 risk (the scope of the [operator unseal plan](operator-unlock-tier2-plan.md),
-and "Residual risks").
+and "Residual risks"). A path that needs a cluster administrator is outside it
+too, because the operator decided on 2026-11-30 that cluster administrators
+are trusted in this lane (decision 108).
 
 | Allowed subject | Why |
 |---|---|
@@ -1847,9 +1861,12 @@ which already serves the CA download and its fingerprint, before the link opens.
 
 ### Cross-device flow (O1)
 
-Decisions 29 and 41 forbid the cross-device QR flow for approvals, because the
-other device receives the PRF output. The session link's QR code is different:
-it only opens the page on the phone.
+Decision 104 amends decisions 29 and 41 for the sandbox lane. The page asks
+for a passkey on this device and refuses a result that doesn't report
+`platform`. A browser can still offer the cross-device QR option for an
+approval. If the person takes it, a laptop can see the PRF output for one
+approval, and the lane accepts that as a residual risk. The session link's QR
+code is different: it only opens the page on the phone.
 
 - The browser decides which transports it offers. The page can only steer
   (`authenticatorAttachment` set to `platform` at registration, the `hints`
@@ -2001,7 +2018,9 @@ repeated:
 - PRF output of 32 bytes with user verification on an iPad, an iPhone, a Mac and
   an Android phone. The same output on repeated assertions on the iPad, the
   iPhone and the Android phone. The Mac ran one assertion with its own stored
-  passkey, and its repeat wasn't run.
+  passkey. Its stability repeat (decision 44) is done: on 2026-11-30, Safari
+  and Chrome on the Mac each gave two matching key-pair runs, and the operator
+  counted them as the repeat (decision 107).
 - The same output on a second device through a synced passkey.
 - A copy encrypted on one device decrypts on another with the same passkey, and
   a different passkey fails to decrypt it.
