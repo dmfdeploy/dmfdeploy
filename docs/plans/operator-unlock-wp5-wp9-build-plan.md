@@ -867,8 +867,8 @@ page alone. Every later pull request waits for named **design records**: short
 sections of the plan that fix one contract, with the tests that prove it. This
 page fixes the order, the gates, the case table, and the two design records that
 open point 1 of the build plan asks for (the session message and the
-cross-device flow). It also fixes five records of the table below, the catalogue
-reader (G7), the transaction protocol (G1), limits and the uniform refusal (G4), the service-to-owner channel (G5), and registration and PRF evidence (G6). Each design record is reviewed and approved before the pull request
+cross-device flow). It also fixes seven records of the table below, the catalogue
+reader (G7), the transaction protocol (G1), limits and the uniform refusal (G4), the service-to-owner channel (G5), registration and PRF evidence (G6), the copy design (G3), and purpose semantics (G11). Each design record is reviewed and approved before the pull request
 that needs it starts.
 
 Each pull request is safe alone on the `main` of the moment it merges, and
@@ -920,14 +920,14 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 
 | PR | Gates before it merges | Tests | Size | Callers and races |
 |---|---|---|---|---|
-| D1 | None. G11 adds its purpose vectors in its own pull request | Vectors below, each refused class | 2 and 2; 200 and 300 | None break |
+| D1 | None. G11 needs no new D1 vectors, because it changes neither the purpose list nor the `recipient` rule | Vectors below, each refused class | 2 and 2; 200 and 300 | None break |
 | D2 | G7, fixed in [Catalogue reader (G7)](#catalogue-reader-g7) | G7's vectors, with the real ConfigMap layout | 2 and 2; 200 and 250 | None |
 | D3 | [G1](#transaction-protocol-g1), [G4](#limits-and-the-uniform-refusal-g4) | The state, limit and crash tests of G1 and G4 | 3 and 2; 450 and 450 | A second process on the state volume refuses to start |
-| D4 | [G6](#registration-and-prf-evidence-g6), G11 | Rows that name D4, with byte-level vectors | 4 and 3; 450 and 450 | None |
+| D4 | [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Rows that name D4, with byte-level vectors | 4 and 3; 450 and 450 | None |
 | D5 | [G1](#transaction-protocol-g1), [G5](#service-to-owner-channel-g5) | Idempotent append, job graph, entry points start with their configuration | 3 and 3, plus build files; 170 and 170 | The launcher image keeps its name, tags and digest output |
-| D6 | G11, [G4](#limits-and-the-uniform-refusal-g4) | Rows that name D6, on both listeners | 4 and 2; 450 and 450 | The launcher's `create_app` isn't touched |
-| D7 | [G1](#transaction-protocol-g1), G3, G9, G11 | Rows that name D7 | 3 and 3; 500 and 500 | None |
-| D8 | G3, [G6](#registration-and-prf-evidence-g6), G11 | Cross-language vectors; page rows; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
+| D6 | [G11](#purpose-semantics-g11), [G4](#limits-and-the-uniform-refusal-g4) | Rows that name D6, on both listeners | 4 and 2; 450 and 450 | The launcher's `create_app` isn't touched |
+| D7 | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), G9, [G11](#purpose-semantics-g11) | Rows that name D7 | 3 and 3; 500 and 500 | None |
+| D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only | 4 and 3; 250 and 200 | None |
 | D10 | [G5](#service-to-owner-channel-g5), G12 | Rendered manifests (see "Deployment objects") | 8; 380 and 230 | The record volume keeps one writer |
 | D11 | G8, G9 | Rows 31, 41 and 42 | 5; 300 and 300 | Merges and ships in R2 before D12 |
@@ -1808,19 +1808,257 @@ unsigned attestation object with `fmt` `none`. The flag values are UP 0x01, UV 0
   absent, `{}`, with `prf.enabled` false and true, and with an unknown key gets
   the same server result each time.
 
+### Copy design (G3)
+
+The copy is the recovery keys, encrypted to one passkey's key. This record fixes
+the bytes of the key, the encryption and the stored layout. It follows decision
+37, the sandbox lane design of the unseal plan and decisions 104 to 106, and it
+claims no device guarantee: no rule below relies on an authenticator to withhold
+the PRF output. [G11](#purpose-semantics-g11) fixes the `recipient` values of
+the session message, and this record fixes the key digest that G11 places there.
+
+| Item | Frozen value |
+|---|---|
+| PRF salt | The 32 bytes `SHA-256("dmf-copy-prf-v1")`, passed as the PRF input `eval.first`. A new salt is a new version, and it comes with a new copy version |
+| Private key `sk` | RFC 9180 `DeriveKeyPair(ikm)` for KEM `0x0020`, with `ikm` the PRF output. The PRF output must be exactly 32 bytes. The labels are the RFC's: suite ID `"KEM" \|\| 0x0020`, then `dkp_prk` and `sk`. The version lives in the PRF salt and the copy version |
+| Public key `pk` | The 32-byte X25519 public key of `sk` (RFC 7748) |
+| Key digest | `key_digest = SHA-256(pk)`, 32 bytes. This is the value G11 puts in `recipient` |
+| Suite | HPKE (RFC 9180) base mode `0x00`, KEM DHKEM(X25519, HKDF-SHA256) `0x0020`, KDF HKDF-SHA256 `0x0001`, AEAD AES-256-GCM `0x0002`. One seal at sequence 0 for each fresh ephemeral key. An all-zero shared secret is refused |
+| HPKE `info` | The ASCII bytes `dmf-copy-v1` |
+| Associated data | `0x01` followed by the raw credential ID bytes |
+| Copy bytes | `0x01`, then `enc` (32 bytes), then the AEAD output (ciphertext and 16-byte tag). The plaintext is not empty, so a copy is 50 to 4096 bytes. The registry stores it as base64url without padding, and it must re-encode to itself |
+
+Each choice answers a property. Base mode is enough: the sender needs no
+identity, because the transaction (G1) already decides who may make a copy. The
+registry version stays out of the associated data, because enrolling a passkey
+changes no other copy and retained copies must stay valid. The credential ID is
+in it, so a copy can't be moved to another credential. The version byte is in
+the data and in the layout, so a reader that sees another version refuses before
+it decrypts.
+
+**The P-256 fallback** is approved and unused: on 2026-11-30 the X25519 import
+worked on all five browsers. If it is ever needed, `sk` is RFC 9180 `DeriveKeyPair` for KEM `0x0010`,
+with its `candidate` counter loop. `pk` is the 65-byte uncompressed point, and the
+KEM is DHKEM(P-256, HKDF-SHA256). The copy version is `0x02` with a 65-byte
+`enc`, and `key_digest` is `SHA-256` of the 65 bytes. No code in D7 or D8 selects it. Enabling it is its own pull request, with its own vectors.
+
+**Building `sk` in a page.** For X25519, `DeriveKeyPair` is one extract and one
+expand of 32 bytes, so one WebCrypto HKDF call gives it. The salt is empty. The
+key material is `"HPKE-v1" || "KEM" || 0x0020 || "dkp_prk" || PRF output`. The
+`info` is `0x0020 || "HPKE-v1" || "KEM" || 0x0020 || "sk"`, where the leading
+`0x0020` is the output length 32 as two bytes. The output is 32 bytes. A test pins
+this form against the published vector. The fallback needs one such call for each
+counter value.
+
+**The device check at `bind`.** Property: the key digest that the passkey signs
+is the digest of the key the device derived. Without the check, a service puts
+another key's digest in `recipient`, the administrator signs it, and the
+encrypting side later accepts that signed binding for a key the device never made.
+This is the device check that decision 37's open item in the unseal plan names.
+The page derives `pk` from its own PRF output for this credential, and submits it
+at `begin`. Which call gives the page that output before `bind`, the registration
+or an earlier assertion whose result the server ignores, is the page's design
+(D8), and case 35 covers a missing output. Before it calls WebAuthn for `bind`, it rebuilds the canonical D1
+message from the fields the service sent, and refuses, with no WebAuthn call,
+unless all of these hold:
+
+1. The rebuilt bytes equal the canonical encoding, and the purpose and `entry`
+   are `bind`.
+2. `rp_id` is the page's, and `session` is the one the page holds.
+3. `registry_version` is the version the page holds for this session, and
+   `request_digest` is G11's digest over this credential's ID.
+4. `recipient` equals the base64url of `SHA-256(pk)` for the `pk` the page
+   derived itself.
+5. The challenge the service sent equals `SHA-256(message)`.
+
+The page passes that challenge, and no other, to WebAuthn. The server can't run
+this check for the device, because it can't see the PRF output.
+
+**What makes the binding meaningful.** The server can't see a ciphertext's
+recipient, so only the encrypting side can check it. That side is dmf-init at the
+first enrollment, and an enrolled passkey's device at a later one. It makes a
+copy only after it receives `pk`, the credential ID, and the `bind` message,
+authenticator data, client data and signature from the server, and checks all of:
+
+1. `SHA-256(pk)` equals the message's `recipient`, and `pk` is 32 bytes.
+2. The message is a valid D1 message for purpose `bind` with G11's values, and its
+   `request_digest` covers the SHA-256 of this credential ID.
+3. The client data's challenge is `SHA-256(message)`, the user-verified flag is
+   set (G6), and the signature verifies under the credential's COSE key.
+4. The message's `registry_version` equals the current registry version, which
+   the encrypting side fetches from the service when it makes the copy.
+
+The check proves that the credential's key signed this key digest with user
+verification. It doesn't show the encrypting side that `pk` came from the PRF output. Only
+the device can show that, and the device check at `bind` does. It doesn't prove the credential belongs to the
+administrator. The administrator's confirmation does that: the fingerprint of
+decision 98 at the first enrollment, and the enrolled passkey's `enroll-approve`
+at a later one. A wrong `pk` can't leak the keys, because the signer chose it. It
+can only leave a copy that the passkey can't decrypt. The server checks the
+layout, the length and the registry version, and nothing else about a copy. The
+device check at `bind` and the check of a later enrollment run in page code.
+That code is static and read-only from the public tier (see "Residual risks"). A
+compromised public tier that changes it can capture keys during an approval,
+which the plan accepts for the sandbox lane. At the first enrollment, dmf-init
+makes the copy and runs the encrypting side's checks outside the tier. The checks
+stop changed stored data and a service that doesn't change the page code.
+
+**Tests.** Each expected value is a literal from the sources named under
+"Vectors".
+
+- **A missing PRF result:** a `bind` without a 32-byte result discards the
+  pending credential (case 35). An approval without one makes no copy and sends
+  nothing. A result of 31 or 33 bytes is refused the same way.
+- **A substituted challenge:** the service puts another key's digest in
+  `recipient`, or sends a challenge that isn't `SHA-256(message)`, or changes
+  `rp_id`, `session`, `registry_version` or the credential digest in
+  `request_digest`. The page refuses and never calls WebAuthn for `bind`.
+- **A substituted key or recipient:** a `pk` that differs by one bit, a digest of
+  another key, a `bind` message of another session or credential, a `bind` with
+  the user-verified flag clear, and a signature from another key each make the
+  encrypting side refuse, and no copy is posted (case 34).
+- **Altered ciphertext:** a flipped bit in the version, `enc`, the ciphertext or
+  the tag, a truncated copy, an extended copy and a copy under another
+  credential ID each fail to decrypt. A version other than `0x01` and a length
+  outside 50 to 4096 are refused before decryption. The server refuses both.
+- **Replay:** a copy of one credential stored for another fails to decrypt. A
+  `bind` message used in a second session is refused, because the message holds
+  the session and nonce.
+- **A stale registry version:** a `bind` at version 3, then another enrollment
+  that raises the registry to 4. The encrypting side compares the `bind`'s
+  version with the current version it fetches and refuses to make the copy. A
+  copy made against 3 anyway is refused by G1 under the state lock (case 24).
+- **Races:** two enrollments against one version store at most one copy, and
+  every other stored copy stays byte-identical (G1).
+- **Vectors:** one test for each row of the table, plus the published HPKE
+  vector.
+
+**Vectors.** A second implementation computed each expected value, and none comes
+from code in this repository or in dmf-init. The salt matches `openssl dgst`.
+The suite matches the first vector of the published HPKE test set (CFRG
+`test-vectors.json`: mode 0, KEM 32, KDF 1, AEAD 2), which a Node
+implementation written from RFC 9180 reproduces byte for byte. The same set pins
+the derivation. For KEM `0x0020`, `ikmR` `6db9df30...5037` gives `skRm`
+`4612c550263fc8ad58375df3f557aac531d26850903e55a9f23f21d8534e8ac8` and `pkRm`
+`3948cfe0ad1ddb695d780e59077195da6c56506b027329794ab02bca80815c4d`, and KEM
+`0x0010` is checked the same way. The key, digest and copy come from the Node
+implementation, and a separate Python implementation (the `cryptography`
+package, with the HPKE steps written out) gives the same bytes. The inputs are the PRF output `00..1f`, the credential ID
+`40..4f`, the ephemeral key `60..7f` and the plaintext `dmf-copy-vector-plaintext`.
+
+```
+salt     e4b1e6a500302bdea76788106e6de0e29359819782b82a30404b52983f5aaa17
+sk       91f7a467df4ef97053ec2a47b6e619f632df9547bb009fd0bcc747909f1b7bd4
+pk       b1f1b840de7a3241b02748cf9b05b74dc8c5e8451298738817bd76aa8ebe8c2b
+digest   01520b9fd72dc69a66a8124bb9126599ca40c3e65da819bbd1c6165aebbcbd6f
+         (base64url AVILn9ctxppmqBJLuRJlmcpAw-ZdqBm70cYWWuu8vW8)
+aad      01404142434445464748494a4b4c4d4e4f
+copy     01675dd574ed7789310b3d2e7681f3790b466c773b1521fecf36577958371ea52f
+         a91ae49d1fe676aba0a2cd6f981e29e1462c20cab01323ca5ddcf6790d75efb4
+         52835f4dfd22522648
+```
+
+### Purpose semantics (G11)
+
+D1 fixes the encoding of the message. This record fixes which values each purpose
+accepts. The service builds every value from its own state when it handles
+`begin`, and the verifier recomputes the message on `finish`. A value that the
+client supplies is only compared. Without this rule, an assertion for one thing
+could be presented for another. It changes neither the purpose list nor the
+`recipient` rule of D1: `recipient` stays empty or 32 bytes, so D1's vectors
+stand. D1's own vectors use other `entry` names. G11's rules apply to a session, and
+the encoder doesn't check them.
+
+Every purpose uses `v` 1 and the page's `rp_id`. "Current" means the registry
+version when the session began, which the transaction checks again under its lock
+(G1 step 1). `credential_sha256` is the lowercase hex of `SHA-256` over the raw
+credential ID, and it is the only parameter of the `request_digest` of `bind`,
+`enroll-approve` and `remove-approve`. "Zero
+policy" is 64 `0` characters.
+
+| Purpose | `entry` | `policy_sha256` | `request_digest` over | `registry_version` | `recipient` |
+|---|---|---|---|---|---|
+| `approve` | A catalogue entry (G7) | SHA-256 of its policy file (G7) | The entry and the parameters its catalogue entry accepts (D2) | Current | Never empty (case 12): `key_digest` of the executor's session key, which slice E defines. Slice D answers `409` first |
+| `register` | `register` | Zero policy | `register` with no parameters | Current, 0 at a first enrollment | Empty |
+| `bind` | `bind` | Zero policy | `bind` with `credential_sha256` of the pending credential | Equal to the session's `register` | `key_digest` of the `pk` that G3 derives |
+| `enroll-approve` | `enroll-approve` | Zero policy | `enroll-approve` with `credential_sha256` of the pending credential | Current, and equal to that credential's `bind` | The pending credential's `bind` `recipient`, byte for byte |
+| `remove-approve` | `remove-approve` | Zero policy | `remove-approve` with `credential_sha256` of the credential removed, which must be registered | Current | Empty |
+
+**How `bind` binds a key.** The page submits the 32 bytes `pk` at `begin` of
+`bind`, after it derives `pk` (G3). The service computes
+`key_digest` itself and puts it in `recipient` (43 characters of base64url). It
+stores `pk` with the pending credential and never accepts a second one. At
+`finish` it compares the key digest of the stored `pk` with the signed message's
+`recipient`. The
+encrypting side then runs G3's four checks. `enroll-approve` repeats the digest,
+so the enrolled device signs for the key that it encrypts to. Any 32 bytes are
+a valid X25519 `pk`. The encrypting side refuses a low-order `pk` through G3's
+all-zero check, which the service doesn't repeat.
+
+**If the P-256 fallback applies.** `recipient` is still `key_digest`, now over
+65 bytes, and it still fits D1's 32 bytes. So the fallback needs no D1 change.
+The service accepts a `pk` only as `0x04` followed by two 32-byte coordinates,
+each below the field prime, on the curve. Compressed, hybrid and infinity
+encodings are refused.
+
+**Tests.** The expected bytes come from the sources under G3's "Vectors". D4
+and D6 use them for the verifier and the service, and D7 and D8 use them for the
+copy.
+
+- Positive, `bind`: the message below, with the `key_digest` of G3's `pk`.
+- Positive, `enroll-approve`: the message below, with the same `recipient`.
+- Positive, the rest: `register` has a `request_digest` of
+  `4f2140ee499ca9b03d7d7914cb59524d57682bd09c8dc568780b68b4cdd87f3a`.
+  `remove-approve` over the credential `40..4f` has
+  `9363fea39c87c3086c84317aea57de98c8bdb7e67555065307eeb94df4869d9d`. `approve`
+  has D1's vector.
+- Negative, `bind`: an empty `recipient`, the raw `pk` in place of its digest,
+  the digest of another key, a `credential_sha256` of another credential, and a
+  `pk` of 31 or 33 bytes.
+- Negative, `enroll-approve`: a `recipient` that differs from the pending
+  `bind`, a `registry_version` that differs from the `bind`'s or from the
+  current one, a non-zero policy, and a pending credential that was never bound.
+- Negative, the rest: `approve` with an empty `recipient` (case 12).
+  `register` and `remove-approve` with a `recipient`. `remove-approve` naming an
+  unregistered credential. Every other purpose's `entry` or policy value.
+- Crossing purposes: an assertion signed on one purpose's message, sent in a
+  session of another, is refused, because the challenge differs (case 5).
+- Agreement with G3: `recipient` in the `bind` vector equals G3's digest in
+  base64url, and a test decrypts G3's copy with the key that the vector's PRF
+  output derives.
+
+```
+bind     {"entry":"bind","epoch":"EBESExQVFhcYGRobHB0eHw","expires_at":1790000000,
+         "nonce":"QEFCQ0RFRkdISUpLTE1OTw","policy_sha256":"0000000000000000000000000000000000000000000000000000000000000000",
+         "purpose":"bind","recipient":"AVILn9ctxppmqBJLuRJlmcpAw-ZdqBm70cYWWuu8vW8",
+         "registry_version":3,
+         "request_digest":"3da40cdeda2a775e166b859feef65a79c29916685a883feb0a367a1d34d4d070",
+         "rp_id":"approve.dmf.example.com","session":"AAECAwQFBgcICQoLDA0ODw","v":1}
+challenge b1dad9a5b19bc72af7002c9bc64c10beda6882f3a405b4dc31f1c1d0ffcdf88c
+enroll   the bind fields, with "entry":"enroll-approve","purpose":"enroll-approve" and
+         "request_digest":"a23a920e2853a8a7eadd53034a739856faa443a63070e0d75c0a2595d2f62ff3"
+challenge 488c3068f2a7021623f8772ff1b43629d9d8b7b20cd858217d5777c323e8524c
+```
+
+The credential for these digests is `40..4f`, whose `credential_sha256` is
+`ba22b7dc95f6cc8765757be4bccf37cd92ece6d4987dc26a31e274c9be236921`. A Node
+script and a Python script each built the messages and hashes from the table's
+rules and agree.
+
 ### Design records
 
 Each record holds the properties and tests below, written before the pull
-request that needs it starts. This page designs G7 in "Catalogue reader (G7)",
-G1 in "Transaction protocol (G1)", G4 in "Limits and the uniform refusal
-(G4)", G5 in "Service-to-owner channel (G5)", and G6 in "Registration and PRF
-evidence (G6)", and doesn't design the others.
+request that needs it starts. This page designs these records, each in the
+section of the same name: G1 (Transaction protocol), G3 (Copy design), G4
+(Limits and the uniform refusal), G5 (Service-to-owner channel), G6
+(Registration and PRF evidence), G7 (Catalogue reader) and G11 (Purpose
+semantics). It doesn't design the others.
 
 | # | Record | Required properties | Tests | Gates |
 |---|---|---|---|---|
 | G1 | Audit and state transaction protocol | Separates a definite rejection from an unknown outcome. Fences in-flight work across restarts. Serializes query and append. Appends once per request ID and refuses the same ID with a changed payload. Survives retention. Publishes the registry and copies atomically, or recovers at start before serving. The last passkey is never removed. Fixed in [Transaction protocol (G1)](#transaction-protocol-g1) | A delayed append, a lost reply, owner and service crashes at each boundary, a duplicate ID with another payload, two simultaneous enrollments, two simultaneous removals, an enrollment that adds exactly one copy and leaves the others byte-identical | D3, D5, D7 |
 | G2 | The `install` entry | Moved to slice E (decision 97) | Slice E's | None in slice D |
-| G3 | WP6 copy design (decision 37) | Freezes the PRF salt and its version, the derivation labels, X25519 with the approved P-256 fallback, the HKDF and cipher suite, the associated data, the copy serialization, and cross-language vectors. It also says what makes the binding check meaningful, because the server can't see a ciphertext's recipient. G11 must agree with it | Vectors for each item. A missing PRF result, a substituted key or recipient, altered ciphertext, replay, a stale registry version, races | D7, D8 |
+| G3 | WP6 copy design (decision 37) | Freezes the PRF salt and its version, the derivation labels, X25519 with the approved P-256 fallback, the HKDF and cipher suite, the associated data, the copy serialization, and cross-language vectors. It also says what makes the binding check meaningful, because the server can't see a ciphertext's recipient. G11 must agree with it. Fixed in [Copy design (G3)](#copy-design-g3) | Vectors for each item. A missing PRF result, a substituted key or recipient, altered ciphertext, replay, a stale registry version, races | D7, D8 |
 | G4 | Limits and the uniform refusal | Which responses may differ from the uniform `404`, with the precedence. Which endpoints a limit may affect. A bound on the harm to a shared or translated address, and the session lifetime. Fixed in [Limits and the uniform refusal (G4)](#limits-and-the-uniform-refusal-g4) | A flood that shares the administrator's source, and a flood from another source | D3, D6 |
 | G5 | Service-to-owner channel | Named identities and audiences, a route-by-route authorization, no caller-supplied actor or event type, token review with rotation, the RBAC to mint and port-forward. One in-process mutex and one volume lock, and a rollout that never runs two writers. Fixed in [Service-to-owner channel (G5)](#service-to-owner-channel-g5) | Calls from an unauthorized pod; selectors checked against the workloads that actually exist | D5, D10 |
 | G6 | Registration and PRF evidence | The server refuses an assertion whose user-verified flag is 0 (decision 105). No authenticator is relied on to withhold the PRF output without user verification: on 2026-11-30, Chrome on the Mac returned it. `topOrigin` absent, `crossOrigin` handled alike in both ceremonies, the allowed backup-flag combinations, and the rules for attested and extension data. Fixed in [Registration and PRF evidence (G6)](#registration-and-prf-evidence-g6) | An assertion with the user-verified flag 0 that the verifier refuses, and a negative test for each rule | D4, D8 |
@@ -1828,7 +2066,7 @@ evidence (G6)", and doesn't design the others.
 | G8 | Launcher capability signal | How a launcher tells the install role that it can enroll, and that the role stops before it deploys without it | Signal present, absent and malformed | D11, D12 |
 | G9 | Bootstrap confidentiality | The code never reaches a log, a URL, a referrer, a third-party resource or shared terminal output, and has its own rate limit and expiry | Log and request capture during a full enrollment | D7, D11 |
 | G10 | Release smoke check | Each deployed entry point starts with a test configuration and its dependencies. `--help` and a capability report alone don't count | The check runs in R1's job | R1 |
-| G11 | Purpose semantics | Which `recipient`, `entry`, `policy_sha256`, `registry_version` and `request_digest` values are valid for each purpose, how `bind` binds a public key, and point validity if the P-256 fallback applies. It must agree with G3 | Purpose-specific positive and negative vectors, checked against G3's | D4, D6, D7, D8 |
+| G11 | Purpose semantics | Which `recipient`, `entry`, `policy_sha256`, `registry_version` and `request_digest` values are valid for each purpose, how `bind` binds a public key, and point validity if the P-256 fallback applies. It must agree with G3. Fixed in [Purpose semantics (G11)](#purpose-semantics-g11) | Purpose-specific positive and negative vectors, checked against G3's | D4, D6, D7, D8 |
 
 ### First enrollment (decision 98)
 
