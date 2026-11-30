@@ -445,6 +445,13 @@ the channel record (G5) and the copy design record (G3) left open.
      could present a credential of its own at a later enrollment and receive a
      copy. "Copy design (G3)" holds the rule.
 
+The operator also decided the fingerprint's length on 2026-11-30.
+
+110. **The fingerprint is the first 10 bytes, shown as four groups of four
+     base32 characters (G9).** That is 16 characters in all. It corrects the
+     "five groups" of "First enrollment (decision 98)", because 10 bytes encode
+     to 16 base32 characters. "Bootstrap confidentiality (G9)" fixes the bytes.
+
 ## How an administrator approves an operation
 
 In steady state the sandbox unseals itself, so approvals are rare: the monthly
@@ -872,8 +879,8 @@ page alone. Every later pull request waits for named **design records**: short
 sections of the plan that fix one contract, with the tests that prove it. This
 page fixes the order, the gates, the case table, and the two design records that
 open point 1 of the build plan asks for (the session message and the
-cross-device flow). It also fixes seven records of the table below, the catalogue
-reader (G7), the transaction protocol (G1), limits and the uniform refusal (G4), the service-to-owner channel (G5), registration and PRF evidence (G6), the copy design (G3), and purpose semantics (G11). Each design record is reviewed and approved before the pull request
+cross-device flow). It also fixes eight records of the table below, the catalogue
+reader (G7), the transaction protocol (G1), limits and the uniform refusal (G4), the service-to-owner channel (G5), registration and PRF evidence (G6), the copy design (G3), purpose semantics (G11), and bootstrap confidentiality (G9). Each design record is reviewed and approved before the pull request
 that needs it starts.
 
 Each pull request is safe alone on the `main` of the moment it merges, and
@@ -931,11 +938,11 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 | D4 | [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Rows that name D4, with byte-level vectors | 4 and 3; 450 and 450 | None |
 | D5 | [G1](#transaction-protocol-g1), [G5](#service-to-owner-channel-g5) | Idempotent append, job graph, entry points start with their configuration | 3 and 3, plus build files; 170 and 170 | The launcher image keeps its name, tags and digest output |
 | D6 | [G11](#purpose-semantics-g11), [G4](#limits-and-the-uniform-refusal-g4) | Rows that name D6, on both listeners | 4 and 2; 450 and 450 | The launcher's `create_app` isn't touched |
-| D7 | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), G9, [G11](#purpose-semantics-g11) | Rows that name D7; the fingerprint at a later enrollment ([G3](#copy-design-g3), decision 109) | 3 and 3; 500 and 500 | None |
+| D7 | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), [G9](#bootstrap-confidentiality-g9), [G11](#purpose-semantics-g11) | Rows that name D7; the fingerprint at a later enrollment ([G3](#copy-design-g3), decision 109) | 3 and 3; 500 and 500 | None |
 | D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only | 4 and 3; 250 and 200 | None |
 | D10 | [G5](#service-to-owner-channel-g5), G12 | Rendered manifests (see "Deployment objects") | 8; 380 and 230 | The record volume keeps one writer |
-| D11 | G8, G9 | Rows 31, 41 and 42 | 5; 300 and 300 | Merges and ships in R2 before D12 |
+| D11 | G8, [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42 | 5; 300 and 300 | Merges and ships in R2 before D12 |
 | D12 | G8, device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41) | 3; 40 and 120 | See "Releases and launchers" |
 
 ### Releases and launchers
@@ -2089,8 +2096,8 @@ Each record holds the properties and tests below, written before the pull
 request that needs it starts. This page designs these records, each in the
 section of the same name: G1 (Transaction protocol), G3 (Copy design), G4
 (Limits and the uniform refusal), G5 (Service-to-owner channel), G6
-(Registration and PRF evidence), G7 (Catalogue reader) and G11 (Purpose
-semantics). It doesn't design the others.
+(Registration and PRF evidence), G7 (Catalogue reader), G9 (Bootstrap
+confidentiality) and G11 (Purpose semantics). It doesn't design the others.
 
 | # | Record | Required properties | Tests | Gates |
 |---|---|---|---|---|
@@ -2102,7 +2109,7 @@ semantics). It doesn't design the others.
 | G6 | Registration and PRF evidence | The server refuses an assertion whose user-verified flag is 0 (decision 105). No authenticator is relied on to withhold the PRF output without user verification: on 2026-11-30, Chrome on the Mac returned it. `topOrigin` absent, `crossOrigin` handled alike in both ceremonies, the allowed backup-flag combinations, and the rules for attested and extension data. Fixed in [Registration and PRF evidence (G6)](#registration-and-prf-evidence-g6) | An assertion with the user-verified flag 0 that the verifier refuses, and a negative test for each rule | D4, D8 |
 | G7 | Catalogue reader | The mapping from a role-relative `policy_file` to the ConfigMap's basename, with collision and traversal refusal. The YAML parser and its dependency. Duplicate keys, defaults, schema fields and types, malformed names. Which bytes the page displays (the parsed text) and which bytes the digest covers (the file). Fixed in [Catalogue reader (G7)](#catalogue-reader-g7) | Missing, default and unknown values, and the real ConfigMap layout | D2 |
 | G8 | Launcher capability signal | How a launcher tells the install role that it can enroll, and that the role stops before it deploys without it | Signal present, absent and malformed | D11, D12 |
-| G9 | Bootstrap confidentiality | The code never reaches a log, a URL, a referrer, a third-party resource or shared terminal output, and has its own rate limit and expiry | Log and request capture during a full enrollment | D7, D11 |
+| G9 | Bootstrap confidentiality | The code never reaches a log, a URL, a referrer, a third-party resource or shared terminal output, and has its own rate limit and expiry. Fixed in [Bootstrap confidentiality (G9)](#bootstrap-confidentiality-g9) | Log and request capture during a full enrollment | D7, D11 |
 | G10 | Release smoke check | Each deployed entry point starts with a test configuration and its dependencies. `--help` and a capability report alone don't count | The check runs in R1's job | R1 |
 | G11 | Purpose semantics | Which `recipient`, `entry`, `policy_sha256`, `registry_version` and `request_digest` values are valid for each purpose, how `bind` binds a public key, and point validity if the P-256 fallback applies. It must agree with G3. Fixed in [Purpose semantics (G11)](#purpose-semantics-g11) | Purpose-specific positive and negative vectors, checked against G3's | D4, D6, D7, D8 |
 
@@ -2116,7 +2123,7 @@ semantics). It doesn't design the others.
    holds the pending credential outside the registry. The first valid
    registration wins and later attempts are ignored.
 3. The fingerprint is the first 10 bytes of SHA-256 over the credential ID, the
-   public key and the session ID, as five groups of four base32 characters. The
+   public key and the session ID, as four groups of four base32 characters (decision 110). The
    page and dmf-init both show it. The administrator compares them. No
    fingerprint on the device, or a different one, means someone else
    registered, and the administrator cancels.
@@ -2134,6 +2141,170 @@ administrator to confirm anyway.
 **CA guidance.** A page can't run behind a failed TLS navigation, because the
 browser shows its own warning. The guidance sits in dmf-init's enrollment screen,
 which already serves the CA download and its fingerprint, before the link opens.
+
+### Bootstrap confidentiality (G9)
+
+This record fixes where the one-time code of a first enrollment may appear,
+how long it works, how many wrong tries it takes, and the bytes of the
+fingerprint that decision 98 has the administrator compare. The code and the
+fingerprint come from "First enrollment (decision 98)". The numbers come from
+decision 98 and from "Limits and the uniform refusal (G4)". The fingerprint at a
+later enrollment is the same fingerprint, compared as "Copy design (G3)" and
+decision 109 say.
+
+**The code.** In this section, "the code" is the bootstrap code of step 1 of
+"First enrollment": 8 characters from a 32-symbol alphabet. The alphabet is the
+base32 alphabet of RFC 4648, the uppercase letters `A` to `Z` and the digits `2`
+to `7`. The service draws each character from the operating system's secure
+random source, so the code holds 40 bits. With ten wrong tries allowed, a guess
+succeeds with a chance of 10 in 2⁴⁰, about 1 in 10¹¹.
+
+**Where the code may appear.** It moves along one path, and each step names
+the only places it may be:
+
+1. **The service makes it** when the internal listener creates a bootstrap
+   record. The service holds it in the record, in memory only, like the record
+   itself ("Transaction protocol (G1)"). It never writes the code to the state
+   volume, the journal, the audit record or the failed-attempt counter.
+2. **The internal listener returns it once,** in the body of the answer that
+   creates the record, to the installer's token-reviewed call ("Service-to-owner
+   channel (G5)"). It's never in a header, a URL or a redirect.
+3. **dmf-init shows it** on its enrollment screen on the workstation, which is
+   the terminal of decision 98, until the record ends. That screen is the only
+   output that holds it. dmf-init never writes the code to its standard output
+   or standard error, to shared terminal output, or to any output that it
+   stores or streams: its log files, the playbook and job output it records,
+   its data root and backups, and the URLs of its own user interface.
+4. **The administrator types it** into one field of the page. The page holds it
+   in that field and in memory only. It never puts the code in a URL, a cookie
+   or browser storage.
+5. **The page sends it once,** in the body of a `POST` session call to the
+   public listener, over the page's TLS connection. The link and every URL
+   carry the session ID only (decision 98), so no URL, history entry or
+   referrer can carry the code.
+6. **The service compares it** with the code it holds and keeps no copy of what
+   the page sent.
+
+So the code never reaches a log, an error text, an audit entry, the counter's
+ring, a URL, a referrer or page text other than the field. The page loads
+nothing from another origin: its files are static and built into the image (see
+"Design properties from the reviews"), so no third-party resource receives the
+code or the page that holds it. A refusal is the uniform `404` of G4, whose
+bytes are fixed and can't echo the code. The `enroll` entry holds only the
+fields that G5 lists, and none of them is the code.
+
+**Its own limit.** Ten wrong codes burn the record, from any mix of sources
+(decision 98). A wrong code on a live record is a step 5 failure of G4: it gets
+the uniform refusal, counts toward the ten, goes to the failed-attempt counter
+without the code, and leaves G4's per-source and global pauses unchanged. G4's
+pauses touch only calls that name no live session, so they can't stop the
+administrator's right code, and the ten-code limit can't pause any other
+session.
+
+**Its expiry.** A bootstrap record lives 10 minutes from its creation, and
+nothing extends it (decision 98 and G4). It ends when it expires, when the
+service restarts, when it is burned, or when the confirmation moves it to
+`done`. An ended record is an unknown session ID: the right code then gets the
+uniform refusal. A record is refused when the registry isn't empty (case 33).
+
+**A used code.** The code admits one registration: the first valid one moves the
+record to `pending-confirm` (step 2 of "First enrollment"). A call that sends
+the code again, in that state or after the record ends, gets the uniform
+refusal and registers nothing (case 29).
+
+**The fingerprint.** The service and the page compute it with the same rule.
+The input is these bytes, in this order, with nothing between them:
+
+1. The credential ID's length in bytes, as two bytes, big-endian.
+2. The credential ID, its raw bytes.
+3. The credential's public key as an uncompressed P-256 point: the byte `0x04`,
+   then the 32-byte `x` and the 32-byte `y` of the COSE key (labels `-2` and
+   `-3`). The verifier admits ES256 keys only (decision 106), so every key has
+   this form, and two encodings of one COSE key give the same 65 bytes.
+4. The session ID, as the 16 bytes that its 22 base64url characters decode to.
+   At a first enrollment that is the bootstrap record's session ID. At a later
+   enrollment it is the enrollment session's ID.
+
+The fingerprint is the first 10 bytes of the SHA-256 digest of the input
+(decision 110). Its text form is the RFC 4648 base32 encoding of those 10 bytes, which is 16
+characters with no padding, shown as four groups of four characters separated
+by single spaces. The administrator compares all 16 characters.
+
+Ten bytes are enough here. To pass the comparison with a credential of its own,
+an attacker needs a credential whose fingerprint equals the one that the
+administrator's device shows for a key that the device made. That is a second
+preimage on 80 bits, found within the 10-minute life of the session.
+
+At a later enrollment G3 decides which values go in: the new device's page uses
+its own registration result and the session it opened, and the enrolled device's
+page uses the credential ID, COSE key and session ID that it fetched once and
+kept. This section only fixes the bytes, so both pages and dmf-init compute
+one value from one credential.
+
+**The fingerprint vector.** The credential ID is the 16 bytes `40..4f`, as in
+G3's vectors. The public key is the P-256 base point that SEC 1 and FIPS 186
+publish. The session ID is `AAECAwQFBgcICQoLDA0ODw`, the bytes `00..0f`, as in
+the session message vector. The COSE key, as the registration result carries it:
+
+```
+cose     a5010203262001215820
+         6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296
+         225820
+         4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5
+input    0010404142434445464748494a4b4c4d4e4f04
+         6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296
+         4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5
+         000102030405060708090a0b0c0d0e0f
+         (99 bytes)
+sha256   7eb8e660fd2db848cf8f4a675dccf7c961d5d454df103eb96d9a639e999b2413
+first10  7eb8e660fd2db848cf8f
+text     P24O MYH5 FW4E RT4P
+```
+
+The expected values come from implementations outside this repository and
+dmf-init: `openssl dgst -sha256` and the `base32` tool of GNU coreutils over the
+input bytes, a short Python script on the standard library's `hashlib` and
+`base64`, and a short Node script on its `crypto` module. All three give these
+bytes. The service's test (D7) starts from the COSE key, the credential ID and
+the session ID, and so does the page's test (D8). Each checks `input`, `first10`
+and `text` against these literals.
+
+**Tests.** Each expected value is a literal from this section, from decision 98
+or from G4.
+
+- **Capture during a full enrollment:** a first enrollment from the record's
+  creation to `done`, with the service's log, dmf-init's log and stored output,
+  dmf-init's standard output and standard error, the page's requests and the
+  internal listener's answers captured. The code appears only in the internal
+  listener's answer that creates the record, in the body of the page's one
+  session call, and on dmf-init's enrollment screen. Without the rule for a
+  terminal, a store or a stream, the code appears there and the test fails.
+- **URLs and resources:** every request the page makes during the enrollment
+  goes to the page's own origin, and no URL, header or stored browser value
+  holds the code. A page that puts the code in a query string or loads a
+  resource from another origin fails.
+- **Wrong, used and expired codes:** a wrong code, the right code sent a second
+  time after a registration, and the right code 600 seconds after the record's
+  creation each get the uniform refusal, and nothing registers. The right code
+  at 599 seconds is accepted. Without the state or expiry check, a registration
+  happens and the test fails.
+- **Burn after ten:** 9 wrong codes leave the record `open`. The tenth burns it,
+  from one source and from ten sources, and the right code then gets the
+  uniform refusal. Without the count, the record stays open.
+- **The code's limit and G4's limits:** 9 wrong codes from the administrator's
+  address leave G4's per-source and global pauses unchanged, and the
+  administrator's right code then succeeds with no added wait. A flood of calls
+  with unknown session IDs from that address pauses it, and a wrong code on the
+  live record during the pause still counts toward the ten. Without the
+  separation, either the right code waits or the burn never comes.
+- **No code in a refusal or an entry:** the refused calls above get the literal
+  bytes of the uniform refusal, and the `enroll` entry and the counter's ring
+  hold no copy of a code that was sent.
+- **The fingerprint vector:** the service's rule and the page's rule each give
+  `input`, `first10` and `text` above. A credential ID one byte longer, the
+  inputs in another order, a compressed or COSE-encoded key, or the session ID
+  as its 22 characters each give another `first10`, so a rule that differs in
+  any of these fails.
 
 ### Cross-device flow (O1)
 
