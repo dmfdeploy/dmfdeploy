@@ -782,8 +782,8 @@ page alone. Every later pull request waits for named **design records**: short
 sections of the plan that fix one contract, with the tests that prove it. This
 page fixes the order, the gates, the case table, and the two design records that
 open point 1 of the build plan asks for (the session message and the
-cross-device flow). It also fixes one record of the table below, the catalogue
-reader (G7). Each design record is reviewed and approved before the pull request
+cross-device flow). It also fixes two records of the table below, the catalogue
+reader (G7) and the transaction protocol (G1). Each design record is reviewed and approved before the pull request
 that needs it starts.
 
 Each pull request is safe alone on the `main` of the moment it merges, and
@@ -837,11 +837,11 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 |---|---|---|---|---|
 | D1 | None. G11 adds its purpose vectors in its own pull request | Vectors below, each refused class | 2 and 2; 200 and 300 | None break |
 | D2 | G7, fixed in [Catalogue reader (G7)](#catalogue-reader-g7) | G7's vectors, with the real ConfigMap layout | 2 and 2; 200 and 250 | None |
-| D3 | G1, G4 | The state, limit and crash tests of G1 and G4 | 3 and 2; 450 and 450 | A second process on the state volume refuses to start |
+| D3 | [G1](#transaction-protocol-g1), G4 | The state, limit and crash tests of G1 and G4 | 3 and 2; 450 and 450 | A second process on the state volume refuses to start |
 | D4 | G6, G11, O8 | Rows that name D4, with byte-level vectors | 4 and 3; 450 and 450 | None |
-| D5 | G1, G5 | Idempotent append, job graph, entry points start with their configuration | 3 and 3, plus build files; 170 and 170 | The launcher image keeps its name, tags and digest output |
+| D5 | [G1](#transaction-protocol-g1), G5 | Idempotent append, job graph, entry points start with their configuration | 3 and 3, plus build files; 170 and 170 | The launcher image keeps its name, tags and digest output |
 | D6 | G11, G4 | Rows that name D6, on both listeners | 4 and 2; 450 and 450 | The launcher's `create_app` isn't touched |
-| D7 | G1, G3, G9, G11 | Rows that name D7 | 3 and 3; 500 and 500 | None |
+| D7 | [G1](#transaction-protocol-g1), G3, G9, G11 | Rows that name D7 | 3 and 3; 500 and 500 | None |
 | D8 | G3, G11, O1, and the key-pair device test | Cross-language vectors; page rows; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only | 4 and 3; 250 and 200 | None |
 | D10 | G5, G12 | Rendered manifests (see "Deployment objects") | 8; 380 and 230 | The record volume keeps one writer |
@@ -1126,15 +1126,191 @@ never from the reader.
 - **Digest.** One changed byte in a policy key, and a policy file with no final
   line feed, with two, or with a space before it, are refused.
 
+### Transaction protocol (G1)
+
+In slice D, every change of the registry is a transaction: the first
+enrollment, a later enrollment and a removal. Each one writes one audit entry,
+`enroll` or `remove`, through the audit owner (D5), and changes the registry
+and its copies in the state module (D3). The audit entry is the commit point:
+once it's in the record, the change is published, and until it is, nothing
+changes. D7 runs the transactions. An operation approval writes no entry and
+changes no file in slice D, because operation sessions answer `409` until
+slice E.
+
+**Where the state lives.** The approval service is the only process on the
+`approval-state` volume. It takes an exclusive lock on the volume at start and
+holds it while it runs, so a second process refuses to start. The volume holds
+two files:
+
+- `registry.json`: the registry version, and each credential with its copy.
+- `pending.json`, present only while a transaction is in flight: its request
+  ID, the exact audit entry, the registry version it starts from, and the full
+  new `registry.json`.
+
+Both are written the way the audit record writes its anchor: to a temporary
+file, flushed to disk, renamed over the old file, then the directory flushed.
+A reader sees the old file or the new one, never a mix. Sessions, nonces and
+bootstrap records live in the service's memory only, so a restart ends them,
+and a session of an earlier start is an unknown ID (case 3). That is the epoch
+the verifier checks.
+
+**One transaction at a time.** The service runs a transaction under one state
+lock, from its first check to its end, and starts no other while one is in
+flight. Under the lock it checks, in order:
+
+1. The session is in the right state, and its `registry_version` equals the
+   registry's. A copy made against an older version is refused (case 24).
+2. For a removal, the removed credential isn't the approving one (decision 45),
+   and at least one credential remains afterwards. Because no other
+   transaction can be in flight, the registry it checks is the one its commit
+   replaces, so the last passkey is never removed, alone or in a race
+   (case 22).
+
+It then writes `pending.json`, sends the entry to the audit owner, and acts on
+the answer.
+
+**Append once per request ID.** For each transaction the service makes a
+request ID of the form `v<n>-<r>`: `n` is the registry version the transaction
+starts from, in plain decimal, and `r` is 32 random lowercase hex characters.
+It goes in the entry's `request_id` field, which `enroll` and `remove` already
+have, and the service sends the same bytes on every try. The audit owner takes
+its in-process mutex and the record's file lock, which every append already
+takes. Inside them it reads the newest `enroll` or `remove` entry in the
+record, `L`, and decides:
+
+- `L`'s request ID holds version `n - 1`, or the record holds no such entry and
+  `n` is `0`: it appends the entry.
+- `L` has the same request ID and the same fields (the stored entry without
+  `seq`, `time`, `prev` and `hash`): it appends nothing.
+- Anything else, including the same request ID with other fields, a request ID
+  that doesn't have the form above, or a version that isn't the next one: it
+  appends nothing and answers `refused`.
+
+In the first two cases it flushes the segment that holds the entry, and the
+record's directory, to disk, then answers `written` with the entry's `seq` and
+`hash`. A complete line that a crashed owner left unflushed is made durable
+before any answer counts on it.
+
+So each version is written at most once, in order, and only for one request ID.
+A delayed try of a transaction that has committed finds a later version in `L`,
+however much of the record has been trimmed since, and appends nothing. The
+fence lives in the newest entry, and the record never trims its newest entry.
+In slice D every entry after `genesis` is an `enroll` or a `remove`, because
+the audit owner is the one writer (decision 99) and appends only the service's
+entries, so `L` is always the newest entry. A writer, or a restore, that slice E
+adds must keep this property or replace it.
+
+**A definite refusal and an unknown outcome.** The owner answers `refused` only
+in the cases above and when the entry fails the schema. Each one depends only on
+the bytes of the try and on `L`, and while the service's transaction is in
+flight, `L` is either the previous version or its own entry. So no later try of
+the same bytes can be written.
+
+Everything else is an **unknown outcome**: a timeout, a reset connection, an
+owner that isn't running, a failed write to disk, a broken record (the chain
+doesn't verify, its last entry can't be read, or the anchor exists with no
+segment), or any other answer. A broken record proves nothing about an earlier
+try, which may have been written before it broke.
+
+On `refused`, the service deletes `pending.json`, leaves the registry as it
+was, and refuses the enrollment or removal. On an unknown outcome, it never
+assumes either result: it keeps `pending.json`, sends the same bytes again, and
+starts no other transaction until it has `written` or `refused`. With a broken
+record, that lasts until the node is restored or the sandbox is rebuilt
+(decision 66). The enrollment doesn't complete and the registry doesn't change
+(case 39).
+
+**Commit.** On `written`, the service renames the new `registry.json` into
+place, then deletes `pending.json`. The new registry adds or removes exactly
+one credential and its copy, takes every other copy byte for byte from the old
+file, and raises the version by one. The page hears "done" only after the
+rename, and "refused" only after `refused`. While the outcome is unknown, it
+hears that the enrollment or removal hasn't completed.
+
+**Recovery at start.** Before either listener opens, the service reads
+`pending.json`, if it exists:
+
+- The registry's version is the transaction's starting version: the service
+  sends the entry again and acts on the answer as above. Until it has `written`
+  or `refused`, it doesn't serve.
+- The registry's version is one higher: the rename happened, so the entry was
+  written. The service deletes `pending.json`.
+- Any other version: the service refuses to start. No order of writes above
+  leads there.
+
+A leftover temporary file is deleted. Crashes land as follows:
+
+| The process stops | What is on disk | At the next start |
+|---|---|---|
+| The service, before `pending.json` is renamed into place | The old registry | Nothing to recover. The session is gone, and nothing changed |
+| The service, after `pending.json` and before or during the send | `pending.json`, the old registry | Sends the entry. A copy the owner already wrote answers `written` |
+| The service, after `written` and before the rename | `pending.json`, the old registry, the entry in the record | Sends again, gets `written` with the same `seq`, renames |
+| The service, after the rename and before deleting `pending.json` | `pending.json`, the new registry | Deletes `pending.json` |
+| The owner, before its write | No entry | The service's try is unknown and it sends again |
+| The owner, during its write | A last line without a final line feed | The next append cuts it off, as the record does today. It was never acknowledged |
+| The owner, after its write and before or during the flush | A complete line, which a machine crash may still lose | The next try finds it, flushes it and answers `written`. If a machine crash lost it, the next try writes it again |
+| The owner, after the flush and before the answer | The entry, on disk | The service's try is unknown. The next try answers `written` with that `seq` |
+
+**What this adds.** The audit owner gains the version rule and the flush before
+`written`, inside its existing lock (D5). The state module gains the two files,
+the volume lock and recovery at start (D3). Without the version rule, a lost
+reply or a delayed try leads to two entries for one enrollment. Without the
+flush, a found entry can be lost after the registry changed. Without
+`pending.json`, a crash after the entry is written leaves an entry and no
+registry change. Nothing else is new: the locks, the atomic rename and the
+cut-off of a half-written line are the record's own.
+
+**Tests.** Each expected record and registry is a literal or comes from the
+fixture's bytes.
+
+- **Delayed append:** the owner holds a first try before its lock while a second
+  try of the same bytes is written. When the first goes on, the record holds one
+  entry, and both answers carry the same `seq` and `hash`.
+- **Delayed append after retention:** the owner holds a try, a second try of
+  the same bytes is written and committed, and with a small segment size enough
+  later transactions follow to trim that entry. When the held try goes on, it
+  appends nothing and the registry doesn't change. The same holds when the
+  service restarts in between.
+- **Lost reply:** the owner writes the entry and the answer is dropped. The
+  service sends again, the record holds one entry, and the registry changes
+  once.
+- **Unflushed entry:** the owner stops after its write and before its flush, and
+  again after the file's flush and before the directory's. The next try flushes
+  the entry before it answers `written`. With the unflushed data dropped, the
+  next try writes the entry once.
+- **Unknown outcome:** with the owner stopped, an enrollment leaves the registry
+  unchanged, keeps `pending.json`, and refuses a second transaction. When the
+  owner returns, the first one commits.
+- **Duplicate ID with another payload:** a try whose request ID equals `L`'s and
+  whose fields differ is refused, and the record is unchanged. So is a try with a
+  stale or a skipped version, and one with a malformed request ID.
+- **Broken record:** an enrollment leaves the registry unchanged and
+  `pending.json` in place, and no other transaction starts (case 39).
+- **Crashes:** each row of the crash table above, for the service and for the
+  owner, ends with one entry and the registry at the expected version, or with
+  no entry and the old registry. The service doesn't serve before recovery
+  finishes.
+- **Two simultaneous enrollments** against the same registry version: one
+  commits, the other is refused for its stale version, and the record holds one
+  `enroll` entry.
+- **Two simultaneous removals** from a registry of two: one commits, the other
+  is refused, and one credential remains. Removing the only credential is
+  refused with no entry.
+- **One copy:** an enrollment adds exactly one credential and copy, and every
+  other copy is byte-identical to the old file's. A removal takes exactly one
+  away.
+- **Second process:** a second service on the same state volume refuses to
+  start.
+
 ### Design records
 
 Each record holds the properties and tests below, written before the pull
 request that needs it starts. This page designs G7 in "Catalogue reader (G7)"
-and doesn't design the others.
+and G1 in "Transaction protocol (G1)", and doesn't design the others.
 
 | # | Record | Required properties | Tests | Gates |
 |---|---|---|---|---|
-| G1 | Audit and state transaction protocol | Separates a definite rejection from an unknown outcome. Fences in-flight work across restarts. Serializes query and append. Appends once per request ID and refuses the same ID with a changed payload. Survives retention. Publishes the registry and copies atomically, or recovers at start before serving. The last passkey is never removed | A delayed append, a lost reply, owner and service crashes at each boundary, a duplicate ID with another payload, two simultaneous enrollments, two simultaneous removals, an enrollment that adds exactly one copy and leaves the others byte-identical | D3, D5, D7 |
+| G1 | Audit and state transaction protocol | Separates a definite rejection from an unknown outcome. Fences in-flight work across restarts. Serializes query and append. Appends once per request ID and refuses the same ID with a changed payload. Survives retention. Publishes the registry and copies atomically, or recovers at start before serving. The last passkey is never removed. Fixed in [Transaction protocol (G1)](#transaction-protocol-g1) | A delayed append, a lost reply, owner and service crashes at each boundary, a duplicate ID with another payload, two simultaneous enrollments, two simultaneous removals, an enrollment that adds exactly one copy and leaves the others byte-identical | D3, D5, D7 |
 | G2 | The `install` entry | Moved to slice E (decision 97) | Slice E's | None in slice D |
 | G3 | WP6 copy design (decision 37) | Freezes the PRF salt and its version, the derivation labels, X25519 with the approved P-256 fallback, the HKDF and cipher suite, the associated data, the copy serialization, and cross-language vectors. It also says what makes the binding check meaningful, because the server can't see a ciphertext's recipient. G11 must agree with it | Vectors for each item. A missing PRF result, a substituted key or recipient, altered ciphertext, replay, a stale registry version, races | D7, D8 |
 | G4 | Limits and the uniform refusal | Which responses may differ from the uniform `404`, with the precedence. Which endpoints a limit may affect. A bound on the harm to a shared or translated address, and the session lifetime | A flood that shares the administrator's source, and a flood from another source | D3, D6 |
