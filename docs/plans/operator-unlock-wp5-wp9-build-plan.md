@@ -631,13 +631,17 @@ L5 and L6 and F6 clear everything else at once, as fault 6 requires.
 
 The public listener answers a refused call with the same bytes whatever the
 reason ("Limits and the uniform refusal (G4)"), so the page words a refusal from
-its own state and never from the answer. A message never shows a code, a
-session ID or a credential ID.
+its own state and never from the answer. A refusal alone never tells the page
+its cause: the same answer comes for a wrong code, an ended session, a failed
+check or a changed list. So a message names one cause only where the page has
+evidence of its own, and the table says what that evidence is. Every other
+refusal gets the general text of W12, which names the possible causes and
+claims none. A message never shows a code, a session ID or a credential ID.
 
 | # | What happened [source] | What the page says | What the administrator does |
 |---|---|---|---|
-| W1 | A wrong, used or burned code [cases 29 and 33, "First enrollment (decision 98)"] | "That code didn't work. Check it and try again. After ten wrong codes, run the installer again for a new code." | Retype, or run the installer again |
-| W2 | An expired or unknown session [decision 100, case 3] | "This session has ended. A session lasts 10 minutes. Start a new one." | Start a new session from the console, or the installer |
+| W1 | The code step is refused. The cause may be a wrong, used or burned code or an ended session, and the page can't tell which [cases 29 and 33, "First enrollment (decision 98)", "Limits and the uniform refusal (G4)"] | "That code didn't work. It may be wrong or already used, or the session may have ended. Check it and try again. After ten wrong codes, run the installer again for a new code." | Retype, or run the installer again |
+| W2 | The page's own clock shows that more than 10 minutes have passed since it opened the link, so the session has ended, since it started before the link was opened [decision 100, case 3]. A refusal without that evidence gets W12 | "This session has ended. A session lasts 10 minutes. Start a new one." | Start a new session from the console, or the installer |
 | W3 | Another device registered first, or the registration was refused [cases 30 and 31] | "This didn't work. Someone else may have used this code first. If the installer doesn't show your 16 characters, cancel there and start again." | Cancel in the installer and rerun |
 | W4 | No output for the passkey's key [case 35] | "This passkey can't protect the recovery keys, so it wasn't saved. Try another device or browser." | Use another device |
 | W5 | A result that isn't a passkey on this device [case 36, decision 104] | "Use a passkey on this device. Security keys and a phone nearby aren't accepted here." | Create the passkey on this device |
@@ -647,8 +651,8 @@ session ID or a credential ID.
 | W9 | The 16 characters differ [decision 109, case 32] | "The 16 characters differ. Cancel. Someone else may have made a passkey. Nothing was saved." | Cancel on every screen |
 | W10 | A binding that doesn't match [case 34] | "The details from the service don't match what the new device made. Nothing was added. Cancel and start again." | Cancel and start again |
 | W11 | This device has no passkey for the address ["How an administrator approves an operation"] | "This device has no passkey for dmf-ab12.local. Use a device where you made one, so that you don't enroll again by mistake." | Use an enrolled device |
-| W12 | The list of passkeys changed, or the audit owner refused the record ["Transaction protocol (G1)", "A definite refusal and an unknown outcome", case 24] | "Nothing was changed. The passkeys changed while you worked, or the record of this change was refused. Start again, and if this repeats, ask the person who runs the installation." | Start again |
-| W13 | A removal of the last passkey or of the approving passkey [cases 21 and 22] | "The last passkey can't be removed." or "A passkey can't remove itself. Use another device." | Add a passkey, or use another device |
+| W12 | A step of a change is refused, and the page has no evidence of its own for the cause. The cause may be an ended session, a failed check, a list of passkeys that changed, or a record that the audit owner refused ["Limits and the uniform refusal (G4)", "Transaction protocol (G1)", "A definite refusal and an unknown outcome", case 24] | "Nothing was changed. The service doesn't say why: the session may have ended, the passkeys may have changed while you worked, or the record of this change was refused. Start again, and if this repeats, ask the person who runs the installation." In a removal, the text adds "A passkey can't remove itself, so if you chose this device's own passkey, use another device." | Start again |
+| W13 | The page's own list holds one passkey [decision 113, cases 21 and 22]. The page offers no entry to remove, so no refusal is needed. The page can't know before the approval which passkey the device will use, so a removal of the approving passkey itself is refused and gets W12 | "The last passkey can't be removed. Add a passkey first." | Add a passkey |
 | W14 | The second-passkey warning [case 42, "The second-passkey warning"] | See the rules below | The warning never blocks anything |
 | W15 | The certificate warning or a missing trust ("Trusting the certificate authority") | "This device doesn't trust this address yet. Do the trust step first." | Do the trust step |
 | W16 | The audit owner gives any answer other than `written` or `refused`, or none, so the outcome is unknown. The service keeps the change pending, sends it again, and starts no other passkey change until the owner answers `written` or `refused` ["Transaction protocol (G1)", "A definite refusal and an unknown outcome"] | "This change hasn't finished yet, and it may still finish. No other passkey can be added or removed until it does. Keep this screen open and tap 'Try again'. If it still hasn't finished, ask the person who runs the installation before you start anything new." | Try again on the same screen. Don't start a new session for the same change |
