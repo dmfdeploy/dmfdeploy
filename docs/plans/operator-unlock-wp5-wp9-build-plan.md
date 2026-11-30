@@ -614,16 +614,16 @@ of feeds).
 | F2. Enter the code (page) | "Enter the code from the installer." | Type the 8 characters and tap "Continue" | "Checking the code." | F3 | W1 |
 | F3. Create the passkey (page, new device) | "This device will keep a passkey. You can change its name." The field holds the proposal, for example "iPad, Chrome" | Tap "Create passkey" and confirm with the screen lock | "Making the passkey. Confirm with your screen lock when asked." | F4 | W3 to W8 |
 | F4. Compare (page, new device) | "The installer must show these 16 characters: ABCD EFGH JKLM NPQR." | Compare. Tap "Cancel" if they differ | "Waiting for you to confirm in the installer. This session ends in 10 minutes." A "Cancel" button stays visible | F6 | W9 |
-| F5. Compare and confirm (installer) | "Your device shows 16 characters. Do they match these?" | Answer "Yes, they match" or "No, cancel" | "Confirming." | "The first passkey is enrolled." | W9, W12 |
+| F5. Compare and confirm (installer) | "Your device shows 16 characters. Do they match these?" | Answer "Yes, they match" or "No, cancel" | "Confirming." | "The first passkey is enrolled." | W9, W12, W16 |
 | F6. Done (page, new device) | "This passkey is enrolled. It can approve from now on." | None. The screen holds this message, the second-passkey warning if it applies, and nothing else | None | None | None |
 | L1. Add a passkey (page, new device) | "This device will keep a passkey. You can change its name." The field holds the proposal | Tap "Create passkey" and confirm with the screen lock | "Making the passkey. Confirm with your screen lock when asked." | L2 | W3 to W8 |
 | L2. Compare (page, new device) | "The approving device must show these 16 characters: ABCD EFGH JKLM NPQR." | Wait for the approving device. Tap "Cancel" if they differ | "Waiting for the approving device. This session ends in 10 minutes." A "Cancel" button stays visible | L6 | W9, W10 |
 | L3. Compare (page, approving device) | "The new device shows 16 characters. Do they match these?" | Tap "They match" or "They differ, cancel" | Before the 16 characters show: "Getting the new passkey's details." The page fetches them once and keeps them ("Copy design (G3)") | L4 | W9, W10, W11 |
-| L4. Approve (page, approving device) | "Approve the new passkey on the other device." | Tap "Approve" and confirm with the screen lock | "Adding the new passkey. Keep this page open." | L5 | W11, W12 |
+| L4. Approve (page, approving device) | "Approve the new passkey on the other device." | Tap "Approve" and confirm with the screen lock | "Adding the new passkey. Keep this page open." | L5 | W11, W12, W16 |
 | L5. Done (page, approving device) | "The new passkey was added. It can approve from now on." | None. The screen holds this message, the second-passkey warning if it applies, and nothing else | None | None | None |
 | L6. Done (page, new device) | "This passkey is enrolled. It can approve from now on." | None. The screen holds this message, the second-passkey warning if it applies, and nothing else | None | None | None |
 | R1. The list (page, approving device) | "These passkeys are enrolled. Choose the one to remove." Each entry shows its label and date, and the approving device's own entry is in the list | Tap one entry | "Loading the passkeys." | R2 | W2, W13 |
-| R2. Remove (page, approving device) | "Remove Anna's iPad, added 12 Nov 2026? It can no longer approve anything. It has already seen the recovery keys during earlier approvals, and removing it doesn't change them." (decision 81) | Tap "Remove" and confirm with the screen lock | "Removing the passkey. Keep this page open." | "The passkey was removed." The second-passkey warning shows below it if it applies ("The second-passkey warning") | W11, W12, W13 |
+| R2. Remove (page, approving device) | "Remove Anna's iPad, added 12 Nov 2026? It can no longer approve anything. It has already seen the recovery keys during earlier approvals, and removing it doesn't change them." (decision 81) | Tap "Remove" and confirm with the screen lock | "Removing the passkey. Keep this page open." | "The passkey was removed." The second-passkey warning shows below it if it applies ("The second-passkey warning") | W11, W12, W13, W16 |
 
 L5 and L6 and F6 clear everything else at once, as fault 6 requires.
 
@@ -647,10 +647,11 @@ session ID or a credential ID.
 | W9 | The 16 characters differ [decision 109, case 32] | "The 16 characters differ. Cancel. Someone else may have made a passkey. Nothing was saved." | Cancel on every screen |
 | W10 | A binding that doesn't match [case 34] | "The details from the service don't match what the new device made. Nothing was added. Cancel and start again." | Cancel and start again |
 | W11 | This device has no passkey for the address ["How an administrator approves an operation"] | "This device has no passkey for dmf-ab12.local. Use a device where you made one, so that you don't enroll again by mistake." | Use an enrolled device |
-| W12 | The list of passkeys changed, or the audit owner can't write [case 24, case 39] | "Nothing was changed. The passkeys changed while you worked, or the record of this change can't be written. Start again, and if this repeats, ask the person who runs the installation." | Start again later |
+| W12 | The list of passkeys changed, or the audit owner refused the record ["Transaction protocol (G1)", "A definite refusal and an unknown outcome", case 24] | "Nothing was changed. The passkeys changed while you worked, or the record of this change was refused. Start again, and if this repeats, ask the person who runs the installation." | Start again |
 | W13 | A removal of the last passkey or of the approving passkey [cases 21 and 22] | "The last passkey can't be removed." or "A passkey can't remove itself. Use another device." | Add a passkey, or use another device |
 | W14 | The second-passkey warning [case 42, "The second-passkey warning"] | See the rules below | The warning never blocks anything |
 | W15 | The certificate warning or a missing trust ("Trusting the certificate authority") | "This device doesn't trust this address yet. Do the trust step first." | Do the trust step |
+| W16 | The audit owner can't write or doesn't answer, so the outcome is unknown. The service keeps the change pending, sends it again and starts no other change until the owner answers ["Transaction protocol (G1)", "A definite refusal and an unknown outcome", case 39] | "This change hasn't finished yet, and it may still finish. Nothing else can change until it does. Keep this page open and tap 'Try again'. If it still hasn't finished, ask the person who runs the installation before you start anything new." | Try again on the same page. Don't start a new session for the same change |
 
 W14's rules stay as case 42 and "The second-passkey warning" have them: it shows
 for one passkey, for unknowns only, and for two passkeys in one claimed group, and
@@ -678,7 +679,7 @@ word, "Recommended" (or "Warning" in public mode), with an icon.
 | L5 | The answer of the second request of `finish` |
 | R1 | Decision 113's answer: the removal session's first `begin`, which names no credential |
 | R2 | `begin` of the remove-approve step, which names the credential. The words are the page's own |
-| W-screens | The page's own state. No answer names a reason (G4) |
+| W-screens | The page's own state. No refusal names a reason (G4). W16 is fed by the answer that says the change hasn't completed ("Transaction protocol (G1)", "Commit") |
 
 ### Requirements from the sitting
 
