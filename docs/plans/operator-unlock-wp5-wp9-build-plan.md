@@ -1417,8 +1417,13 @@ to the record.
 
 **Session lifetime.** A session lives 10 minutes from its creation, and its
 `expires_at` is the creation time plus 600 seconds. Nothing extends it. It ends
-when it expires, when its call succeeds and uses it, or when the service
-restarts. A failed call doesn't end it, except in case 7 (step 5). A bootstrap record also expires after
+when it expires, when the service restarts, or when the last call of its flow
+succeeds. Each call succeeds at most once in a session, and case 2 refuses a
+replay of `finish`. So `begin`, `finish` and then `submit` fit in one session.
+The last call is `submit` for an operation approval (slice E), and the
+confirmation that moves the record to `done` for the first enrollment. D7
+fixes it for a later enrollment and a removal. A failed call doesn't end a
+session, except in case 7 (step 5). A bootstrap record also expires after
 10 minutes (decision 98), or ends when it is done or burned. An ended session
 or record is the same as an unknown one: the uniform refusal.
 
@@ -1444,8 +1449,9 @@ tests the answers on the listener. Each expected value is a literal.
   first address succeeds with no added wait. The administrator's address
   isn't paused by the other source's failures, only by the global pause.
 - **Lifetime:** a session is live 599 seconds after its creation and unknown at
-  600. 100 failed assertions don't end it. A success ends it, and a second
-  `finish` gets the uniform refusal.
+  600. 100 failed assertions don't end it. A successful `begin` and then a
+  successful `finish` each get `200`, the session is still live after them,
+  and a second `finish` gets the uniform refusal.
 - **Bootstrap code:** 9 wrong codes leave the record open. The tenth burns it,
   from any mix of sources, and the right code then gets the uniform refusal.
 - **One refusal:** with nothing live, every path and method. Then, with a
