@@ -1493,10 +1493,9 @@ holds it while it runs, so a second process refuses to start. The volume holds
 two files:
 
 - `registry.json`: the registry version, and each credential with its copy,
-  its label and its date (decision 114). The date is the server's clock when
-  the enrollment's completing `finish` builds the transaction, so the new
-  registry in `pending.json` already holds it, and a resend after an unknown
-  outcome or a restart keeps it.
+  its label and its date (decision 114). When the server takes the date is
+  open point 12: the new registry in `pending.json` holds the date before the
+  commit, and a commit can come late after an unknown outcome or a restart.
 - `pending.json`, present only while a transaction is in flight: its request
   ID, the exact audit entry, the registry version it starts from, and the full
   new `registry.json`.
@@ -2830,7 +2829,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 51 | With one passkey the list holds one entry, and its removal is refused with no entry (case 22) | D7b |
 | 52 | No label, date or credential ID reaches a log of the service or of dmf-init in a full enrollment or removal. The audit entry holds no label or date, and holds the credential ID as G5 fixes (case 37) | D7b, D8 |
 | 53 | A label over the size limit or outside the allowed characters: refused, and nothing stored. A stored label is escaped or limited to the allowed set when the page shows it | D7b, D8 |
-| 54 | The date is the server's time when the enrollment's completing `finish` builds the transaction ("Transaction protocol (G1)"). A resend after an unknown outcome or a restart keeps that date, and a date sent by the client is refused. An unchanged proposal is stored as sent, and a changed label as changed | D7b |
+| 54 | The date is the server's time, and a date sent by the client is refused. When the server takes it is open point 12. An unchanged proposal is stored as sent, and a changed label as changed | D7b |
 
 Drift, injected-failure, scoped-token and executor-identity tests are slice E's.
 D leaves the `recipient` field, the empty executor-key field, the internal
@@ -3068,3 +3067,12 @@ Slice A is dmfdeploy/dmf-init#55.
     operator decides whether either needs a route, and if so which: an answer of
     an existing route, or the screens of the installer and the approving device
     alone.
+12. **When the server takes an enrollment's date** (2026-11-30). Decision 114
+    says that the server records the time when an enrollment completes.
+    "Transaction protocol (G1)" writes the full new registry, date included, to
+    `pending.json` before it sends the audit entry, and after an unknown outcome
+    or a restart the commit can come much later. So the time the service builds
+    the change and the time it commits can differ, for example across midnight.
+    The operator decides which one the date is, and whether decision 114's wording
+    changes. Until then, case 54 fixes only that the server sets the date and
+    that a date from the client is refused.
