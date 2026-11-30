@@ -1911,7 +1911,12 @@ after `bind`. The enrolled device's page computes it from the credential that
 the service presents, and shows it before it asks for `enroll-approve`. The
 administrator compares the two and cancels on a mismatch. The enrolled device
 makes no copy and signs no `enroll-approve` until the administrator confirms
-that they match. A wrong `pk` in a credential
+that they match. The enrolled page fetches the pending credential once: its
+credential ID, COSE key, `pk` and `bind` evidence, with the session ID. It
+computes the fingerprint from exactly those values and keeps them. It runs the
+four checks, signs `enroll-approve` and makes the copy with the same retained
+values, and it refuses the enrollment if the service later presents any other
+value for that credential. A wrong `pk` in a credential
 that the device itself signed for can't leak the keys, because the signer chose it. It
 can only leave a copy that the passkey can't decrypt. The server checks the
 layout, the length and the registry version, and nothing else about a copy. The
@@ -1944,7 +1949,9 @@ later enrollment. They don't stop a service that changes the page code.
   device's. With a substituted HPKE key `pk` and the real COSE key, check 3
   fails, and a `bind` for that `pk` needs a substituted COSE key, which changes
   the fingerprint. In each case the enrolled device makes no copy and signs no
-  `enroll-approve` until the administrator confirms a match.
+  `enroll-approve` until the administrator confirms a match. After a match, the
+  service presents another COSE key, `pk` or `bind` for the same enrollment:
+  the enrolled page refuses, and no copy is made.
 - **Altered ciphertext:** a flipped bit in the version, `enc`, the ciphertext or
   the tag, a truncated copy, an extended copy and a copy under another
   credential ID each fail to decrypt. A version other than `0x01` and a length
