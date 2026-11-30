@@ -428,8 +428,8 @@ The operator answered the three decisions that waited for the device session
      each device before the switch-on (D12). A device that needs RS256 can't
      enroll, and the operator then decides whether to add RS256.
 
-The operator also decided two points on 2026-11-30 that the device session
-and the channel record (G5) left open.
+The operator also decided three points on 2026-11-30 that the device session,
+the channel record (G5) and the copy design record (G3) left open.
 
 107. **The Mac stability repeat of decision 44 is done.** On 2026-11-30, Safari
      and Chrome on the Mac each gave two clean key-pair runs with the same
@@ -439,6 +439,11 @@ and the channel record (G5) left open.
 108. **Cluster administrators are trusted in this lane (G5).** A path that
      needs a cluster administrator's rights is outside the property of
      "Service-to-owner channel (G5)". This changes no rule or test of G5.
+109. **Every later enrollment reuses the fingerprint comparison of decision 98
+     (G3).** The administrator compares the fingerprint on both devices before
+     the enrollment is approved. Without it, a compromised approval service
+     could present a credential of its own at a later enrollment and receive a
+     copy. "Copy design (G3)" holds the rule.
 
 ## How an administrator approves an operation
 
@@ -926,8 +931,8 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 | D4 | [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Rows that name D4, with byte-level vectors | 4 and 3; 450 and 450 | None |
 | D5 | [G1](#transaction-protocol-g1), [G5](#service-to-owner-channel-g5) | Idempotent append, job graph, entry points start with their configuration | 3 and 3, plus build files; 170 and 170 | The launcher image keeps its name, tags and digest output |
 | D6 | [G11](#purpose-semantics-g11), [G4](#limits-and-the-uniform-refusal-g4) | Rows that name D6, on both listeners | 4 and 2; 450 and 450 | The launcher's `create_app` isn't touched |
-| D7 | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), G9, [G11](#purpose-semantics-g11) | Rows that name D7 | 3 and 3; 500 and 500 | None |
-| D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
+| D7 | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), G9, [G11](#purpose-semantics-g11) | Rows that name D7; the fingerprint at a later enrollment ([G3](#copy-design-g3), decision 109) | 3 and 3; 500 and 500 | None |
+| D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only | 4 and 3; 250 and 200 | None |
 | D10 | [G5](#service-to-owner-channel-g5), G12 | Rendered manifests (see "Deployment objects") | 8; 380 and 230 | The record volume keeps one writer |
 | D11 | G8, G9 | Rows 31, 41 and 42 | 5; 300 and 300 | Merges and ships in R2 before D12 |
@@ -1891,19 +1896,22 @@ authenticator data, client data and signature from the server, and checks all of
 The check proves that the credential's key signed this key digest with user
 verification. It doesn't show the encrypting side that `pk` came from the PRF output. Only
 the device can show that, and the device check at `bind` does. It doesn't prove the credential belongs to the
-administrator. At the first enrollment, the fingerprint of decision 98 does
-that.
+administrator. The fingerprint comparison of decision 98 does that, at the
+first enrollment and at every later one (decision 109).
 
-**The limit at a later enrollment.** The enrolled device receives the pending
-credential's COSE key, `pk` and `bind` evidence from the approval service. A
-compromised service can present a credential of its own, with its own COSE key,
-`pk` and `bind` signature. All four checks pass, the administrator's
-`enroll-approve` approves that credential, and the enrolled device encrypts the
-recovery keys to the service's key. No check in this record detects it. "Residual
-risks" accepts a compromised public tier because it can capture keys during an
-approval by changing the page code. This case needs no change to the page code,
-only a substituted credential, so that acceptance doesn't cover it as written.
-Open point 9 holds the question for the operator. A wrong `pk` in a credential
+**The fingerprint at a later enrollment.** Property: the enrolled device
+encrypts only to the credential that the new device registered. Without the
+rule, the enrolled device takes the pending credential's COSE key, `pk` and
+`bind` evidence from the approval service, so a compromised service can present
+a credential of its own with a valid `bind`, and all four checks pass. The
+fingerprint is the one that "First enrollment (decision 98)" defines, over the
+credential ID, the public key and the session ID. The new device's page computes
+it from its own registration result and the session it opened, and shows it
+after `bind`. The enrolled device's page computes it from the credential that
+the service presents, and shows it before it asks for `enroll-approve`. The
+administrator compares the two and cancels on a mismatch. The enrolled device
+makes no copy and signs no `enroll-approve` until the administrator confirms
+that they match. A wrong `pk` in a credential
 that the device itself signed for can't leak the keys, because the signer chose it. It
 can only leave a copy that the passkey can't decrypt. The server checks the
 layout, the length and the registry version, and nothing else about a copy. The
@@ -1912,9 +1920,9 @@ That code is static and read-only from the public tier (see "Residual risks"). A
 compromised public tier that changes it can capture keys during an approval,
 which the plan accepts for the sandbox lane. At the first enrollment, dmf-init
 makes the copy and runs the encrypting side's checks outside the tier. The checks
-stop changed copies and a changed key of a credential whose `bind` the device
-checked. They don't stop a service that changes the page code, or one that
-substitutes the pending credential at a later enrollment.
+stop changed copies, a changed key of a credential whose `bind` the device
+checked, and, with the fingerprint comparison, a substituted credential at a
+later enrollment. They don't stop a service that changes the page code.
 
 **Tests.** Each expected value is a literal from the sources named under
 "Vectors".
@@ -1930,6 +1938,13 @@ substitutes the pending credential at a later enrollment.
   another key, a `bind` message of another session or credential, a `bind` with
   the user-verified flag clear, and a signature from another key each make the
   encrypting side refuse, and no copy is posted (case 34).
+- **A substituted credential at a later enrollment:** the service presents a
+  credential of its own, with its own COSE key, `pk` and a valid `bind`. With a
+  substituted COSE key, the enrolled device's fingerprint differs from the new
+  device's. With a substituted HPKE key `pk` and the real COSE key, check 3
+  fails, and a `bind` for that `pk` needs a substituted COSE key, which changes
+  the fingerprint. In each case the enrolled device makes no copy and signs no
+  `enroll-approve` until the administrator confirms a match.
 - **Altered ciphertext:** a flipped bit in the version, `enc`, the ciphertext or
   the tag, a truncated copy, an extended copy and a copy under another
   credential ID each fail to decrypt. A version other than `0x01` and a length
@@ -2439,12 +2454,3 @@ Slice A is dmfdeploy/dmf-init#55.
    releases. Today the catalogue's entries are changes that the executor runs
    with a scoped token, which it can mint only with the recovery keys, and a
    workload's permanent delete is a console action that needs neither.
-9. **A fingerprint at a later enrollment.** At a later enrollment, a
-   compromised approval service can substitute a credential of its own, and
-   no check in "Copy design (G3)" detects it (see "The limit at a later
-   enrollment" there). The question is whether a later enrollment reuses the
-   fingerprint comparison of decision 98, as an administrator step on both
-   devices before the enrollment is approved. This is the operator's decision,
-   to be taken before the switch-on (D12). If the answer is yes, the record
-   changes in one place: the paragraph "The limit at a later enrollment" in
-   G3 becomes the rule for that comparison.
