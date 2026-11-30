@@ -2379,10 +2379,10 @@ The check uses no secret, no registry sign-in beyond the job's own, and no
 cluster: the audit owner and the internal listener answer a call without a token
 before any token review.
 
-**Who delivers it.** No pull request in the build order delivers this step. D5
-delivered the slim image and its job graph, which a test pins, and R1 is the
-operator's tag. This record fixes the contract and adds no pull request; the
-step needs an owner before R1.
+**Who delivers it.** A small pull request in dmf-init adds the step to the
+image workflow before R1, the first tag. D5 delivered the slim image and its job
+graph, which a test pins, and R1 is the operator's tag, so neither holds the
+step.
 
 **Tests.** Each test runs the check against an image that breaks one rule, and
 each expected result comes from this section.
