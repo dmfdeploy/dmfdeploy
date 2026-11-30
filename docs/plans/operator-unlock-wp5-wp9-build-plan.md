@@ -395,10 +395,8 @@ platforms (O8) wait for the device session.
 
 ## Decisions of 2026-11-30
 
-The operator answered two of the decisions that waited for the device session
+The operator answered the three decisions that waited for the device session
 (see "Device test, 2026-11-30"). Numbering continues from decision 103.
-Algorithms and platforms (O8) stay open: the test page offered ES256 and RS256
-and didn't record which one each device chose.
 
 104. **The page steers to this device and refuses the rest (O1).** This amends
      decisions 29 and 41 for the sandbox lane. The page asks for a passkey on
@@ -420,6 +418,15 @@ and didn't record which one each device chose.
      authenticator withholds the PRF output without user verification, and
      "Residual risks" names the missing device guarantee. Chrome on the Mac
      stays supported. Decision 44's other conditions stand.
+106. **ES256 only, with attestation `none` (O8).** The verifier accepts ES256
+     and refuses every other algorithm with a clear message at enrollment. A
+     device without the PRF feature also gets a clear refusal at enrollment.
+     The supported platforms are the ones the device session covered: Safari on
+     iPadOS and macOS, Chrome on macOS and Android, and Samsung Internet on
+     Android. The session of 2026-11-30 didn't record which algorithm each
+     passkey used, so the first enrollment on the real page confirms it for
+     each device before the switch-on (D12). A device that needs RS256 can't
+     enroll, and the operator then decides whether to add RS256.
 
 ## How an administrator approves an operation
 
@@ -662,7 +669,8 @@ the key-pair enrollment, and every one reported it.
   the iPad and on Android. The QR option wasn't taken, so the run doesn't show
   what a taken QR option reports with the steering options set.
 - **Algorithms:** the page offered ES256 and RS256 and didn't record which one
-  each device chose, so the results don't decide O8.
+  each device chose. Decision 106 admits ES256 only, and the first enrollment
+  on the real page confirms the algorithm for each device.
 - **Not run:** a hardware security key (decision 104 doesn't admit one).
 
 ## Slices
@@ -903,7 +911,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 | D1 | None. G11 adds its purpose vectors in its own pull request | Vectors below, each refused class | 2 and 2; 200 and 300 | None break |
 | D2 | G7, fixed in [Catalogue reader (G7)](#catalogue-reader-g7) | G7's vectors, with the real ConfigMap layout | 2 and 2; 200 and 250 | None |
 | D3 | [G1](#transaction-protocol-g1), [G4](#limits-and-the-uniform-refusal-g4) | The state, limit and crash tests of G1 and G4 | 3 and 2; 450 and 450 | A second process on the state volume refuses to start |
-| D4 | G6, G11, O8 | Rows that name D4, with byte-level vectors | 4 and 3; 450 and 450 | None |
+| D4 | G6, G11 | Rows that name D4, with byte-level vectors | 4 and 3; 450 and 450 | None |
 | D5 | [G1](#transaction-protocol-g1), G5 | Idempotent append, job graph, entry points start with their configuration | 3 and 3, plus build files; 170 and 170 | The launcher image keeps its name, tags and digest output |
 | D6 | G11, [G4](#limits-and-the-uniform-refusal-g4) | Rows that name D6, on both listeners | 4 and 2; 450 and 450 | The launcher's `create_app` isn't touched |
 | D7 | [G1](#transaction-protocol-g1), G3, G9, G11 | Rows that name D7 | 3 and 3; 500 and 500 | None |
@@ -911,7 +919,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only | 4 and 3; 250 and 200 | None |
 | D10 | G5, G12 | Rendered manifests (see "Deployment objects") | 8; 380 and 230 | The record volume keeps one writer |
 | D11 | G8, G9 | Rows 31, 41 and 42 | 5; 300 and 300 | Merges and ships in R2 before D12 |
-| D12 | G8, O8, device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41) | 3; 40 and 120 | See "Releases and launchers" |
+| D12 | G8, device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41) | 3; 40 and 120 | See "Releases and launchers" |
 
 ### Releases and launchers
 
@@ -1727,7 +1735,7 @@ removal, and never relaxes the last-passkey rule.
 | O5 | Audit owner identity | Decided: a separate service account with no OpenBao role (decision 99) | D5, D10 |
 | O6 | The `install` entry | Decided: moved to slice E, decision 90 amended (decision 97) | None in slice D |
 | O7 | The 404 rule in LAN mode | Decided: both modes (decision 101) | D6 |
-| O8 | Algorithms and platforms | ES256 and `none` only. Record which devices produce them and how a missing PRF fails. Still open: the results of 2026-11-30 don't record the chosen algorithm | D4, D12 |
+| O8 | Algorithms and platforms | Decided: ES256 and `none` only, a clear refusal for any other algorithm and for a device without PRF, and the platforms of the device session (decision 106) | D4, D12 |
 | O9 | Session ownership and lifetime | Decided: the public tier (decision 102) | D6 |
 | O10 | Counter policy | Decided: refuse (decision 103) | D4 |
 | O11 | Older launchers and older checkouts | Decided: the non-goal above (decision 95) | D12 |
@@ -1771,7 +1779,8 @@ Items 1 to 3 ran on 2026-11-30, and item 4 didn't, because decision 104 doesn't
 admit hardware keys. The results are in "Device test, 2026-11-30".
 
 Before D12, from the D11 and D12 branches together: the cross-device check on
-the final page, and a fresh install in each mode, a second enrollment, a
+the final page and the algorithm of each device's first enrollment (decision
+106). Also a fresh install in each mode, a second enrollment, a
 removal, a restart, an interrupted enrollment and a takeover race on a real LAN
 (cases 29 to 33).
 
