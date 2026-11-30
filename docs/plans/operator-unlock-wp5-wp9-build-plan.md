@@ -393,6 +393,34 @@ platforms (O8) wait for the device session.
      stored and the reported counter are non-zero. A stored zero skips the
      check.
 
+## Decisions of 2026-11-30
+
+The operator answered two of the decisions that waited for the device session
+(see "Device test, 2026-11-30"). Numbering continues from decision 103.
+Algorithms and platforms (O8) stay open: the test page offered ES256 and RS256
+and didn't record which one each device chose.
+
+104. **The page steers to this device and refuses the rest (O1).** This amends
+     decisions 29 and 41 for the sandbox lane. The page asks for a passkey on
+     this device only, with the steering options in "Cross-device flow (O1)",
+     and refuses a result that doesn't report `platform`. A browser can still
+     offer the QR option. If the person takes it, a laptop can see the PRF
+     output for one approval, and the lane accepts that as a residual risk.
+     Hardware security keys aren't admitted in the sandbox lane. Admitting
+     them later needs its own device test with a key and a PIN. This isn't the
+     last word on the cross-device flow: open point 7 records the
+     investigation that the operator asked for.
+105. **The server refuses an assertion without user verification, and the
+     plan claims no device guarantee (G6).** This amends decision 44 and the
+     row G6 of the design records. On 2026-11-30, Chrome on the Mac returned
+     the PRF output on an assertion whose signed flags reported no user
+     verification. The rule is now that the server refuses an assertion
+     whose user-verified flag is 0, and decision 42 already returns a copy
+     only after a verified assertion. The plan no longer claims that an
+     authenticator withholds the PRF output without user verification, and
+     "Residual risks" names the missing device guarantee. Chrome on the Mac
+     stays supported. Decision 44's other conditions stand.
+
 ## How an administrator approves an operation
 
 In steady state the sandbox unseals itself, so approvals are rare: the monthly
@@ -553,6 +581,8 @@ the sandbox is an unsafe, ephemeral learning environment (decision 75).
 | Stolen phone with a known passcode | Device user verification | Yes, as decision 8 accepts |
 | Loss of the IP or of the wildcard DNS service (public mode) | None beyond the requirement | Yes, "lose the IP, lose the sandbox" |
 | Someone who controls the IP or the wildcard DNS answer (public mode) | None for tap-through devices, which accept any certificate; the CA pins nothing against them | Yes (decisions 75 and 76) |
+| The QR option taken during an approval | The page's steering options and its refusal of a result that doesn't report `platform`. Both are advisory or client-reported, so a laptop can see the PRF output for one approval | Yes (decision 104). The investigation in open point 7 looks for a design that keeps the PRF output on the passkey device |
+| An authenticator that returns the PRF output without user verification (seen with Chrome on the Mac) | The server refuses an assertion whose user-verified flag is 0 and returns a copy only after a verified assertion (decisions 42 and 105). The output alone releases no copy. No device guarantee | Yes (decision 105) |
 
 ## Device test, 2026-11-17
 
@@ -593,12 +623,47 @@ intended reason only.
   workstation, including in a container;
 - a certificate from another CA, and a certificate from this CA for a name
   outside its constraint, which the browser must both refuse;
-- a passkey assertion without user verification, which must be refused
-  (decision 44);
+- a passkey assertion without user verification, which the server must
+  refuse (decision 105);
 - a restore with the real recovery package and an enrolled passkey, in both
   modes;
 - a session created through the public address in public mode, which the
   service must refuse.
+
+## Device test, 2026-11-30
+
+A throwaway page behind a name-constrained test CA ran the three steps of the
+device session (see "Decisions for the operator") on five browsers, each with
+a new passkey on the device itself. The page asked for user verification at
+the key-pair enrollment, and every one reported it.
+
+| Device and browser | Key pair (G3) | Assertion without user verification (G6) | Steering options set (O1) |
+|---|---|---|---|
+| iPad, Safari 27 | Matches the plan: X25519, no fallback | Not tested: the page set `userVerification` to `discouraged`, and the authenticator verified anyway | No QR option seen; `platform` at registration and assertion |
+| Mac, Safari 27 | Matches the plan: X25519, no fallback | Not tested: verified anyway | No QR option seen; `platform` at both |
+| Mac, Chrome 158 | Matches the plan: X25519, no fallback | Flag 0, and the PRF output came back, the same as on the verified assertion. Run twice, with the same result | No QR option seen; `platform` at both |
+| Android, Samsung Internet 31 | Matches the plan: X25519, no fallback | Not tested: verified anyway | No QR option seen; `platform` at both |
+| Android, Chrome 158 | Matches the plan: X25519, no fallback | Not tested: verified anyway | No QR option seen; `platform` at both |
+
+- **Key pair:** on each browser, a verified assertion returned a PRF output of
+  32 bytes, the X25519 import worked, the encrypt and decrypt round trip
+  worked, wrong associated data was refused, and two clean runs gave the same
+  public-key fingerprint.
+- **Without user verification:** only Chrome on the Mac skipped user
+  verification when the page discouraged it. Its signed flags showed the
+  user present and not verified, so a server that checks the flag refuses the
+  assertion (decision 105). Where Chrome on the Mac stored its passkey isn't
+  known.
+- **Steering:** the page set `authenticatorAttachment` to `platform` and the
+  hint `client-device` at registration, and the hint with `transports` set to
+  `internal` at assertion. No browser showed the QR option, every result
+  reported `platform`, and every registration listed `internal` and `hybrid`
+  among its transports. The step was planned for the Mac, and it also ran on
+  the iPad and on Android. The QR option wasn't taken, so the run doesn't show
+  what a taken QR option reports with the steering options set.
+- **Algorithms:** the page offered ES256 and RS256 and didn't record which one
+  each device chose, so the results don't decide O8.
+- **Not run:** a hardware security key (decision 104 doesn't admit one).
 
 ## Slices
 
@@ -842,11 +907,11 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 | D5 | [G1](#transaction-protocol-g1), G5 | Idempotent append, job graph, entry points start with their configuration | 3 and 3, plus build files; 170 and 170 | The launcher image keeps its name, tags and digest output |
 | D6 | G11, [G4](#limits-and-the-uniform-refusal-g4) | Rows that name D6, on both listeners | 4 and 2; 450 and 450 | The launcher's `create_app` isn't touched |
 | D7 | [G1](#transaction-protocol-g1), G3, G9, G11 | Rows that name D7 | 3 and 3; 500 and 500 | None |
-| D8 | G3, G11, O1, and the key-pair device test | Cross-language vectors; page rows; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
+| D8 | G3, G11 | Cross-language vectors; page rows; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only | 4 and 3; 250 and 200 | None |
 | D10 | G5, G12 | Rendered manifests (see "Deployment objects") | 8; 380 and 230 | The record volume keeps one writer |
 | D11 | G8, G9 | Rows 31, 41 and 42 | 5; 300 and 300 | Merges and ships in R2 before D12 |
-| D12 | G8, O1, O8, device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41) | 3; 40 and 120 | See "Releases and launchers" |
+| D12 | G8, O8, device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41) | 3; 40 and 120 | See "Releases and launchers" |
 
 ### Releases and launchers
 
@@ -1485,7 +1550,7 @@ G1 in "Transaction protocol (G1)", and G4 in "Limits and the uniform refusal
 | G3 | WP6 copy design (decision 37) | Freezes the PRF salt and its version, the derivation labels, X25519 with the approved P-256 fallback, the HKDF and cipher suite, the associated data, the copy serialization, and cross-language vectors. It also says what makes the binding check meaningful, because the server can't see a ciphertext's recipient. G11 must agree with it | Vectors for each item. A missing PRF result, a substituted key or recipient, altered ciphertext, replay, a stale registry version, races | D7, D8 |
 | G4 | Limits and the uniform refusal | Which responses may differ from the uniform `404`, with the precedence. Which endpoints a limit may affect. A bound on the harm to a shared or translated address, and the session lifetime. Fixed in [Limits and the uniform refusal (G4)](#limits-and-the-uniform-refusal-g4) | A flood that shares the administrator's source, and a flood from another source | D3, D6 |
 | G5 | Service-to-owner channel | Named identities and audiences, a route-by-route authorization, no caller-supplied actor or event type, token review with rotation, the RBAC to mint and port-forward. One in-process mutex and one volume lock, and a rollout that never runs two writers | Calls from an unauthorized pod; selectors checked against the workloads that actually exist | D5, D10 |
-| G6 | Registration and PRF evidence | The device experiment that shows an authenticator withholds PRF output without user verification (decision 44), with its pass and fail evidence. `topOrigin` absent, `crossOrigin` handled alike in both ceremonies, the allowed backup-flag combinations, and the rules for attested and extension data | The experiment on each supported device, and a negative test for each rule | D4, D8 |
+| G6 | Registration and PRF evidence | The server refuses an assertion whose user-verified flag is 0 (decision 105). No authenticator is relied on to withhold the PRF output without user verification: on 2026-11-30, Chrome on the Mac returned it. `topOrigin` absent, `crossOrigin` handled alike in both ceremonies, the allowed backup-flag combinations, and the rules for attested and extension data | An assertion with the user-verified flag 0 that the verifier refuses, and a negative test for each rule | D4, D8 |
 | G7 | Catalogue reader | The mapping from a role-relative `policy_file` to the ConfigMap's basename, with collision and traversal refusal. The YAML parser and its dependency. Duplicate keys, defaults, schema fields and types, malformed names. Which bytes the page displays (the parsed text) and which bytes the digest covers (the file). Fixed in [Catalogue reader (G7)](#catalogue-reader-g7) | Missing, default and unknown values, and the real ConfigMap layout | D2 |
 | G8 | Launcher capability signal | How a launcher tells the install role that it can enroll, and that the role stops before it deploys without it | Signal present, absent and malformed | D11, D12 |
 | G9 | Bootstrap confidentiality | The code never reaches a log, a URL, a referrer, a third-party resource or shared terminal output, and has its own rate limit and expiry | Log and request capture during a full enrollment | D7, D11 |
@@ -1549,6 +1614,12 @@ until O1 is recorded as a decision or an amendment of decisions 29 and 41.** The
 device tests that inform it: whether the QR option still appears with the
 steering options set, what attachment the result reports when taken, and whether
 it is present at all.
+
+**Decided on 2026-11-30: option 1 (decision 104).** With the steering options
+set, no tested browser showed the QR option, and every result reported
+`platform` (see "Device test, 2026-11-30"). Hardware keys aren't admitted, so
+the refusal of a `cross-platform` result stands. D8 can now be designed against
+it. Option 2 stays open as an investigation (open point 7).
 
 ### Deployment objects (D10)
 
@@ -1649,14 +1720,14 @@ removal, and never relaxes the last-passkey rule.
 
 | # | Decision | Options and proposal | Gates |
 |---|---|---|---|
-| O1 | Cross-device exclusion and hardware keys | See "Cross-device flow" | D8, D12 |
+| O1 | Cross-device exclusion and hardware keys | Decided: the page steers to this device and refuses a result that doesn't report `platform`; hardware keys aren't admitted (decision 104). Open point 7 investigates alternatives | D8, D12 |
 | O2 | First-enrollment takeover design | Decided: the design above (decision 98) | D7, D11 |
 | O3 | Limits and lifetimes | Decided: as proposed, subject to G4 (decision 100) | D3 |
 | O4 | WebAuthn dependency | Decided: our own verifier on `cryptography` (decision 96) | D4 |
 | O5 | Audit owner identity | Decided: a separate service account with no OpenBao role (decision 99) | D5, D10 |
 | O6 | The `install` entry | Decided: moved to slice E, decision 90 amended (decision 97) | None in slice D |
 | O7 | The 404 rule in LAN mode | Decided: both modes (decision 101) | D6 |
-| O8 | Algorithms and platforms | ES256 and `none` only. Record which devices produce them and how a missing PRF fails | D4, D12 |
+| O8 | Algorithms and platforms | ES256 and `none` only. Record which devices produce them and how a missing PRF fails. Still open: the results of 2026-11-30 don't record the chosen algorithm | D4, D12 |
 | O9 | Session ownership and lifetime | Decided: the public tier (decision 102) | D6 |
 | O10 | Counter policy | Decided: refuse (decision 103) | D4 |
 | O11 | Older launchers and older checkouts | Decided: the non-goal above (decision 95) | D12 |
@@ -1695,6 +1766,9 @@ only what is new:
    attachment the result reports, in Chrome and in Safari on macOS. Before O1 is
    decided, and so before D8.
 4. A hardware key with a PIN, only if O1 is to admit hardware keys.
+
+Items 1 to 3 ran on 2026-11-30, and item 4 didn't, because decision 104 doesn't
+admit hardware keys. The results are in "Device test, 2026-11-30".
 
 Before D12, from the D11 and D12 branches together: the cross-device check on
 the final page, and a fresh install in each mode, a second enrollment, a
@@ -1816,3 +1890,20 @@ Slice A is dmfdeploy/dmf-init#55.
    (decision 63), tracked in [#936](https://github.com/dmfdeploy/dmfdeploy/issues/936).
 6. **Losses mean a rebuild:** losing every enrolled passkey, or the workstation
    with the recovery passphrase (decision 64).
+7. **The cross-device flow needs more research** (the operator, 2026-11-30).
+   Today the page steers to the device that holds the passkey and refuses a
+   result that doesn't report `platform`, and the lane accepts that a taken QR
+   option lets a laptop see the PRF output for one approval (decision 104). An
+   alternative would have to keep the PRF output on the device that holds the
+   passkey, even when the person starts on a laptop. No such design is known
+   yet. The investigation and its alternatives are in
+   [Discussion #1056](https://github.com/orgs/dmfdeploy/discussions/1056).
+   The finding on Chrome on the Mac (decision 105) is related, and it isn't
+   part of that investigation.
+8. **A first approval-gated operation for slice E to test.** The operator
+   named a candidate on 2026-11-30, which is still to be decided: the permanent delete at the end of
+   the media workload lifecycle. Slice E's planning answers first whether the
+   catalogue holds operations of that kind, and what the approval then
+   releases. Today the catalogue's entries are changes that the executor runs
+   with a scoped token, which it can mint only with the recovery keys, and a
+   workload's permanent delete is a console action that needs neither.
