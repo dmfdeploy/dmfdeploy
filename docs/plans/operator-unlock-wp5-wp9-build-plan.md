@@ -1891,9 +1891,20 @@ authenticator data, client data and signature from the server, and checks all of
 The check proves that the credential's key signed this key digest with user
 verification. It doesn't show the encrypting side that `pk` came from the PRF output. Only
 the device can show that, and the device check at `bind` does. It doesn't prove the credential belongs to the
-administrator. The administrator's confirmation does that: the fingerprint of
-decision 98 at the first enrollment, and the enrolled passkey's `enroll-approve`
-at a later one. A wrong `pk` can't leak the keys, because the signer chose it. It
+administrator. At the first enrollment, the fingerprint of decision 98 does
+that.
+
+**The limit at a later enrollment.** The enrolled device receives the pending
+credential's COSE key, `pk` and `bind` evidence from the approval service. A
+compromised service can present a credential of its own, with its own COSE key,
+`pk` and `bind` signature. All four checks pass, the administrator's
+`enroll-approve` approves that credential, and the enrolled device encrypts the
+recovery keys to the service's key. No check in this record detects it. "Residual
+risks" accepts a compromised public tier because it can capture keys during an
+approval by changing the page code. This case needs no change to the page code,
+only a substituted credential, so that acceptance doesn't cover it as written.
+Open point 9 holds the question for the operator. A wrong `pk` in a credential
+that the device itself signed for can't leak the keys, because the signer chose it. It
 can only leave a copy that the passkey can't decrypt. The server checks the
 layout, the length and the registry version, and nothing else about a copy. The
 device check at `bind` and the check of a later enrollment run in page code.
@@ -1901,7 +1912,9 @@ That code is static and read-only from the public tier (see "Residual risks"). A
 compromised public tier that changes it can capture keys during an approval,
 which the plan accepts for the sandbox lane. At the first enrollment, dmf-init
 makes the copy and runs the encrypting side's checks outside the tier. The checks
-stop changed stored data and a service that doesn't change the page code.
+stop changed copies and a changed key of a credential whose `bind` the device
+checked. They don't stop a service that changes the page code, or one that
+substitutes the pending credential at a later enrollment.
 
 **Tests.** Each expected value is a literal from the sources named under
 "Vectors".
@@ -2426,3 +2439,12 @@ Slice A is dmfdeploy/dmf-init#55.
    releases. Today the catalogue's entries are changes that the executor runs
    with a scoped token, which it can mint only with the recovery keys, and a
    workload's permanent delete is a console action that needs neither.
+9. **A fingerprint at a later enrollment.** At a later enrollment, a
+   compromised approval service can substitute a credential of its own, and
+   no check in "Copy design (G3)" detects it (see "The limit at a later
+   enrollment" there). The question is whether a later enrollment reuses the
+   fingerprint comparison of decision 98, as an administrator step on both
+   devices before the enrollment is approved. This is the operator's decision,
+   to be taken before the switch-on (D12). If the answer is yes, the record
+   changes in one place: the paragraph "The limit at a later enrollment" in
+   G3 becomes the rule for that comparison.
