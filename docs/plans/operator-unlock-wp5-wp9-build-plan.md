@@ -1912,9 +1912,12 @@ the service presents, and shows it before it asks for `enroll-approve`. The
 administrator compares the two and cancels on a mismatch. The enrolled device
 makes no copy and signs no `enroll-approve` until the administrator confirms
 that they match. The enrolled page fetches the pending credential once: its
-credential ID, COSE key, `pk` and `bind` evidence, with the session ID. It
-computes the fingerprint from exactly those values and keeps them. It runs the
-four checks, signs `enroll-approve` and makes the copy with the same retained
+credential ID, COSE key, `pk` and `bind` evidence, with the session ID, and
+keeps them. The fingerprint uses only the retained credential ID, COSE public
+key and session ID, as decision 98 fixes it. The retained `pk` and `bind`
+evidence serve the four checks and the copy: check 3 verifies the `bind`
+assertion with the confirmed COSE key, so a substituted `pk` under the confirmed
+credential fails there. It runs the four checks, signs `enroll-approve` and makes the copy with the same retained
 values, and it refuses the enrollment if the service later presents any other
 value for that credential. A wrong `pk` in a credential
 that the device itself signed for can't leak the keys, because the signer chose it. It
@@ -1944,11 +1947,11 @@ later enrollment. They don't stop a service that changes the page code.
   the user-verified flag clear, and a signature from another key each make the
   encrypting side refuse, and no copy is posted (case 34).
 - **A substituted credential at a later enrollment:** the service presents a
-  credential of its own, with its own COSE key, `pk` and a valid `bind`. With a
-  substituted COSE key, the enrolled device's fingerprint differs from the new
-  device's. With a substituted HPKE key `pk` and the real COSE key, check 3
-  fails, and a `bind` for that `pk` needs a substituted COSE key, which changes
-  the fingerprint. In each case the enrolled device makes no copy and signs no
+  credential of its own, with its own COSE key, `pk` and a valid `bind`. A
+  substituted COSE key fails at the comparison: the enrolled device's
+  fingerprint differs from the new device's. A substituted HPKE key `pk` under
+  the confirmed credential fails at check 3, because the `bind` assertion is
+  verified with the confirmed COSE key. In each case the enrolled device makes no copy and signs no
   `enroll-approve` until the administrator confirms a match. After a match, the
   service presents another COSE key, `pk` or `bind` for the same enrollment:
   the enrolled page refuses, and no copy is made.
