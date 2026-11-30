@@ -471,9 +471,9 @@ decision 110.
      decision 42. A small dmf-init pull request, D7a, carries the change.
 112. **The console shows no second-passkey recommendation (D9).** This amends
      decision 80, which had the console keep recommending a second passkey. The
-     recommendation shows only on the enrollment page and at the installer's
-     finish step, and the approval service gets no read route for it. D9 keeps
-     session start and loses the recommendation.
+     recommendation shows only on the approval page and at dmf-init's finish
+     step, as "The second-passkey warning" lists, and the approval service gets
+     no read route for it. D9 keeps session start and loses the recommendation.
 
 ## How an administrator approves an operation
 
@@ -945,7 +945,7 @@ explicit operator step, placed after the last code it must contain.
 ### Decisions this build order records
 
 - **A sandbox install finishes with one passkey** (decision 80 stands). The
-  enrollment page and dmf-init's finish step recommend a second passkey until
+  page and dmf-init's finish step recommend a second passkey until
   one is enrolled, and warn in public mode. The console shows no recommendation
   (decision 112). The warning never blocks an install or an approval.
 - **Fixtures are test code only.** The fixture credential is a real signing key
@@ -2008,8 +2008,9 @@ enrolled device decrypts its own copy only after a verified assertion, and it
 makes the new passkey's copy from what it decrypts. `begin` releases no copy, so
 `finish` of `enroll-approve` takes two requests. The first holds the verified
 assertion and no copy. After the assertion verifies, the service answers with
-that approver's own copy, as decision 42 requires. The page decrypts it with the
-approver's passkey, runs the four checks above and makes the new copy. The second
+that approver's own copy, as decision 42 requires. The page has already run the
+four checks above before it signed `enroll-approve`. It decrypts the copy with
+the PRF output of that assertion and makes the new copy from it. The second
 request posts the new copy with no assertion, into the enrollment's transaction
 (G1). The service still checks the registry version under the state lock
 (case 24), and it checks the layout and the length of the copy and nothing else
