@@ -1768,8 +1768,10 @@ only what is new:
    Chromium (Android, with the CA installed, through a completed enrollment on
    the owner's account), with the P-256 fallback if the X25519 import fails.
    Before D8.
-2. G6's experiment: an assertion without user verification is refused and gives
-   no PRF output (decision 44). Before D4 merges.
+2. G6's experiment: an assertion without user verification. It was planned to
+   show that the authenticator gives no PRF output (decision 44). Decision 105
+   replaces that expectation: before D4 merges, the verifier must refuse an
+   assertion whose user-verified flag is 0, and no device result gates D4.
 3. With the steering options set: whether the QR option still appears, and what
    attachment the result reports, in Chrome and in Safari on macOS. Before O1 is
    decided, and so before D8.
