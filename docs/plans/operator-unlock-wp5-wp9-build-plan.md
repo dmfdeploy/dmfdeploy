@@ -2337,8 +2337,13 @@ command, the check runs that command, and the table gains it.
 1. Its process runs in the published image, with the image's own installed
    packages and nothing added by the check.
 2. It reads a test configuration that the check writes: empty directories for
-   its volumes, and files with test values for anything else it reads. The
-   configuration holds no secret and no value that this plan doesn't name.
+   its volumes, and files with test values for anything else it reads. For the
+   audit owner that is its record directory, token file and CA file. For the
+   approval service it is the fields of its configuration on `main`: the state,
+   counter, catalogue and page directories, with a catalogue file that the
+   check writes, and test values for the relying party, origin and console
+   account. For the launcher it is a new, empty data root. The configuration
+   holds no secret and no value that this plan doesn't name.
 3. It reaches its serving state: each of its listeners answers one request from
    the check with an answer of its own. The launcher answers on its web port.
    The audit owner answers a call without a token with its `401`. The approval
@@ -2359,13 +2364,20 @@ running but whose listener doesn't answer doesn't count either.
 - A listener that refuses the connection or doesn't answer before the job
   step's own time limit.
 
-**Where it runs and what it blocks.** The check runs in R1's job, in the
-workflow that builds the images for a tag, after both images are built and
-before either digest is recorded. A failure fails the job, so no launcher asset
-is attached and no digest from that run is recorded. D10 pins only a digest
-that a passing run recorded. The check uses no secret, no registry sign-in
-beyond the job's own, and no cluster: the audit owner and the internal listener
-answer a call without a token before any token review.
+**Where it runs and what it blocks.** The check runs in R1's run of the
+workflow that builds the images for a tag, and it keeps the job graph that "The
+publish job" fixes. Each image is checked in its own build job, after that
+image is built and before its digest leaves the job:
+
+- **The launcher image,** in its build job. A failure fails that job, so the
+  `launcher` job, which needs only that job, attaches no launcher asset.
+- **The slim image,** in its own job. A failure fails only that job, so no slim
+  digest from that run is recorded, and D10 pins only a slim digest from a
+  passing job. The launcher's jobs don't wait for it and aren't held back by it.
+
+The check uses no secret, no registry sign-in beyond the job's own, and no
+cluster: the audit owner and the internal listener answer a call without a token
+before any token review.
 
 **Who delivers it.** No pull request in the build order delivers this step. D5
 delivered the slim image and its job graph, which a test pins, and R1 is the
@@ -2387,9 +2399,11 @@ each expected result comes from this section.
 - **Early exit:** an entry point replaced by a command that exits with status 0
   fails the check. Without the rule that each listener answers, the exit status
   alone passes it.
-- **Digest after the check:** a job-graph test, like the one D5 added, pins
-  that the step that records a digest runs only after the check passed. A graph
-  that records a digest first fails this test.
+- **Digest after the check, graph unchanged:** a job-graph test, like the one
+  D5 added, pins that in each build job the check runs before the job's digest
+  output, and that `launcher` still needs only the launcher image's job. A graph
+  that records a digest before the check, or makes `launcher` wait for the slim
+  job, fails this test.
 
 ### Cross-device flow (O1)
 
