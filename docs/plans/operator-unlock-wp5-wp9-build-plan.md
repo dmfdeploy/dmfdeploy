@@ -1493,7 +1493,10 @@ holds it while it runs, so a second process refuses to start. The volume holds
 two files:
 
 - `registry.json`: the registry version, and each credential with its copy,
-  its label and its date (decision 114).
+  its label and its date (decision 114). The date is the server's clock when
+  the enrollment's completing `finish` builds the transaction, so the new
+  registry in `pending.json` already holds it, and a resend after an unknown
+  outcome or a restart keeps it.
 - `pending.json`, present only while a transaction is in flight: its request
   ID, the exact audit entry, the registry version it starts from, and the full
   new `registry.json`.
@@ -2827,7 +2830,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 51 | With one passkey the list holds one entry, and its removal is refused with no entry (case 22) | D7b |
 | 52 | No label, date or credential ID reaches a log of the service or of dmf-init in a full enrollment or removal. The audit entry holds no label or date, and holds the credential ID as G5 fixes (case 37) | D7b, D8 |
 | 53 | A label over the size limit or outside the allowed characters: refused, and nothing stored. A stored label is escaped or limited to the allowed set when the page shows it | D7b, D8 |
-| 54 | The date is the server's time at the commit of the enrollment, and a date sent by the client is refused. An unchanged proposal is stored as sent, and a changed label as changed | D7b |
+| 54 | The date is the server's time when the enrollment's completing `finish` builds the transaction ("Transaction protocol (G1)"). A resend after an unknown outcome or a restart keeps that date, and a date sent by the client is refused. An unchanged proposal is stored as sent, and a changed label as changed | D7b |
 
 Drift, injected-failure, scoped-token and executor-identity tests are slice E's.
 D leaves the `recipient` field, the empty executor-key field, the internal
