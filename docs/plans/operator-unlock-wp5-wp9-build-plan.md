@@ -949,7 +949,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 
 | Step | After | The operator | Check |
 |---|---|---|---|
-| R1 | D8 on `main` | Tags dmf-init | Both images built and their digests recorded; each entry point starts with a test configuration and its dependencies (G10) |
+| R1 | D8 on `main` | Tags dmf-init | Both images built and their digests recorded; each entry point starts with a test configuration and its dependencies ([G10](#release-smoke-check-g10)) |
 | C1 | D9 on `main` | Releases dmf-cms | The release holds D9 and its value defaults to off |
 | R2 | D11 on `main` | Tags dmf-init | The launcher asset is attached and its image holds D11 |
 
@@ -2097,7 +2097,7 @@ request that needs it starts. This page designs these records, each in the
 section of the same name: G1 (Transaction protocol), G3 (Copy design), G4
 (Limits and the uniform refusal), G5 (Service-to-owner channel), G6
 (Registration and PRF evidence), G7 (Catalogue reader), G9 (Bootstrap
-confidentiality) and G11 (Purpose semantics). The paragraph "G12, exposure
+confidentiality), G10 (Release smoke check) and G11 (Purpose semantics). The paragraph "G12, exposure
 record" in [Deployment objects (D10)](#deployment-objects-d10) fixes G12. The
 page doesn't design the others.
 
@@ -2112,7 +2112,7 @@ page doesn't design the others.
 | G7 | Catalogue reader | The mapping from a role-relative `policy_file` to the ConfigMap's basename, with collision and traversal refusal. The YAML parser and its dependency. Duplicate keys, defaults, schema fields and types, malformed names. Which bytes the page displays (the parsed text) and which bytes the digest covers (the file). Fixed in [Catalogue reader (G7)](#catalogue-reader-g7) | Missing, default and unknown values, and the real ConfigMap layout | D2 |
 | G8 | Launcher capability signal | How a launcher tells the install role that it can enroll, and that the role stops before it deploys without it | Signal present, absent and malformed | D11, D12 |
 | G9 | Bootstrap confidentiality | The code never reaches a log, a URL, a referrer, a third-party resource or shared terminal output, and has its own rate limit and expiry. Fixed in [Bootstrap confidentiality (G9)](#bootstrap-confidentiality-g9) | Log and request capture during a full enrollment | D7, D11 |
-| G10 | Release smoke check | Each deployed entry point starts with a test configuration and its dependencies. `--help` and a capability report alone don't count | The check runs in R1's job | R1 |
+| G10 | Release smoke check | Each deployed entry point starts with a test configuration and its dependencies. `--help` and a capability report alone don't count. Fixed in [Release smoke check (G10)](#release-smoke-check-g10) | The check runs in R1's job | R1 |
 | G11 | Purpose semantics | Which `recipient`, `entry`, `policy_sha256`, `registry_version` and `request_digest` values are valid for each purpose, how `bind` binds a public key, and point validity if the P-256 fallback applies. It must agree with G3. Fixed in [Purpose semantics (G11)](#purpose-semantics-g11) | Purpose-specific positive and negative vectors, checked against G3's | D4, D6, D7, D8 |
 | G12 | Exposure record | The page's port and mechanism (the mDNS name carries no port), the client address the service sees, which [G4](#limits-and-the-uniform-refusal-g4)'s per-source limit takes as the source, and how the installer reaches the internal listener. Fixed in [Deployment objects (D10)](#deployment-objects-d10) | Render the objects and read the address from a LAN client | D10 |
 
@@ -2308,6 +2308,88 @@ or from G4.
   inputs in another order, a compressed or COSE-encoded key, or the session ID
   as its 22 characters each give another `first10`, so a rule that differs in
   any of these fails.
+
+### Release smoke check (G10)
+
+This record says what the release of dmf-init (R1) checks before it records an
+image digest: that each deployed entry point really starts. It answers one
+earlier failure. The slim image was built without `cryptography`, which the
+approval service's verifier needs (decision 96), and the image's default command,
+the audit owner, imports neither `cryptography` nor PyYAML, so a check of that
+command alone would have passed.
+
+**The entry points.** The check covers every entry point that either image
+declares at the tag, and these three on `main` today:
+
+| Entry point | Image | Started with |
+|---|---|---|
+| The launcher, `python -m dmf_init.main` | The launcher image, the Dockerfile's last stage | Its default command |
+| The audit owner, `dmf-audit-owner` | The slim image, the stage `approval` | Its default command |
+| The approval service | The slim image | The service's constructor (`ApprovalService`), while it has no command of its own |
+
+The approval service has no command on `main` and no caller yet ("Slice D build
+order"). Until a pull request gives it one, the check constructs the service in
+the slim image and starts its listeners, as a command would. Once it has a
+command, the check runs that command, and the table gains it.
+
+**What "starts" means.** An entry point starts when all three hold:
+
+1. Its process runs in the published image, with the image's own installed
+   packages and nothing added by the check.
+2. It reads a test configuration that the check writes: empty directories for
+   its volumes, and files with test values for anything else it reads. The
+   configuration holds no secret and no value that this plan doesn't name.
+3. It reaches its serving state: each of its listeners answers one request from
+   the check with an answer of its own. The launcher answers on its web port.
+   The audit owner answers a call without a token with its `401`. The approval
+   service's public listener answers with the uniform refusal, and its internal
+   listener answers a call without a token with its `401`.
+
+A process that only prints its help text, reports its version or capability
+list, or imports its modules doesn't count as started. A process that is still
+running but whose listener doesn't answer doesn't count either.
+
+**What fails the check.** Each of these fails it:
+
+- A dependency missing from the image, so the entry point can't import or
+  construct what it needs.
+- An entry point that can't read its test configuration.
+- An entry point that exits, with any status, before each of its listeners has
+  answered.
+- A listener that refuses the connection or doesn't answer before the job
+  step's own time limit.
+
+**Where it runs and what it blocks.** The check runs in R1's job, in the
+workflow that builds the images for a tag, after both images are built and
+before either digest is recorded. A failure fails the job, so no launcher asset
+is attached and no digest from that run is recorded. D10 pins only a digest
+that a passing run recorded. The check uses no secret, no registry sign-in
+beyond the job's own, and no cluster: the audit owner and the internal listener
+answer a call without a token before any token review.
+
+**Who delivers it.** No pull request in the build order delivers this step. D5
+delivered the slim image and its job graph, which a test pins, and R1 is the
+operator's tag. This record fixes the contract and adds no pull request; the
+step needs an owner before R1.
+
+**Tests.** Each test runs the check against an image that breaks one rule, and
+each expected result comes from this section.
+
+- **Missing dependency:** a slim image built without its `cryptography` install
+  fails at the approval service. A check that starts only the image's default
+  command passes this image, so the test fails without the approval service's
+  row.
+- **No configuration:** an entry point started without its test configuration
+  fails the check. Without the rule that a process reads the configuration
+  before it counts, a process that exits after printing an error passes.
+- **Help text only:** a check that runs an entry point with `--help`, or reads
+  only its capability list, fails this test, because no listener answers.
+- **Early exit:** an entry point replaced by a command that exits with status 0
+  fails the check. Without the rule that each listener answers, the exit status
+  alone passes it.
+- **Digest after the check:** a job-graph test, like the one D5 added, pins
+  that the step that records a digest runs only after the check passed. A graph
+  that records a digest first fails this test.
 
 ### Cross-device flow (O1)
 
