@@ -941,7 +941,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 | D7 | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), [G9](#bootstrap-confidentiality-g9), [G11](#purpose-semantics-g11) | Rows that name D7; the fingerprint at a later enrollment ([G3](#copy-design-g3), decision 109) | 3 and 3; 500 and 500 | None |
 | D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only | 4 and 3; 250 and 200 | None |
-| D10 | [G5](#service-to-owner-channel-g5), G12 | Rendered manifests (see "Deployment objects") | 8; 380 and 230 | The record volume keeps one writer |
+| D10 | [G5](#service-to-owner-channel-g5), [G12](#deployment-objects-d10) | Rendered manifests (see "Deployment objects") | 8; 380 and 230 | The record volume keeps one writer |
 | D11 | G8, [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42 | 5; 300 and 300 | Merges and ships in R2 before D12 |
 | D12 | G8, device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41) | 3; 40 and 120 | See "Releases and launchers" |
 
@@ -2097,7 +2097,9 @@ request that needs it starts. This page designs these records, each in the
 section of the same name: G1 (Transaction protocol), G3 (Copy design), G4
 (Limits and the uniform refusal), G5 (Service-to-owner channel), G6
 (Registration and PRF evidence), G7 (Catalogue reader), G9 (Bootstrap
-confidentiality) and G11 (Purpose semantics). It doesn't design the others.
+confidentiality) and G11 (Purpose semantics). The paragraph "G12, exposure
+record" in [Deployment objects (D10)](#deployment-objects-d10) fixes G12. The
+page doesn't design the others.
 
 | # | Record | Required properties | Tests | Gates |
 |---|---|---|---|---|
@@ -2112,6 +2114,7 @@ confidentiality) and G11 (Purpose semantics). It doesn't design the others.
 | G9 | Bootstrap confidentiality | The code never reaches a log, a URL, a referrer, a third-party resource or shared terminal output, and has its own rate limit and expiry. Fixed in [Bootstrap confidentiality (G9)](#bootstrap-confidentiality-g9) | Log and request capture during a full enrollment | D7, D11 |
 | G10 | Release smoke check | Each deployed entry point starts with a test configuration and its dependencies. `--help` and a capability report alone don't count | The check runs in R1's job | R1 |
 | G11 | Purpose semantics | Which `recipient`, `entry`, `policy_sha256`, `registry_version` and `request_digest` values are valid for each purpose, how `bind` binds a public key, and point validity if the P-256 fallback applies. It must agree with G3. Fixed in [Purpose semantics (G11)](#purpose-semantics-g11) | Purpose-specific positive and negative vectors, checked against G3's | D4, D6, D7, D8 |
+| G12 | Exposure record | The page's port and mechanism (the mDNS name carries no port), the client address the service sees, which [G4](#limits-and-the-uniform-refusal-g4)'s per-source limit takes as the source, and how the installer reaches the internal listener. Fixed in [Deployment objects (D10)](#deployment-objects-d10) | Render the objects and read the address from a LAN client | D10 |
 
 ### First enrollment (decision 98)
 
