@@ -452,6 +452,29 @@ The operator also decided the fingerprint's length on 2026-11-30.
      "five groups" of "First enrollment (decision 98)", because 10 bytes encode
      to 16 base32 characters. "Bootstrap confidentiality (G9)" fixes the bytes.
 
+## Decisions of 2026-11-30, second set
+
+The operator answered two more points on 2026-11-30. Numbering continues from
+decision 110.
+
+111. **A later enrollment finishes in two requests, and the first releases the
+     approver's own copy (G3, G11).** This amends the `finish` of
+     `enroll-approve`, which took the new copy in the same request as the
+     assertion. The enrolled device must decrypt its own copy before it can make
+     the new passkey's copy, and no step released that copy. The first request
+     holds the verified assertion and no copy. After the assertion verifies, the
+     service answers with that approver's own copy, so decision 42 stands: a copy
+     is released only after a verified assertion. The second request posts the
+     new copy, with no assertion, into the enrollment's transaction (G1), which
+     still checks the registry version under the state lock (case 24). The
+     operator rejected releasing the copies at `begin`, because that breaks
+     decision 42. A small dmf-init pull request, D7a, carries the change.
+112. **The console shows no second-passkey recommendation (D9).** This amends
+     decision 80, which had the console keep recommending a second passkey. The
+     recommendation shows only on the enrollment page and at the installer's
+     finish step, and the approval service gets no read route for it. D9 keeps
+     session start and loses the recommendation.
+
 ## How an administrator approves an operation
 
 In steady state the sandbox unseals itself, so approvals are rare: the monthly
@@ -922,9 +945,9 @@ explicit operator step, placed after the last code it must contain.
 ### Decisions this build order records
 
 - **A sandbox install finishes with one passkey** (decision 80 stands). The
-  page, dmf-init's finish step and the console recommend a second passkey until
-  one is enrolled, and warn in public mode. The warning never blocks an install
-  or an approval.
+  enrollment page and dmf-init's finish step recommend a second passkey until
+  one is enrolled, and warn in public mode. The console shows no recommendation
+  (decision 112). The warning never blocks an install or an approval.
 - **Fixtures are test code only.** The fixture credential is a real signing key
   that test code holds, and the test authenticator makes representative,
   standards-conforming bytes. The fixture copy is an opaque ciphertext stand-in.
@@ -944,16 +967,18 @@ explicit operator step, placed after the last code it must contain.
 | D5 | dmf-init | The audit owner, the slim image target and the second release job | Nothing deploys the image. No new event type or field | None |
 | D6 | dmf-init | The approval service: the approve flow, both listeners | Operation sessions answer `409 executor_unavailable` until slice E | D2 to D4 |
 | D7 | dmf-init | Enrollment and removal on the server, and the first-enrollment routes | The first enrollment needs a token that only D11 creates | D3 to D6 |
-| D8 | dmf-init | The copy format and the page | Operation approvals stay unreachable | D4, D6, D7 |
-| D9 | dmf-cms | Session start for a second enrollment and a removal, and the second-passkey recommendation | Hidden until a value says the service exists | D6 |
+| D7a | dmf-init | The two-request finish of a later enrollment (decision 111): the first request releases the approver's own copy after a verified assertion, and the second takes the new copy | No caller until D8's page | D7 |
+| D8 | dmf-init | The copy format and the page | Operation approvals stay unreachable | D4, D6, D7, D7a |
+| D9 | dmf-cms | Session start for a second enrollment and a removal | Hidden until a value says the service exists | D6 |
 | D10 | dmf-infra | The deployment at zero replicas | Zero replicas, no capability line | R1 |
 | D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability | Skips with a notice while the checkout lacks `approval-page` | D7, D8 |
-| D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, R1, R2, C1 |
+| D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, D7a, R1, R2, C1 |
 
-Twelve pull requests: nine in dmf-init, one in dmf-cms and two in dmf-infra.
+Thirteen pull requests: ten in dmf-init, one in dmf-cms and two in dmf-infra.
 D2 stands alone because it waits for its own contract (G7). D4 and D7 stay
 apart because a reviewer reads the verifier and the takeover and transaction
-work line by line. D8 joins the page with the copy format, because the page
+work line by line. D7a stays apart because it amends D7's finish of a later enrollment, and D8's
+page can't make a copy without it. D8 joins the page with the copy format, because the page
 can't enroll or approve without it. D10 and D12 stay apart because D10's
 objects are tested at zero replicas.
 
@@ -971,8 +996,9 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 | D5 | [G1](#transaction-protocol-g1), [G5](#service-to-owner-channel-g5) | Idempotent append, job graph, entry points start with their configuration | 3 and 3, plus build files; 170 and 170 | The launcher image keeps its name, tags and digest output |
 | D6 | [G11](#purpose-semantics-g11), [G4](#limits-and-the-uniform-refusal-g4) | Rows that name D6, on both listeners | 4 and 2; 450 and 450 | The launcher's `create_app` isn't touched |
 | D7 | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), [G9](#bootstrap-confidentiality-g9), [G11](#purpose-semantics-g11) | Rows that name D7; the fingerprint at a later enrollment ([G3](#copy-design-g3), decision 109) | 3 and 3; 500 and 500 | None |
+| D7a | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), [G11](#purpose-semantics-g11) | Row 44, with rows 24 and 28 | 2 and 2; 150 and 250 | None until D8's page calls it |
 | D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
-| D9 | None | The console shows nothing while the value is off; session start sends an entry name only | 4 and 3; 250 and 200 | None |
+| D9 | None | The console shows nothing while the value is off; session start sends an entry name only; the console shows no recommendation | 4 and 3; 250 and 200 | None |
 | D10 | [G5](#service-to-owner-channel-g5), [G12](#deployment-objects-d10) | Rendered manifests (see "Deployment objects") | 8; 380 and 230 | The record volume keeps one writer |
 | D11 | G8, [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42 | 5; 300 and 300 | Merges and ships in R2 before D12 |
 | D12 | G8, device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41) | 3; 40 and 120 | See "Releases and launchers" |
@@ -1288,7 +1314,9 @@ lock, from its first check to its end, and starts no other while one is in
 flight. Under the lock it checks, in order:
 
 1. The session is in the right state, and its `registry_version` equals the
-   registry's. A copy made against an older version is refused (case 24).
+   registry's. A copy made against an older version is refused (case 24). For a
+   later enrollment, this runs when the second request of `finish` arrives
+   (decision 111).
 2. For a removal, the removed credential isn't the approving one (decision 45),
    and at least one credential remains afterwards. Because no other
    transaction can be in flight, the registry it checks is the one its commit
@@ -1551,7 +1579,9 @@ succeeds. Each call succeeds at most once in a session, and case 2 refuses a
 replay of `finish`. So `begin`, `finish` and then `submit` fit in one session.
 The last call is `submit` for an operation approval (slice E), and the
 confirmation that moves the record to `done` for the first enrollment. D7
-fixes it for a later enrollment and a removal. A failed call doesn't end a
+fixes it for a later enrollment and a removal. A later enrollment's `finish`
+takes two requests (decision 111). The first releases the approver's own copy,
+and the second posts the new copy and commits, so the session ends on the second. A failed call doesn't end a
 session, except in case 7 (step 5). A bootstrap record also expires after
 10 minutes (decision 98), or ends when it is done or burned. An ended session
 or record is the same as an unknown one: the uniform refusal.
@@ -1973,6 +2003,21 @@ stop changed copies, a changed key of a credential whose `bind` the device
 checked, and, with the fingerprint comparison, a substituted credential at a
 later enrollment. They don't stop a service that changes the page code.
 
+**The approver's own copy at a later enrollment (decision 111).** Property: the
+enrolled device decrypts its own copy only after a verified assertion, and it
+makes the new passkey's copy from what it decrypts. `begin` releases no copy, so
+`finish` of `enroll-approve` takes two requests. The first holds the verified
+assertion and no copy. After the assertion verifies, the service answers with
+that approver's own copy, as decision 42 requires. The page decrypts it with the
+approver's passkey, runs the four checks above and makes the new copy. The second
+request posts the new copy with no assertion, into the enrollment's transaction
+(G1). The service still checks the registry version under the state lock
+(case 24), and it checks the layout and the length of the copy and nothing else
+about it. It refuses the second request unless the first released a copy to this
+session. It also refuses it after the session expires, from another session, and
+against a changed registry version. A replay of the first request is refused
+(case 44).
+
 **Tests.** Each expected value is a literal from the sources named under
 "Vectors".
 
@@ -1996,6 +2041,11 @@ later enrollment. They don't stop a service that changes the page code.
   `enroll-approve` until the administrator confirms a match. After a match, the
   service presents another COSE key, `pk` or `bind` for the same enrollment:
   the enrolled page refuses, and no copy is made.
+- **The two-request finish:** the first request, with a verified assertion,
+  gets the approver's own copy, and no earlier call returns one. A second
+  request with no released copy, after expiry, from another session, or against
+  a changed registry version is refused, and the registry doesn't change. A
+  replay of the first request is refused (case 44).
 - **Altered ciphertext:** a flipped bit in the version, `enc`, the ciphertext or
   the tag, a truncated copy, an extended copy and a copy under another
   credential ID each fail to decrypt. A version other than `0x01` and a length
@@ -2070,7 +2120,9 @@ stores `pk` with the pending credential and never accepts a second one. At
 `finish` it compares the key digest of the stored `pk` with the signed message's
 `recipient`. The
 encrypting side then runs G3's four checks. `enroll-approve` repeats the digest,
-so the enrolled device signs for the key that it encrypts to. Any 32 bytes are
+so the enrolled device signs for the key that it encrypts to. The assertion goes in
+the first request of `finish`, and the second request carries the new copy and
+no assertion (decision 111). Any 32 bytes are
 a valid X25519 `pk`. The encrypting side refuses a low-order `pk` through G3's
 all-zero check, which the service doesn't repeat.
 
@@ -2137,9 +2189,9 @@ page doesn't design the others.
 
 | # | Record | Required properties | Tests | Gates |
 |---|---|---|---|---|
-| G1 | Audit and state transaction protocol | Separates a definite rejection from an unknown outcome. Fences in-flight work across restarts. Serializes query and append. Appends once per request ID and refuses the same ID with a changed payload. Survives retention. Publishes the registry and copies atomically, or recovers at start before serving. The last passkey is never removed. Fixed in [Transaction protocol (G1)](#transaction-protocol-g1) | A delayed append, a lost reply, owner and service crashes at each boundary, a duplicate ID with another payload, two simultaneous enrollments, two simultaneous removals, an enrollment that adds exactly one copy and leaves the others byte-identical | D3, D5, D7 |
+| G1 | Audit and state transaction protocol | Separates a definite rejection from an unknown outcome. Fences in-flight work across restarts. Serializes query and append. Appends once per request ID and refuses the same ID with a changed payload. Survives retention. Publishes the registry and copies atomically, or recovers at start before serving. The last passkey is never removed. Fixed in [Transaction protocol (G1)](#transaction-protocol-g1) | A delayed append, a lost reply, owner and service crashes at each boundary, a duplicate ID with another payload, two simultaneous enrollments, two simultaneous removals, an enrollment that adds exactly one copy and leaves the others byte-identical | D3, D5, D7, D7a |
 | G2 | The `install` entry | Moved to slice E (decision 97) | Slice E's | None in slice D |
-| G3 | WP6 copy design (decision 37) | Freezes the PRF salt and its version, the derivation labels, X25519 with the approved P-256 fallback, the HKDF and cipher suite, the associated data, the copy serialization, and cross-language vectors. It also says what makes the binding check meaningful, because the server can't see a ciphertext's recipient. G11 must agree with it. Fixed in [Copy design (G3)](#copy-design-g3) | Vectors for each item. A missing PRF result, a substituted key or recipient, altered ciphertext, replay, a stale registry version, races | D7, D8 |
+| G3 | WP6 copy design (decision 37) | Freezes the PRF salt and its version, the derivation labels, X25519 with the approved P-256 fallback, the HKDF and cipher suite, the associated data, the copy serialization, and cross-language vectors. It also says what makes the binding check meaningful, because the server can't see a ciphertext's recipient. G11 must agree with it. Fixed in [Copy design (G3)](#copy-design-g3) | Vectors for each item. A missing PRF result, a substituted key or recipient, altered ciphertext, replay, a stale registry version, races | D7, D7a, D8 |
 | G4 | Limits and the uniform refusal | Which responses may differ from the uniform `404`, with the precedence. Which endpoints a limit may affect. A bound on the harm to a shared or translated address, and the session lifetime. Fixed in [Limits and the uniform refusal (G4)](#limits-and-the-uniform-refusal-g4) | A flood that shares the administrator's source, and a flood from another source | D3, D6 |
 | G5 | Service-to-owner channel | Named identities and audiences, a route-by-route authorization, no caller-supplied actor or event type, token review with rotation, the RBAC to mint and port-forward. One in-process mutex and one volume lock, and a rollout that never runs two writers. Fixed in [Service-to-owner channel (G5)](#service-to-owner-channel-g5) | Calls from an unauthorized pod; selectors checked against the workloads that actually exist | D5, D10 |
 | G6 | Registration and PRF evidence | The server refuses an assertion whose user-verified flag is 0 (decision 105). No authenticator is relied on to withhold the PRF output without user verification: on 2026-11-30, Chrome on the Mac returned it. `topOrigin` absent, `crossOrigin` handled alike in both ceremonies, the allowed backup-flag combinations, and the rules for attested and extension data. Fixed in [Registration and PRF evidence (G6)](#registration-and-prf-evidence-g6) | An assertion with the user-verified flag 0 that the verifier refuses, and a negative test for each rule | D4, D8 |
@@ -2147,7 +2199,7 @@ page doesn't design the others.
 | G8 | Launcher capability signal | How a launcher tells the install role that it can enroll, and that the role stops before it deploys without it | Signal present, absent and malformed | D11, D12 |
 | G9 | Bootstrap confidentiality | The code never reaches a log, a URL, a referrer, a third-party resource or shared terminal output, and has its own rate limit and expiry. Fixed in [Bootstrap confidentiality (G9)](#bootstrap-confidentiality-g9) | Log and request capture during a full enrollment | D7, D11 |
 | G10 | Release smoke check | Each deployed entry point starts with a test configuration and its dependencies. `--help` and a capability report alone don't count. Fixed in [Release smoke check (G10)](#release-smoke-check-g10) | The check runs in R1's job | R1 |
-| G11 | Purpose semantics | Which `recipient`, `entry`, `policy_sha256`, `registry_version` and `request_digest` values are valid for each purpose, how `bind` binds a public key, and point validity if the P-256 fallback applies. It must agree with G3. Fixed in [Purpose semantics (G11)](#purpose-semantics-g11) | Purpose-specific positive and negative vectors, checked against G3's | D4, D6, D7, D8 |
+| G11 | Purpose semantics | Which `recipient`, `entry`, `policy_sha256`, `registry_version` and `request_digest` values are valid for each purpose, how `bind` binds a public key, and point validity if the P-256 fallback applies. It must agree with G3. Fixed in [Purpose semantics (G11)](#purpose-semantics-g11) | Purpose-specific positive and negative vectors, checked against G3's | D4, D6, D7, D7a, D8 |
 | G12 | Exposure record | The page's port and mechanism (the mDNS name carries no port), the client address the service sees, which [G4](#limits-and-the-uniform-refusal-g4)'s per-source limit takes as the source, and how the installer reaches the internal listener. Fixed in [Deployment objects (D10)](#deployment-objects-d10) | Render the objects and read the address from a LAN client | D10 |
 
 ### First enrollment (decision 98)
@@ -2533,7 +2585,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 25 | Registration with a wrong `type`, challenge, origin or RP ID hash, a missing flag, `fmt` other than `none`, a bad key, a duplicate ID, `topOrigin` present or trailing bytes: each refused | D4 |
 | 26 | `bind` by the pending credential with a good nonce, UV and key: accepted once. A reused nonce, no UV, another session or another key: refused | D4 |
 | 27 | A pending credential tries `approve`, `enroll-approve`, `remove-approve` or another session's `bind`: refused | D4, D7 |
-| 28 | Later enrollment: the new passkey passes `bind`, an enrolled passkey approves, one copy is added | D7, D8 |
+| 28 | Later enrollment: the new passkey passes `bind`, an enrolled passkey approves in two requests (row 44), one copy is added | D7, D7a, D8 |
 | 29 | First enrollment with no code, a wrong code or a used code: refused. Ten wrong codes burn the record | D7 |
 | 30 | A second device registers while the first is pending: ignored | D7 |
 | 31 | Another device holds the link and the valid code and registers first: no fingerprint on the administrator's device, the administrator cancels, nothing is stored | D7, D11 |
@@ -2547,8 +2599,9 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 39 | The audit owner can't write: the enrollment is refused and the registry doesn't change | D5, D7 |
 | 40 | A crash at each journal boundary | D3, D7 |
 | 41 | A launcher without the signal and a D12 checkout: the install stops before the page deploys, with a message. A launcher with the signal and a service that doesn't report the capability: the install pauses recoverably. A pre-D12 checkout is out of support, and no row claims it stops | D11, D12 |
-| 42 | The warning shows for one passkey, for unknowns only, and for two passkeys in one claimed group. It clears for two explicitly claimed groups. The install still completes | D8, D9, D11 |
+| 42 | The warning shows for one passkey, for unknowns only, and for two passkeys in one claimed group. It clears for two explicitly claimed groups. The install still completes | D8, D11 |
 | 43 | The console shows nothing while its value is off. Session start sends an entry name only. After D12, a second enrollment and a removal work through the deployed console | D9, D12 |
+| 44 | A later enrollment's `finish` takes two requests. The first, with a verified assertion and no copy, gets the approver's own copy, and no earlier call returns one. The second posts the new copy with no assertion and commits. A second request with no released copy, after expiry, from another session, or against a changed registry version is refused, and a replay of the first request is refused | D7a |
 
 Drift, injected-failure, scoped-token and executor-identity tests are slice E's.
 D leaves the `recipient` field, the empty executor-key field, the internal
@@ -2567,8 +2620,8 @@ explicitly claimed groups count toward clearing the warning. A credential with
 no answer is shown as unknown and never counts, and an administrator who starts
 a new group for the same account can still split a group, so the page says the
 count is self-reported and unverified. The warning appears on the page during an
-enrollment, an approval result and a removal, on dmf-init's finish step, and in
-the console (D9). It has an icon and the word "Recommended", or "Warning" in
+enrollment, an approval result and a removal, and on dmf-init's finish step. The console shows no recommendation
+(decision 112). It has an icon and the word "Recommended", or "Warning" in
 public mode, never color alone. It never blocks an install, an approval or a
 removal, and never relaxes the last-passkey rule.
 
