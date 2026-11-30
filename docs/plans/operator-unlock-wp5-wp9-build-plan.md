@@ -1311,6 +1311,13 @@ tier holds (decision 102). The rules are the same in LAN mode and in public
 mode. The internal listener keeps its own answers (cases 12, 17 and 18), and no
 limit applies to it.
 
+**Sessions and bootstrap records.** A bootstrap record is named by a session
+ID too (step 1 of "First enrollment"). In this section, a live session is a
+live approval session or a live bootstrap record, and a call that names either
+one is a session call. So the page's calls during a first enrollment pass
+steps 3 to 5 like an approval's calls, a success gets the `200` of item 3, and
+a wrong code is a step 5 failure.
+
 **The uniform refusal.** It is one fixed response: status `404`, the same
 headers and the same body bytes, whatever the path, the method or the reason.
 The public listener sends only three kinds of response:
@@ -1446,6 +1453,10 @@ tests the answers on the listener. Each expected value is a literal.
   failed assertion, a wrong code, an oversize body, a wrong method and a call
   from a paused source. Each gets the same status, headers and body bytes as
   the literal. Both modes.
+- **First enrollment:** with only a bootstrap record live, the page's calls
+  name it by its session ID. The right code and a valid registration each get
+  a successful `200`, and a wrong code gets the uniform refusal and leaves
+  both pauses unchanged.
 - **Size boundary:** a body of exactly 16 KiB reaches the call's checks. A body
   of 16 KiB and one byte gets the uniform refusal, sent with a length header
   and sent in chunks with no length, and the service reads no more than one
