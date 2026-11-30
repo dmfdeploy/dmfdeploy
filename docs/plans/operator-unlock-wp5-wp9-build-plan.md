@@ -647,7 +647,7 @@ session ID or a credential ID.
 | W9 | The 16 characters differ [decision 109, case 32] | "The 16 characters differ. Cancel. Someone else may have made a passkey. Nothing was saved." | Cancel on every screen |
 | W10 | A binding that doesn't match [case 34] | "The details from the service don't match what the new device made. Nothing was added. Cancel and start again." | Cancel and start again |
 | W11 | This device has no passkey for the address ["How an administrator approves an operation"] | "This device has no passkey for dmf-ab12.local. Use a device where you made one, so that you don't enroll again by mistake." | Use an enrolled device |
-| W12 | The list of passkeys changed, or the audit owner refused the record ["Transaction protocol (G1)", "A definite refusal and an unknown outcome", cases 24 and 39] | "Nothing was changed. The passkeys changed while you worked, or the record of this change was refused. Start again, and if this repeats, ask the person who runs the installation." | Start again |
+| W12 | The list of passkeys changed, or the audit owner refused the record ["Transaction protocol (G1)", "A definite refusal and an unknown outcome", case 24] | "Nothing was changed. The passkeys changed while you worked, or the record of this change was refused. Start again, and if this repeats, ask the person who runs the installation." | Start again |
 | W13 | A removal of the last passkey or of the approving passkey [cases 21 and 22] | "The last passkey can't be removed." or "A passkey can't remove itself. Use another device." | Add a passkey, or use another device |
 | W14 | The second-passkey warning [case 42, "The second-passkey warning"] | See the rules below | The warning never blocks anything |
 | W15 | The certificate warning or a missing trust ("Trusting the certificate authority") | "This device doesn't trust this address yet. Do the trust step first." | Do the trust step |
@@ -3037,3 +3037,9 @@ Slice A is dmfdeploy/dmf-init#55.
    operator reads the section "The administrator's path" before the page is
    rebuilt to it, including its start screen, which has no route that names the
    session's kind, and the words of each message.
+10. **Case 39 and the transaction record disagree on a failed write by the audit
+    owner** (2026-11-30). Case 39 says that when the audit owner can't write, the
+    enrollment is refused and the registry doesn't change. "Transaction protocol
+    (G1)" counts a failed write to disk as an unknown outcome, which keeps the
+    change pending and sends it again. The operator decides which text changes.
+    Until then, the screens W12 and W16 of "The administrator's path" cite G1 and not case 39.
