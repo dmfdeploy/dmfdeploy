@@ -855,8 +855,8 @@ page alone. Every later pull request waits for named **design records**: short
 sections of the plan that fix one contract, with the tests that prove it. This
 page fixes the order, the gates, the case table, and the two design records that
 open point 1 of the build plan asks for (the session message and the
-cross-device flow). It also fixes two records of the table below, the catalogue
-reader (G7), the transaction protocol (G1), and limits and the uniform refusal (G4). Each design record is reviewed and approved before the pull request
+cross-device flow). It also fixes four records of the table below, the catalogue
+reader (G7), the transaction protocol (G1), limits and the uniform refusal (G4), and the service-to-owner channel (G5). Each design record is reviewed and approved before the pull request
 that needs it starts.
 
 Each pull request is safe alone on the `main` of the moment it merges, and
@@ -912,12 +912,12 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 | D2 | G7, fixed in [Catalogue reader (G7)](#catalogue-reader-g7) | G7's vectors, with the real ConfigMap layout | 2 and 2; 200 and 250 | None |
 | D3 | [G1](#transaction-protocol-g1), [G4](#limits-and-the-uniform-refusal-g4) | The state, limit and crash tests of G1 and G4 | 3 and 2; 450 and 450 | A second process on the state volume refuses to start |
 | D4 | G6, G11 | Rows that name D4, with byte-level vectors | 4 and 3; 450 and 450 | None |
-| D5 | [G1](#transaction-protocol-g1), G5 | Idempotent append, job graph, entry points start with their configuration | 3 and 3, plus build files; 170 and 170 | The launcher image keeps its name, tags and digest output |
+| D5 | [G1](#transaction-protocol-g1), [G5](#service-to-owner-channel-g5) | Idempotent append, job graph, entry points start with their configuration | 3 and 3, plus build files; 170 and 170 | The launcher image keeps its name, tags and digest output |
 | D6 | G11, [G4](#limits-and-the-uniform-refusal-g4) | Rows that name D6, on both listeners | 4 and 2; 450 and 450 | The launcher's `create_app` isn't touched |
 | D7 | [G1](#transaction-protocol-g1), G3, G9, G11 | Rows that name D7 | 3 and 3; 500 and 500 | None |
 | D8 | G3, G11 | Cross-language vectors; page rows; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only | 4 and 3; 250 and 200 | None |
-| D10 | G5, G12 | Rendered manifests (see "Deployment objects") | 8; 380 and 230 | The record volume keeps one writer |
+| D10 | [G5](#service-to-owner-channel-g5), G12 | Rendered manifests (see "Deployment objects") | 8; 380 and 230 | The record volume keeps one writer |
 | D11 | G8, G9 | Rows 31, 41 and 42 | 5; 300 and 300 | Merges and ships in R2 before D12 |
 | D12 | G8, device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41) | 3; 40 and 120 | See "Releases and launchers" |
 
@@ -1544,12 +1544,150 @@ tests the answers on the listener. Each expected value is a literal.
   method in every session state gets either the uniform refusal or a
   successful `200`, and only a static file gets any other `200`.
 
+### Service-to-owner channel (G5)
+
+The approval service (D6 and D7) sends each `enroll` and `remove` entry to the
+audit owner (D5), which writes it to the record. The owner runs in `openbao`
+with the record volume. The service runs in `dmf-approval`. This record fixes
+who may call the owner, what a call may say, and how the owner stays the one
+writer. It also fixes how the installer reaches the service's internal
+listener, because that call uses the same token review.
+
+**Identities and audiences.** Each caller proves its identity with a projected
+service account token whose audience names the receiver. A token for one
+receiver is refused by the other, so a token that leaks from one channel can't
+be used on the other.
+
+| Caller | Service account | Audience | Receiver | Allowed routes |
+|---|---|---|---|---|
+| The approval service | `dmf-approval:approval-service` | `approval-audit-owner` | The audit owner | `POST /v1/enroll`, `POST /v1/remove` |
+| The installer (D11) | `dmf-approval:approval-installer` | `approval-service` | The service's internal listener | The first-enrollment routes of D7 |
+
+The audit owner runs as `openbao:approval-audit-owner` with no OpenBao role
+(decision 99). It calls nothing but token review. The console's calls to the
+internal listener are D6's routes and don't use this channel.
+
+**Token review.** The receiver reads the bearer token from the request and
+sends a TokenReview with its own audience. It accepts the call only when
+`status.authenticated` is true, `status.audiences` holds its audience, and
+`status.user.username` is exactly the full name of the account in the table for
+that route: `system:serviceaccount:dmf-approval:approval-service` on the owner,
+and `system:serviceaccount:dmf-approval:approval-installer` on the
+first-enrollment routes. It
+caches no result: approvals are rare, and a cache would outlive a deleted pod's
+token. A token is projected with a lifetime of 600 seconds, the shortest the
+API server allows, and the kubelet replaces it before it expires. The service
+reads the token file on every call and never keeps it in memory, so rotation
+needs no restart. The receiver needs one permission, `create` on
+`tokenreviews`, through a ClusterRole that holds nothing else, bound to
+`approval-audit-owner` and `approval-service`.
+
+**The owner's routes.** The owner serves two routes and nothing else. Every
+other path or method gets `404` and reads no body.
+
+- `POST /v1/enroll` writes an `enroll` entry. The body is a JSON object with
+  `request_id`, `credential_id` and `reason`, may hold `claimed`, and holds no
+  other key.
+- `POST /v1/remove` writes a `remove` entry. The body holds `request_id`,
+  `credential_id` and `reason`, and no other key.
+
+The route sets `event`. The owner sets `actor` to the service account it
+authenticated, `approval-service`, and writes no `role`. The entry doesn't
+name the passkey that approved: the owner can't check that claim, and D5 adds
+no field. A body that carries
+`event`, `actor`, `role` or any other key fails the schema and gets `refused`,
+as G1 gives for a schema failure. So a caller can't choose the event type or
+the actor, and a stolen token can append only an `enroll` or `remove` that
+passes G1's version rule. There is no route that reads the record: G1's check
+reads the newest entry inside the owner. A body over 16 KiB fails the schema.
+
+**Which answer is which.** A failed token review answers `401`, and a token
+review the API server doesn't answer gives `503`. The service treats both as an
+unknown outcome, never as `refused`: they don't depend only on the bytes of the
+try, so G1's rule that a refusal is final doesn't hold for them. The owner
+answers `refused` only in G1's cases. The service's call times out after 10
+seconds, which is also an unknown outcome.
+
+**One writer.** Three things keep a second writer away from the record:
+
+1. **One in-process mutex.** The owner takes one mutex around the whole
+   append, from reading the newest entry to the flush. Without it, two calls in
+   one process could both read the same newest entry, and G1's version rule
+   would let both append.
+2. **One volume lock.** At start, the owner takes an exclusive lock on a file
+   in the record's directory and holds it while it runs. A second owner on the
+   same volume refuses to start. The volume is node-local and both pods that
+   mount it run on one node (see "Deployment objects (D10)"), so the lock is
+   one kernel's lock. Without it, a second owner process, such as a pod that
+   is still stopping, could append alongside the first. The record's own lock
+   per append stays.
+3. **A rollout that never runs two owners.** The Deployment has one replica
+   (zero until D12) and the strategy `Recreate`, so the old pod stops before
+   the new one is made. If an old process outlives its pod, the new owner
+   fails at its volume lock and restarts until the lock is free. Only the
+   owner mounts the record volume read-write. The revoker keeps its read-only
+   mount.
+
+**Who can reach the channel.** A NetworkPolicy in `openbao` admits traffic to
+the owner's port only from pods in `dmf-approval` with the service's label.
+Token review is the authorization, and the policy narrows who can try. Anyone
+who can make a pod run as one of these service accounts, or make a token for
+one, can call as it. So D10 makes sure that no workload's account can
+`create` pods in `openbao` or `dmf-approval`, `create` tokens for the three
+accounts, or use `pods/portforward` or `pods/exec` there. Only cluster
+administrators and the cluster's own controllers can.
+
+**The installer's mint and port-forward.** The installer runs with the
+install's administrator credential, which can already mint a token and
+port-forward, so no Role is added for it. It mints a token for
+`approval-installer` with the audience `approval-service` and a lifetime of 10
+minutes, port-forwards to the service's internal port, and sends the token on
+each call.
+
+**Residual risk.** The channel runs inside the cluster without TLS, as other
+in-cluster calls of the platform do. Someone who can read pod traffic on the
+node can replay a token for up to 600 seconds. That needs root on the node,
+which already defeats the record (see "Audit record design").
+
+**Tests.** Expected answers and records are literals or come from the fixture's
+bytes.
+
+- **D5, unauthorized calls:** with a stand-in for token review, a call with no
+  token, an unauthenticated token, a token for the audience `approval-service`,
+  and tokens for `dmf-approval:default`, `dmf-approval:approval-installer` and
+  `openbao:approval-audit-owner` each get `401`, and the record is unchanged.
+  Token review that doesn't answer gives `503`, and the record is unchanged.
+  A review that returns the literal username
+  `system:serviceaccount:dmf-approval:approval-service` with the audience
+  `approval-audit-owner` lets the call append.
+- **D5, routes:** every other path and method gets `404`. A body with `event`,
+  `actor`, `role` or an unknown key gets `refused`, and so does a body over
+  16 KiB. An `enroll` body is stored with `event` `enroll` and `actor`
+  `approval-service`. A body sent to `/v1/remove` with `claimed` is refused.
+- **D5, rotation:** the service's client reads a token file that changes
+  between two calls and sends the new token on the second.
+- **D5, one writer:** a second owner on the same directory refuses to start.
+  Two calls that run at once with the same bytes leave one entry, as G1's
+  delayed-append test does.
+- **D10, selectors:** every NetworkPolicy's pod and namespace selectors are
+  checked against the workloads that actually exist in the cluster, so each
+  selects only the pods it names. A workload added later by someone else is
+  caught.
+- **D10, rights:** the subjects that can create pods, create tokens for the
+  three accounts, or port-forward or exec in both namespaces are listed, and
+  the list holds only cluster administrators and the cluster's own
+  controllers.
+- **D12, calls from an unauthorized pod:** a pod in another namespace, and a
+  pod in `dmf-approval` that runs as another account, each fail to append, and
+  the record is unchanged.
+
 ### Design records
 
 Each record holds the properties and tests below, written before the pull
 request that needs it starts. This page designs G7 in "Catalogue reader (G7)",
-G1 in "Transaction protocol (G1)", and G4 in "Limits and the uniform refusal
-(G4)", and doesn't design the others.
+G1 in "Transaction protocol (G1)", G4 in "Limits and the uniform refusal
+(G4)", and G5 in "Service-to-owner channel (G5)", and doesn't design the
+others.
 
 | # | Record | Required properties | Tests | Gates |
 |---|---|---|---|---|
@@ -1557,7 +1695,7 @@ G1 in "Transaction protocol (G1)", and G4 in "Limits and the uniform refusal
 | G2 | The `install` entry | Moved to slice E (decision 97) | Slice E's | None in slice D |
 | G3 | WP6 copy design (decision 37) | Freezes the PRF salt and its version, the derivation labels, X25519 with the approved P-256 fallback, the HKDF and cipher suite, the associated data, the copy serialization, and cross-language vectors. It also says what makes the binding check meaningful, because the server can't see a ciphertext's recipient. G11 must agree with it | Vectors for each item. A missing PRF result, a substituted key or recipient, altered ciphertext, replay, a stale registry version, races | D7, D8 |
 | G4 | Limits and the uniform refusal | Which responses may differ from the uniform `404`, with the precedence. Which endpoints a limit may affect. A bound on the harm to a shared or translated address, and the session lifetime. Fixed in [Limits and the uniform refusal (G4)](#limits-and-the-uniform-refusal-g4) | A flood that shares the administrator's source, and a flood from another source | D3, D6 |
-| G5 | Service-to-owner channel | Named identities and audiences, a route-by-route authorization, no caller-supplied actor or event type, token review with rotation, the RBAC to mint and port-forward. One in-process mutex and one volume lock, and a rollout that never runs two writers | Calls from an unauthorized pod; selectors checked against the workloads that actually exist | D5, D10 |
+| G5 | Service-to-owner channel | Named identities and audiences, a route-by-route authorization, no caller-supplied actor or event type, token review with rotation, the RBAC to mint and port-forward. One in-process mutex and one volume lock, and a rollout that never runs two writers. Fixed in [Service-to-owner channel (G5)](#service-to-owner-channel-g5) | Calls from an unauthorized pod; selectors checked against the workloads that actually exist | D5, D10 |
 | G6 | Registration and PRF evidence | The server refuses an assertion whose user-verified flag is 0 (decision 105). No authenticator is relied on to withhold the PRF output without user verification: on 2026-11-30, Chrome on the Mac returned it. `topOrigin` absent, `crossOrigin` handled alike in both ceremonies, the allowed backup-flag combinations, and the rules for attested and extension data | An assertion with the user-verified flag 0 that the verifier refuses, and a negative test for each rule | D4, D8 |
 | G7 | Catalogue reader | The mapping from a role-relative `policy_file` to the ConfigMap's basename, with collision and traversal refusal. The YAML parser and its dependency. Duplicate keys, defaults, schema fields and types, malformed names. Which bytes the page displays (the parsed text) and which bytes the digest covers (the file). Fixed in [Catalogue reader (G7)](#catalogue-reader-g7) | Missing, default and unknown values, and the real ConfigMap layout | D2 |
 | G8 | Launcher capability signal | How a launcher tells the install role that it can enroll, and that the role stops before it deploys without it | Signal present, absent and malformed | D11, D12 |
