@@ -697,6 +697,38 @@ the key-pair enrollment, and every one reported it.
   on the real page confirms the algorithm for each device.
 - **Not run:** a hardware security key (decision 104 doesn't admit one).
 
+### The PRF output before bind
+
+The same page also asked which call gives it the PRF output before `bind`. It
+asked for user verification, offered ES256 alone, set `authenticatorAttachment`
+to `platform`, and asked for the output at registration (`prf.eval`). It then
+asked at two assertions: the first with `prf.eval`, the second with
+`prf.evalByCredential`. It showed only a short digest of each output, never the
+output.
+
+| Device and browser | Registration | First assertion | Second assertion |
+|---|---|---|---|
+| iPad, Safari 27 | 32-byte output | Same as registration | Same as registration |
+| Mac, Safari 27 | 32-byte output | Same as registration | Same as registration |
+| Mac, Chrome 158 | 32-byte output | Same as registration | Same as registration |
+| Android, Chrome 158 | 32-byte output | Same as registration | Same as registration |
+| Android, Samsung Internet 31 | `prf.enabled` true, no output | 32-byte output | Same as first assertion |
+
+- **What it answers:** four browsers give the output at registration. Samsung
+  Internet gives it only at the first assertion. So the page takes the
+  registration's output when present. Otherwise it runs one assertion, whose
+  result the server ignores, before `bind`. The page's design (D8) stays as it
+  is.
+- **Samsung Internet, first try:** tapping the register step showed no dialog
+  and gave `NotAllowedError`. After the browser restarted, registration worked
+  with a new passkey.
+- **Algorithm:** every registration used ES256 when the page offered it alone,
+  with user verification, backup eligible and backed up flags set, and
+  attachment `platform`. This describes these devices and leaves decision 106
+  as it is.
+- **Not run:** Chrome on iPadOS (the plan already says it runs on WebKit), and
+  a taken QR option.
+
 ## Slices
 
 Each part of a slice is one pull request per repository, so a slice with several parts can have more than one in a repository (slice C has two in dmf-infra), and each one ships switched
@@ -1870,7 +1902,9 @@ This is the device check that decision 37's open item in the unseal plan names.
 The page derives `pk` from its own PRF output for this credential, and submits it
 at `begin`. Which call gives the page that output before `bind`, the registration
 or an earlier assertion whose result the server ignores, is the page's design
-(D8), and case 35 covers a missing output. Before it calls WebAuthn for `bind`, it rebuilds the canonical D1
+(D8), and case 35 covers a missing output. The device check gave the answer:
+four browsers return the output at registration, and Samsung Internet returns
+it only at the first assertion (see "The PRF output before bind"). Before it calls WebAuthn for `bind`, it rebuilds the canonical D1
 message from the fields the service sent, and refuses, with no WebAuthn call,
 unless all of these hold:
 
