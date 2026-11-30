@@ -1339,16 +1339,19 @@ and holding the ID already shows the session through a successful `begin`.
 2. A `GET` of a static file: `200`. Any other request outside the session
    calls: the uniform refusal, and no failure is counted.
 3. A session call that isn't a `POST`, or has a body over 16 KiB: the uniform
-   refusal, without reading past the first 16 KiB. If its source or the whole
+   refusal. The service reads at most 16 KiB and one more byte, and a body
+   that has that extra byte is oversize. If its source or the whole
    listener is paused, no failure is counted. Otherwise it is a counted
    failure.
 4. The call names no live session: the same as step 3. The uniform refusal,
    counted only if neither its source nor the listener is paused.
 5. The call names a live session: no limit applies. The service runs the
    call's checks. A pass gets its `200`. A fail gets the uniform refusal, is
-   counted for that session only, and leaves the session as it was, except that
-   a wrong bootstrap code counts toward the ten that burn the record (decision
-   98).
+   counted for that session only, and leaves the session as it was, with two
+   exceptions. A wrong bootstrap code counts toward the ten that burn the
+   record (decision 98). A valid assertion by a registered credential that has
+   no stored copy ends the session as `failed` (case 7). Only a valid
+   assertion can do that, so a flood of bad assertions can't.
 
 **What a limit touches.** A limit touches only the session calls of steps 3
 and 4 on the public listener: a wrong method, an oversize body, or a call that
@@ -1408,7 +1411,7 @@ to the record.
 **Session lifetime.** A session lives 10 minutes from its creation, and its
 `expires_at` is the creation time plus 600 seconds. Nothing extends it. It ends
 when it expires, when its call succeeds and uses it, or when the service
-restarts. A failed call doesn't end it. A bootstrap record also expires after
+restarts. A failed call doesn't end it, except in case 7 (step 5). A bootstrap record also expires after
 10 minutes (decision 98), or ends when it is done or burned. An ended session
 or record is the same as an unknown one: the uniform refusal.
 
@@ -1443,6 +1446,10 @@ tests the answers on the listener. Each expected value is a literal.
   failed assertion, a wrong code, an oversize body, a wrong method and a call
   from a paused source. Each gets the same status, headers and body bytes as
   the literal. Both modes.
+- **Size boundary:** a body of exactly 16 KiB reaches the call's checks. A body
+  of 16 KiB and one byte gets the uniform refusal, sent with a length header
+  and sent in chunks with no length, and the service reads no more than one
+  byte past 16 KiB.
 - **Only three kinds of answer:** with a session live, every session call and
   method in every session state gets either the uniform refusal or a
   successful `200`, and only a static file gets any other `200`.
