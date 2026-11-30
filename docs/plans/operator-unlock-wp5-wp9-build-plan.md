@@ -2808,7 +2808,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 47 | A list read at one registry version, and a registry that changes before the removal commits: the removal is refused and the registry doesn't change (G1 step 1, case 24) | D7b |
 | 48 | Two removals started from the same list of two passkeys: one commits, the other is refused, and one passkey remains (G1, "Two simultaneous removals") | D7b |
 | 49 | A removal that names a passkey no longer enrolled, removed after the list was read: refused, no entry, the registry unchanged (case 4) | D7b |
-| 50 | The approving passkey's own entry is in the list. A removal that names it is refused (case 21) | D7b |
+| 50 | The approving passkey's own entry is in the list. A removal of that entry, approved by the same passkey, is refused (case 21) | D7b |
 | 51 | With one passkey the list holds one entry, and its removal is refused with no entry (case 22) | D7b |
 | 52 | No label, date or credential ID reaches a log of the service or of dmf-init in a full enrollment or removal. The audit entry holds no label or date, and holds the credential ID as G5 fixes (case 37) | D7b, D8 |
 | 53 | A label over the size limit or outside the allowed characters: refused, and nothing stored. A stored label is escaped or limited to the allowed set when the page shows it | D7b, D8 |
