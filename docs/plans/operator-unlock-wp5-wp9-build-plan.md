@@ -1721,8 +1721,10 @@ flags check of D4, before the signature, and it reads nothing about the PRF
 output. The page's request for user verification is advisory. This is a server
 rule only, and the refusal still leaves the session `pending` (G4).
 
-**Origin fields.** Property: a ceremony run in a frame, or by another site's
-page, is never accepted. One check serves both ceremonies. `topOrigin` must be
+**Origin fields.** Property: a ceremony run in a frame with an ancestor of
+another origin, or by another site's page, is never accepted. A frame whose
+ancestors all share its origin isn't covered: the browser reports it as it
+reports a top-level page. One check serves both ceremonies. `topOrigin` must be
 absent: any value, including an empty string or `null`, is refused.
 `crossOrigin` must be `false` or absent: `true` and any value that isn't a
 boolean are refused.
