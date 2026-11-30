@@ -855,8 +855,8 @@ page alone. Every later pull request waits for named **design records**: short
 sections of the plan that fix one contract, with the tests that prove it. This
 page fixes the order, the gates, the case table, and the two design records that
 open point 1 of the build plan asks for (the session message and the
-cross-device flow). It also fixes four records of the table below, the catalogue
-reader (G7), the transaction protocol (G1), limits and the uniform refusal (G4), and the service-to-owner channel (G5). Each design record is reviewed and approved before the pull request
+cross-device flow). It also fixes five records of the table below, the catalogue
+reader (G7), the transaction protocol (G1), limits and the uniform refusal (G4), the service-to-owner channel (G5), and registration and PRF evidence (G6). Each design record is reviewed and approved before the pull request
 that needs it starts.
 
 Each pull request is safe alone on the `main` of the moment it merges, and
@@ -911,11 +911,11 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 | D1 | None. G11 adds its purpose vectors in its own pull request | Vectors below, each refused class | 2 and 2; 200 and 300 | None break |
 | D2 | G7, fixed in [Catalogue reader (G7)](#catalogue-reader-g7) | G7's vectors, with the real ConfigMap layout | 2 and 2; 200 and 250 | None |
 | D3 | [G1](#transaction-protocol-g1), [G4](#limits-and-the-uniform-refusal-g4) | The state, limit and crash tests of G1 and G4 | 3 and 2; 450 and 450 | A second process on the state volume refuses to start |
-| D4 | G6, G11 | Rows that name D4, with byte-level vectors | 4 and 3; 450 and 450 | None |
+| D4 | [G6](#registration-and-prf-evidence-g6), G11 | Rows that name D4, with byte-level vectors | 4 and 3; 450 and 450 | None |
 | D5 | [G1](#transaction-protocol-g1), [G5](#service-to-owner-channel-g5) | Idempotent append, job graph, entry points start with their configuration | 3 and 3, plus build files; 170 and 170 | The launcher image keeps its name, tags and digest output |
 | D6 | G11, [G4](#limits-and-the-uniform-refusal-g4) | Rows that name D6, on both listeners | 4 and 2; 450 and 450 | The launcher's `create_app` isn't touched |
 | D7 | [G1](#transaction-protocol-g1), G3, G9, G11 | Rows that name D7 | 3 and 3; 500 and 500 | None |
-| D8 | G3, G11 | Cross-language vectors; page rows; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
+| D8 | G3, [G6](#registration-and-prf-evidence-g6), G11 | Cross-language vectors; page rows; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only | 4 and 3; 250 and 200 | None |
 | D10 | [G5](#service-to-owner-channel-g5), G12 | Rendered manifests (see "Deployment objects") | 8; 380 and 230 | The record volume keeps one writer |
 | D11 | G8, G9 | Rows 31, 41 and 42 | 5; 300 and 300 | Merges and ships in R2 before D12 |
@@ -1695,13 +1695,110 @@ bytes.
   pod in `dmf-approval` that runs as another account, each fail to append, and
   the record is unchanged.
 
+### Registration and PRF evidence (G6)
+
+D4 decides which bytes of a registration and an assertion to trust. This record
+fixes what it reads, what it ignores and what it refuses. It follows decisions
+104 to 106 and claims no device guarantee. Purpose semantics are G11's, and the
+copy design is G3's.
+
+**What the server can't know.** The PRF output stays in the browser, so the
+server can't check that an authenticator withheld it. On 2026-11-30, Chrome on
+the Mac returned it on an assertion with the user-verified flag 0. The client
+also reports `clientExtensionResults` and `authenticatorAttachment`, and no
+signature covers them. With attestation `none`, nothing signs a registration
+either, so its flags describe the client and prove nothing about the device. The
+first signed evidence from a new credential is its `bind` assertion. Every rule
+below rests on bytes the server parses itself.
+
+**User verification at assertion.** Property: a copy is released only after
+the person verified at the authenticator. Without the rule, a page that
+discourages verification collects a signed assertion with the flag 0, and an
+authenticator like Chrome on the Mac adds the PRF output. The rule: the server
+refuses an assertion whose user-verified flag is 0, for `approve`,
+`enroll-approve`, `remove-approve` and `bind`. It tests the flag alone, in the
+flags check of D4, before the signature, and it reads nothing about the PRF
+output. The page's request for user verification is advisory. This is a server
+rule only, and the refusal still leaves the session `pending` (G4).
+
+**Origin fields.** Property: a ceremony run in a frame, or by another site's
+page, is never accepted. One check serves both ceremonies. `topOrigin` must be
+absent: any value, including an empty string or `null`, is refused.
+`crossOrigin` must be `false` or absent: `true` and any value that isn't a
+boolean are refused.
+
+**Backup flags.** Property: the backup-eligible (BE) and backup-state (BS) flags
+say whether a passkey can sync, and the plan admits synced platform passkeys.
+Without a rule, an impossible pair passes. Both ceremonies accept BE 0 with BS 0, BE 1 with BS 0, and BE 1
+with BS 1. BS 1 with BE 0 is refused. The verifier checks each assertion's pair
+against this set alone. A change of BE between registration and assertion isn't
+detected, because the registry stores no flag. The server makes no decision
+from BS.
+
+**Attested credential data (registration).** Property: the registry holds only
+a key that the verifier can use. The attested-data flag is set and the AAGUID is
+read and ignored. The credential ID follows D4's rules. The COSE key has exactly
+the labels `kty` 2, `alg` -7, `crv` 1, `x` and `y`, with 32 bytes each, no
+duplicate label, and a valid point. Any other algorithm, curve or key type is
+refused (decision 106). The page refuses the same results first, with the clear
+message, and the server's refusal is the backstop for a client that skips the
+page. An assertion with the attested-data flag set is refused.
+
+**Extension data.** Property: no decision rests on data that an authenticator
+or a client may add or leave out. The extension-data flag may be set in both
+ceremonies. If it is set, the extension bytes must be one CBOR map with
+nothing after it. In a registration they follow the attested credential data
+and its COSE key. In an assertion they follow the fixed 37-byte header. The server refuses a flag with no bytes, bytes that
+aren't a map, a map that is cut short, and any byte after the map. It reads
+nothing inside the map and stores nothing from it. That includes `hmac-secret`,
+`credProtect`, `credBlob` and every unknown key, so a present or missing
+`hmac-secret` decides nothing. The server ignores `clientExtensionResults`
+completely, including `prf` and `credProps`, and doesn't require it. The page
+reads `prf.enabled` and refuses a device without it (decision 106 and case 35),
+and refuses a result that doesn't report `platform` (decision 104 and case 36).
+The server can't enforce either, and neither refusal is a guarantee.
+
+**Tests.** Each expected value is a literal. Each assertion fixture is bytes
+that test code signs with the fixture key, and each registration fixture is an
+unsigned attestation object with `fmt` `none`. The flag values are UP 0x01, UV 0x04, BE
+0x08, BS 0x10, AT 0x40 and ED 0x80.
+
+- **User verification:** an assertion with flags `0x01` and a valid signature
+  is refused on all four purposes, with the literal uniform refusal. The
+  session is still `pending`, no copy leaves, and the PRF bytes in the
+  fixture's client results change nothing. The same fixture with flags `0x05`
+  is accepted.
+- **`topOrigin`:** client data with `"topOrigin":"https://sandbox.example"`,
+  with `""` and with `null` is refused in registration and in assertion. The
+  same data without the field is accepted.
+- **`crossOrigin`:** `true`, `"false"`, `0` and `null` are refused in both
+  ceremonies. `false` and an absent field are accepted.
+- **Backup flags:** registration flags `0x45`, `0x4D` and `0x5D` are accepted,
+  and `0x55` is refused. Assertion flags `0x05`, `0x0D` and `0x1D` are accepted,
+  and `0x15` is refused. A credential registered with `0x45` and asserting with
+  `0x0D` is accepted, as is `0x4D` then `0x05`. The verifier makes no decision
+  from the change.
+- **Attested data:** an `alg` of -257, a `crv` of 2, a `kty` of 3, a 31-byte
+  `x`, a point off the curve, a duplicate label and an extra label are each
+  refused at registration. A registration with flags `0x05`, attested-data
+  flag clear and otherwise valid, is refused. An assertion with flags `0x45` is
+  refused.
+- **Extension data:** with ED set, the map `{"hmac-secret": true}` is accepted
+  in both ceremonies, and so is a map with an unknown key. The stored registry
+  entry is byte-identical to the one from the same registration without the
+  map. A CBOR array, a map cut short, one byte after the map, and ED set with
+  no bytes are each refused.
+- **Client results:** the same registration with `clientExtensionResults`
+  absent, `{}`, with `prf.enabled` false and true, and with an unknown key gets
+  the same server result each time.
+
 ### Design records
 
 Each record holds the properties and tests below, written before the pull
 request that needs it starts. This page designs G7 in "Catalogue reader (G7)",
 G1 in "Transaction protocol (G1)", G4 in "Limits and the uniform refusal
-(G4)", and G5 in "Service-to-owner channel (G5)", and doesn't design the
-others.
+(G4)", G5 in "Service-to-owner channel (G5)", and G6 in "Registration and PRF
+evidence (G6)", and doesn't design the others.
 
 | # | Record | Required properties | Tests | Gates |
 |---|---|---|---|---|
@@ -1710,7 +1807,7 @@ others.
 | G3 | WP6 copy design (decision 37) | Freezes the PRF salt and its version, the derivation labels, X25519 with the approved P-256 fallback, the HKDF and cipher suite, the associated data, the copy serialization, and cross-language vectors. It also says what makes the binding check meaningful, because the server can't see a ciphertext's recipient. G11 must agree with it | Vectors for each item. A missing PRF result, a substituted key or recipient, altered ciphertext, replay, a stale registry version, races | D7, D8 |
 | G4 | Limits and the uniform refusal | Which responses may differ from the uniform `404`, with the precedence. Which endpoints a limit may affect. A bound on the harm to a shared or translated address, and the session lifetime. Fixed in [Limits and the uniform refusal (G4)](#limits-and-the-uniform-refusal-g4) | A flood that shares the administrator's source, and a flood from another source | D3, D6 |
 | G5 | Service-to-owner channel | Named identities and audiences, a route-by-route authorization, no caller-supplied actor or event type, token review with rotation, the RBAC to mint and port-forward. One in-process mutex and one volume lock, and a rollout that never runs two writers. Fixed in [Service-to-owner channel (G5)](#service-to-owner-channel-g5) | Calls from an unauthorized pod; selectors checked against the workloads that actually exist | D5, D10 |
-| G6 | Registration and PRF evidence | The server refuses an assertion whose user-verified flag is 0 (decision 105). No authenticator is relied on to withhold the PRF output without user verification: on 2026-11-30, Chrome on the Mac returned it. `topOrigin` absent, `crossOrigin` handled alike in both ceremonies, the allowed backup-flag combinations, and the rules for attested and extension data | An assertion with the user-verified flag 0 that the verifier refuses, and a negative test for each rule | D4, D8 |
+| G6 | Registration and PRF evidence | The server refuses an assertion whose user-verified flag is 0 (decision 105). No authenticator is relied on to withhold the PRF output without user verification: on 2026-11-30, Chrome on the Mac returned it. `topOrigin` absent, `crossOrigin` handled alike in both ceremonies, the allowed backup-flag combinations, and the rules for attested and extension data. Fixed in [Registration and PRF evidence (G6)](#registration-and-prf-evidence-g6) | An assertion with the user-verified flag 0 that the verifier refuses, and a negative test for each rule | D4, D8 |
 | G7 | Catalogue reader | The mapping from a role-relative `policy_file` to the ConfigMap's basename, with collision and traversal refusal. The YAML parser and its dependency. Duplicate keys, defaults, schema fields and types, malformed names. Which bytes the page displays (the parsed text) and which bytes the digest covers (the file). Fixed in [Catalogue reader (G7)](#catalogue-reader-g7) | Missing, default and unknown values, and the real ConfigMap layout | D2 |
 | G8 | Launcher capability signal | How a launcher tells the install role that it can enroll, and that the role stops before it deploys without it | Signal present, absent and malformed | D11, D12 |
 | G9 | Bootstrap confidentiality | The code never reaches a log, a URL, a referrer, a third-party resource or shared terminal output, and has its own rate limit and expiry | Log and request capture during a full enrollment | D7, D11 |
