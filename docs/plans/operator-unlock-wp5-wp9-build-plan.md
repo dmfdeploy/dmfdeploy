@@ -1170,9 +1170,9 @@ page alone. Every later pull request waits for named **design records**: short
 sections of the plan that fix one contract, with the tests that prove it. This
 page fixes the order, the gates, the case table, and the two design records that
 open point 1 of the build plan asks for (the session message and the
-cross-device flow). It also fixes nine records of the table below. They are the catalogue
+cross-device flow). It also fixes eleven records of the table below. They are the catalogue
 reader (G7), the transaction protocol (G1), limits and the uniform refusal (G4), the service-to-owner channel (G5), and registration and PRF evidence (G6).
-They are also the copy design (G3), purpose semantics (G11), bootstrap confidentiality (G9), and the launcher capability signal (G8). Each design record is reviewed and approved before the pull request
+They are also the copy design (G3), purpose semantics (G11), bootstrap confidentiality (G9), the launcher capability signal (G8), the release smoke check (G10), and the exposure record (G12). Each design record is reviewed and approved before the pull request
 that needs it starts.
 
 Each pull request is safe alone on the `main` of the moment it merges, and
@@ -1241,9 +1241,9 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 | D7b | [G1](#transaction-protocol-g1), [G11](#purpose-semantics-g11) | Rows 46 to 54, with rows 4, 21, 22, 24 and 37 | 3 and 3; 200 and 300 | None until D8's page calls it |
 | D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); rows 52 and 53 for the label field; the removal view, after D7b; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only; the console shows no recommendation | 4 and 3; 250 and 200 | None |
-| D10 | [G5](#service-to-owner-channel-g5), [G12](#deployment-objects-d10) | Rendered manifests (see "Deployment objects") | 8; 380 and 230 | The record volume keeps one writer |
+| D10 | [G5](#service-to-owner-channel-g5), [G12](#exposure-record-g12) | Rendered manifests (see "Deployment objects"); rows 60, 62 and 64, in D10's second part | 8; 380 and 230 | The record volume keeps one writer |
 | D11 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59 | 5; 300 and 300 | Merges and ships in R2 before D12 |
-| D12 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58 | 3; 40 and 120 | See "Releases and launchers" |
+| D12 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58; rows 61, 63 and 65, which need an environment | 3; 40 and 120 | See "Releases and launchers" |
 
 ### Releases and launchers
 
@@ -1777,7 +1777,7 @@ own valid assertion.
 in step 3 or 4 above.
 
 - **Per source.** The source is the client address that the service sees
-  (G12 fixes which address that is). When a source has 5 counted failures in
+  ([G12](#exposure-record-g12) fixes which address that is). When a source has 5 counted failures in
   the last 10 minutes, it is paused for 1 second. Each further counted failure
   doubles the pause, to at most 30 seconds. A paused source's calls aren't
   counted, so its next counted failure comes after the pause ends. When fewer
@@ -2450,9 +2450,8 @@ section of the same name: G1 (Transaction protocol), G3 (Copy design), G4
 (Limits and the uniform refusal), G5 (Service-to-owner channel), G6
 (Registration and PRF evidence) and G7 (Catalogue reader). It also designs G8
 (Launcher capability signal), G9 (Bootstrap confidentiality), G10 (Release
-smoke check) and G11 (Purpose semantics). The paragraph "G12, exposure
-record" in [Deployment objects (D10)](#deployment-objects-d10) fixes G12. The
-page doesn't design the others.
+smoke check), G11 (Purpose semantics) and G12 (Exposure record). The page
+doesn't design the others.
 
 | # | Record | Required properties | Tests | Gates |
 |---|---|---|---|---|
@@ -2467,7 +2466,7 @@ page doesn't design the others.
 | G9 | Bootstrap confidentiality | The code never reaches a log, a URL, a referrer, a third-party resource or shared terminal output, and has its own rate limit and expiry. Fixed in [Bootstrap confidentiality (G9)](#bootstrap-confidentiality-g9) | Log and request capture during a full enrollment | D7, D11 |
 | G10 | Release smoke check | Each deployed entry point starts with a test configuration and its dependencies. `--help` and a capability report alone don't count. Fixed in [Release smoke check (G10)](#release-smoke-check-g10) | The check runs in R1's job | R1 |
 | G11 | Purpose semantics | Which `recipient`, `entry`, `policy_sha256`, `registry_version` and `request_digest` values are valid for each purpose, how `bind` binds a public key, and point validity if the P-256 fallback applies. It must agree with G3. Fixed in [Purpose semantics (G11)](#purpose-semantics-g11) | Purpose-specific positive and negative vectors, checked against G3's | D4, D6, D7, D7a, D8 |
-| G12 | Exposure record | The page's port and mechanism (the mDNS name carries no port), the client address the service sees, which [G4](#limits-and-the-uniform-refusal-g4)'s per-source limit takes as the source, and how the installer reaches the internal listener. Fixed in [Deployment objects (D10)](#deployment-objects-d10) | Render the objects and read the address from a LAN client | D10 |
+| G12 | Exposure record | The page's port and mechanism (the mDNS name carries no port), the client address the service sees, which [G4](#limits-and-the-uniform-refusal-g4)'s per-source limit takes as the source, and how the installer reaches the internal listener. Fixed in [Exposure record (G12)](#exposure-record-g12), which records what the plan fixes and asks the rest as open points 16 to 19 | Render the objects and read the address from a LAN client (cases 60 to 65) | D10 |
 
 ### First enrollment (decision 98)
 
@@ -2880,6 +2879,228 @@ each. Each test fails without the rule it proves:
   nothing in that install (case 59). Without the skip, D11's step runs against
   a checkout that has no page.
 
+### Exposure record (G12)
+
+This record says how a device reaches the approval service's page, which client
+address the service sees there, and how the console and the installer reach the
+internal listener. The plan names these four things and leaves them open
+("Design records", row G12). The record states what the plan already fixes, with
+the source of each point. It asks what the plan leaves open as four questions
+with options (open points 16 to 19). It decides none of them, and it adds no
+numbered decision.
+
+**What exists today.** The first part of D10 is merged in dmf-infra. It holds
+the Services for the internal listener and for the audit owner, and the
+NetworkPolicy that admits the service to the owner. No object exposes the page,
+and no policy admits the console or the installer to the internal listener. The
+rest of the objects that "Deployment objects (D10)" lists for the exposure is
+D10's second part, which isn't merged: the page's Service, the policies for the
+console, the installer and the page, and an ingress object if the chosen
+mechanism uses one. Each case row below says which part it needs.
+
+**What the plan fixes.**
+
+1. **The page's name carries no port, and a passkey binds to the name.** In LAN
+   mode the name is `dmf-<install-id>.local`, announced through DNS-SD and mDNS.
+   An announcement gives a name and an address and carries no port. In public mode the
+   name is `unlock.<ip>.<wildcard-DNS-domain>`. A passkey binds to the name as
+   its relying party ID (decision 50; "Design records", row G12).
+2. **The verifier checks each assertion's origin exactly, with the port if it
+   isn't 443** ("Verifier checks (D4)", "Assertion"). A different port changes
+   the origin that the verifier expects. It doesn't change the name that the
+   passkey binds to. The device test of 2026-11-17 ran a page on port 18443 and
+   enrolled passkeys on it ("Device test, 2026-11-17").
+3. **The service terminates its own TLS,** so no other component sees the
+   session traffic ("Design properties from the reviews", last item).
+4. **The public and internal listeners are separate.** The console asks for a
+   session over the cluster-internal address only, and the public address never
+   creates a session ("How an administrator approves an operation", step 1;
+   "Limits and the uniform refusal (G4)"; "Public mode").
+5. **The per-source limit takes the client address that the service sees,** and
+   G4's bound covers no capacity ("Limits and the uniform refusal (G4)", "The
+   limits" and "The bound on a shared or translated address"). No limit applies
+   to a call that names a live session, so no limit delays a valid call on one.
+6. **The installer's route is partly fixed.** The installer mints a token for
+   `approval-installer` with the audience `approval-service`, port-forwards to
+   the service's internal port, and sends the token on each call. It holds no
+   Role, because it runs with the install's administrator credential
+   ("Service-to-owner channel (G5)", "The installer's mint and port-forward").
+7. **The objects D10 lists** are Services for the internal listener, the page
+   and the audit owner, and NetworkPolicies for the console and installer, the
+   page, and service to audit owner ("Deployment objects (D10)").
+
+**How the installer reaches the internal listener: what G5 fixes and what it
+leaves.** G5 fixes the identity (`approval-installer`), the audience, the
+10-minute lifetime, the port-forward to the internal port, the token on each
+call, the absence of a Role, and the routes that the token may call (the
+first-enrollment routes of D7). G5 leaves the NetworkPolicy for the installer,
+and the source address that a port-forward presents to that policy. D10 lists
+"NetworkPolicies for the console and installer" and doesn't say what they
+select.
+
+**Two routes, one listener.** The console's route is the cluster-internal
+address of the Service for the internal listener, with the console's service
+account token. A policy admits the console's pods. The installer's route is a
+port-forward from the workstation, with the token that the installer mints. The
+two routes differ in where the traffic comes from and how it is admitted. They
+end at the same internal listener on the same port, and both pass token review
+(case 17).
+
+**The CA file (decision 117).** The approval service's own listener offers the
+CA file to a later device ("Trusting the certificate authority"). So the
+mechanism that open point 16 chooses must also carry that download, to a device
+that doesn't trust the CA yet. This record doesn't choose where the file sits
+among the answers that G4 lists for the public listener.
+
+#### Question 1, the page's port and mechanism (open point 16)
+
+The answer decides what the administrator types or scans, what the console
+shows as "the address where the approval happens", what origin the verifier
+expects, how the installer's first-enrollment screen gives the address, and
+what the service sees in question 2.
+
+| Option | Port a device uses | What the name and the origin check need | The service's own TLS |
+|---|---|---|---|
+| 1. Host port 443 on the node | 443 | The name resolves to the node's address, as announced today. No port in the link, and the origin has none. The node's port 443 may already serve the ingress controller that serves the console. The plan doesn't say, and D10 must check it | Kept |
+| 2. A Service of type `LoadBalancer` on 443 | 443 | The announcement must carry the address that the load balancer gives, which may differ from the node's address. No port in the link | Kept |
+| 3. A node port | A port in the node-port range, never 443 | The link, the address that the console shows and the origin all carry the port. The name alone doesn't open the page. The service needs its public port as configuration, and a wrong value fails every assertion on the origin check (case 10) | Kept |
+| 4. The existing ingress controller, with TCP passthrough | 443 | The controller (Traefik, which dmf-infra configures) routes by the name in the TLS hello and passes the stream on. The announcement must carry the address where the controller listens. No port in the link | Kept. The controller sees no request content |
+| 5. TLS terminated in front of the service | 443 | As option 4 | **Changed.** See below |
+
+With options 1 to 3 no component in front of the service routes by name, so each
+needs the page to own the port or the address it uses. Option 4 shares port 443
+with the console and routes by name.
+
+**Option 5 changes a property of the plan.** It is not a free option. The plan's property
+is that the service terminates its own TLS, so no other component sees the
+session traffic ("Design properties from the reviews", last item). Under option
+5 the component that terminates TLS sees the session link, the one-time secret,
+the bootstrap code and the assertions. It also needs the page certificate's
+Secret, which today only the service needs. Choosing option 5 needs a decision
+that amends that property. The record lists it so that the answer to open point
+16 can say whether that change is in scope. It doesn't offer it as an equal of
+options 1 to 4.
+
+**When the port isn't 443** (option 3, or any option that moves the page off
+443). The name carries no port, so the port has to travel in every address that
+a person or a device uses: the console's text, the QR link, and the installer's
+screen. Enrolled passkeys keep working, because they bind to the name. The
+verifier's expected origin carries the port.
+
+#### Question 2, the client address the service sees (open point 17)
+
+Which address the service sees depends on the mechanism of question 1. The
+per-source limit of G4 takes that address as its source.
+
+| Option | What the service sees | What G4's per-source limit then does |
+|---|---|---|
+| 1. Host port | The client's address if the network plugin's host-port mapping keeps it. Some plugins translate it to the node's address | Separates clients if the address is kept. Treats all clients as one source if it is translated |
+| 2. `LoadBalancer`, 3. Node port | With the Kubernetes default traffic policy, a node's or a cluster address. With the `Local` policy, the client's address | Treats all clients as one source under the default policy. Separates them under `Local` |
+| 4. Passthrough | The controller's address. The client's address reaches the service only through a header that the service reads, such as the PROXY protocol, and the service doesn't read one today | Treats all clients as one source |
+| 5. Termination | The proxy's address. The client's address arrives only in a header that the service would have to trust | Treats all clients as one source, unless the service trusts the header |
+
+When all clients share one source, one client's counted failures pause every
+client's counted failures. A paused source's calls get the uniform refusal and
+aren't counted, which saves the service work. A source that never separates
+clients makes the per-source limit act like the global limit. An attacker who
+changes addresses reaches only the global pause already ("Limits and the
+uniform refusal (G4)", "The limits").
+
+**G4's property holds under every option.** A call that names a live session
+passes no limit (step 5 of G4's order), so no option lets a limit delay the
+administrator's valid assertion, from a shared address or from a separated one.
+What the choice changes is which sources the limit can tell apart, and so whose
+counted failures pause whose. G4's tests inject the source address, so they keep
+their meaning under every option. The environment test (case 61) shows which
+address the real mechanism gives.
+
+**Working text, the stricter reading.** The service reads the address of the
+connection's peer and never a header or a PROXY protocol field, because a client
+can send a header. The other option is to read the client's address from a
+header or field that a listed proxy adds. It needs the proxy's address in the
+service's configuration, and it applies only to options 4 and 5.
+
+#### Question 3, how the installer reaches the internal listener (open point 18)
+
+The plan fixes the mint, the port-forward and the audience. It leaves two
+related points: whether a NetworkPolicy for the installer admits the
+port-forward's traffic, and which source the port-forward presents. A
+port-forward reaches the pod through the node's kubelet. Once a policy selects
+the service's pods for ingress, traffic that no policy admits is dropped, and
+whether the plugin counts the port-forward as admitted depends on the plugin.
+The plan doesn't say, and this record claims neither.
+
+- **Option A: a policy for the installer** that admits the source the
+  port-forward presents. It narrows who can try, as G5 says of the owner's
+  policy. It also admits any local process that presents the same source on that
+  node, which the lane accepts as the local-root risk ("Service-to-owner channel
+  (G5)", "Residual risk"; decision 108).
+- **Option B: no policy for the installer,** so token review alone refuses
+  every caller that isn't the installer, before the body is parsed (case 17). The
+  console's policy then has to leave the installer's route open, which depends on
+  the plugin.
+- **A route other than the port-forward** changes G5. It isn't an option of this
+  question.
+
+Either option leaves other pods refused by token review. What it changes is
+whether a policy also stops them from reaching the port.
+
+#### Question 4, where the bound on simultaneous connections sits (open point 19)
+
+**The operator's answer of 2026-11-30.** The plan's earlier text didn't hold this
+answer. G4 says only that no limit there bounds capacity. This record writes
+the answer as its reading and adds no numbered decision. The reading: simultaneous connections
+to the approval service are bounded in the ingress at the deployment step (D10),
+and the service itself gets no limit. The record asks the operator to confirm
+or correct that reading (open point 19).
+
+**What the bound needs from the mechanism.** An ingress that counts connections
+has to see them. With TLS passthrough (option 4), the controller sees each TCP
+connection and the name in the hello, and it bounds connections. It sees no
+request. With TLS terminated in front of the service (option 5), the same
+component sees requests as well, and it can bound either, at the cost of the
+change to the property above. With options 1 to 3 no ingress is in the path, so
+a bound "in the ingress" needs a component to be added in front of the service,
+or the reading means something else. This record doesn't choose the ingress, a
+number or a mechanism.
+
+**G4's property holds.** A bound refuses a new connection when it is full. It
+doesn't delay a call on a connection that is already open, and it isn't one of
+G4's limits, which act inside the service on counted failures. A flood that
+fills the bound turns away new connections of every client alike, the
+administrator's too. G4 already says that capacity is what no limit bounds
+("The bound on a shared or translated address"), and this bound moves the point
+where capacity runs out from the service to the ingress. The session's lifetime
+limits how long a flood can hold one session back, and the administrator starts
+a new session from the console afterwards.
+
+**Working text, the stricter reading.** The bound is one total on simultaneous
+connections to the page's listener, set at D10, and the service holds no
+connection limit. The other option is a bound for each source, which needs the
+ingress to see the client's address (question 2), and which acts as a total when
+all clients share one source.
+
+**Tests.** The plan's test for G12 is "Render the objects and read the address
+from a LAN client" ("Design records", row G12). Cases 60 to 65 hold it, each with
+the pull request that proves it. Cases 13, 15 and 17 and G4's tests stay as
+they are. The rows below add checks and replace none. Each fails without the
+rule it proves:
+
+- **The exposure is the mechanism and no other port** (case 60). A render that
+  adds a second exposed port, or exposes the internal listener or the audit
+  owner outside the cluster, fails it. D10's second part holds this check.
+- **The service sees the address that the record names** (case 61). A mechanism
+  that shows the service a node's, a controller's or a pod's address when the
+  record names the client's address fails it. It needs an environment, so only
+  D12 can run it.
+- **The installer's route reaches the internal listener and no other pod
+  does** (cases 62 and 63). The render case checks the selectors of the
+  policies against the workloads that exist. The environment case needs a
+  running network plugin, so only D12 can run it.
+- **The bound is in the ingress and the service holds none** (cases 64 and 65).
+  The render case fails if the bound is missing or the service carries a limit.
+  The environment case fails if the service sees a connection beyond the bound.
+
 ### Cross-device flow (O1)
 
 Decision 104 amends decisions 29 and 41 for the sandbox lane. The page asks
@@ -2935,10 +3156,10 @@ ConfigMap lives in `dmf-setup-requests`, so D10 renders a copy into
 | PVCs `approval-state` and `approval-counter`, and the audit owner's read-write mount of the record volume | Empty. The revoker keeps its read-only mount, and both pods are pinned to one node. Losing the state volume means a rebuild (decisions 64 and 79) |
 | The catalogue copy | Data only |
 
-**G12, exposure record**, before D10: the page's port and mechanism (the mDNS
-name carries no port), the client address the service sees, and how the
-installer reaches the internal listener. Tests: render the objects and read the
-address from a LAN client.
+**G12, exposure record**, before D10: see [Exposure record (G12)](#exposure-record-g12).
+It records what the plan fixes about the page's exposure and asks the rest as
+open points 16 to 19, which the operator answers before D10's second part is
+built.
 
 ### Case table
 
@@ -3006,6 +3227,12 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 57 | A D12 checkout and a malformed signal, which is a value that isn't the fixed token: the role stops as in row 56 (decision 122) | D12 |
 | 58 | The signal is present and the service doesn't report its capability: the install pauses recoverably and doesn't stop for good. The signal check doesn't read the service's report (G8, row 41) | D11, D12 |
 | 59 | A launcher with the signal and a checkout without `approval-page`: D11's step skips with its notice, and the signal changes nothing in that install (G8) | D11 |
+| 60 | The rendered objects expose the page on the mechanism that open point 16 fixes and on no other port, and expose neither the internal listener nor the audit owner outside the cluster (G12). It can run once open point 16 is answered | D10, second part (the page's Service, policy and ingress) |
+| 61 | From a LAN client, the service sees the address that the answer to open point 17 names. If that is the client's address, it is not a node's, an ingress controller's or a pod's address. If it is a shared address, it is that one address (G12). It needs an environment, so it can run only in D12 | D12 |
+| 62 | The policies for the console and the installer admit the console's route and the installer's route to the internal listener and no other pod, and each selector matches only the workloads that exist (G5, G12). It can run once open point 18 is answered | D10, second part (the page's Service, policy and ingress) |
+| 63 | The installer reaches the internal listener through its port-forward with its token. A pod in another namespace, and a pod in `dmf-approval` that isn't the console, can't call it (case 17, G12). It needs an environment, so it can run only in D12 | D12 |
+| 64 | The ingress holds the bound on simultaneous connections that open point 19 settles, and the approval service's Deployment and configuration hold no connection limit (G12). It can run once open points 16 and 19 are answered | D10, second part (the page's Service, policy and ingress) |
+| 65 | With the bound reached, the next connection to the page is refused before the service sees it, and a call on a connection that is already open still succeeds (G4, G12). It needs an environment, so it can run only in D12 | D12 |
 
 Drift, injected-failure, scoped-token and executor-identity tests are slice E's.
 D leaves the `recipient` field, the empty executor-key field, the internal
@@ -3270,3 +3497,23 @@ Slice A is dmfdeploy/dmf-init#55.
     message. Under either, the role doesn't deploy the page. Settled by decision
     122: a malformed signal counts as absent, and the role stops with the same
     message.
+16. **The page's port and mechanism** (2026-12-01). "Exposure record (G12)"
+    lists five options: a host port on the node, a Service of type
+    `LoadBalancer`, a node port, the existing ingress controller with TCP
+    passthrough, and TLS terminated in front of the service. The last changes
+    the property that the service terminates its own TLS, so the answer also
+    says whether that change is in scope. Open.
+17. **The client address the service sees** (2026-12-01). It follows from open
+    point 16, and G4's per-source limit takes it as the source. The working text
+    of "Exposure record (G12)" reads the peer address only, never a header. The
+    other option reads a header from a listed proxy. Open.
+18. **How the installer reaches the internal listener** (2026-12-01). G5 fixes
+    the mint, the port-forward and the audience. Open: whether a NetworkPolicy
+    for the installer admits the port-forward's traffic, and which source the
+    port-forward presents. Open.
+19. **Where the bound on simultaneous connections sits** (2026-12-01).
+    "Exposure record (G12)" reads the operator's answer of 2026-11-30 as: the
+    ingress bounds connections at D10, and the service gets no limit. The plan's
+    earlier text didn't hold the answer. The operator confirms or corrects the
+    reading, and says whether a bound in the ingress means an ingress in the
+    path of every option. Open.
