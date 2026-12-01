@@ -555,7 +555,9 @@ decision 114.
 ## Decisions of 2026-12-01, second set
 
 The operator answered the five design questions about adding a device on
-2026-12-01T14:12Z. Numbering continues from decision 122.
+2026-12-01T14:12Z, and agreed on the same date that the first enrollment's QR
+code is in the installer's web interface (decision 128). Numbering continues
+from decision 122.
 
 123. **The link carries the screen's name, which only the page reads
      (2026-12-01T14:12Z).** The operator chose this. The QR code or link carries the
@@ -581,6 +583,18 @@ The operator answered the five design questions about adding a device on
      "Continue on this device" control (2026-12-01T14:12Z).** The operator chose this. The
      second QR code, for an approving device, appears only after a tap on
      "Use another device to approve".
+128. **The first enrollment's QR code is in the installer's web interface
+     (2026-12-01T14:12Z).** The operator expected the installer's interface to
+     show a QR code for the first enrollment (2026-12-01T12:52Z), and chose
+     that the code is in the installer's web interface. The QR code carries the
+     link of decision 123, which holds the session ID and the screen name and
+     never the one-time code. The installer's enrollment screen shows the QR
+     code, the page's address and the code, and the code stays on that screen
+     only, never in a URL, a log or a stored output (G9). This amends the word
+     "terminal" of decision 98: "First enrollment (decision 98)", step 1, and
+     "Bootstrap confidentiality (G9)", "Where the code may appear", step 3, now
+     name the installer's web interface. Decision 98's own line stays. D11
+     builds the screen and isn't built.
 
 ## How an administrator approves an operation
 
@@ -639,19 +653,84 @@ as above, on a device other than the passkey it removes.
 
 ## The administrator's path
 
-**This section is a proposal.** The operator reads it before the page is rebuilt
-to it. It describes what the administrator sees and does, in the words the page
-would use, and it changes no decision. A screen's words appear in quotation marks,
-and none of them uses "copy", "bind", "assertion" or "PRF". The brackets name
-the plan's source for each point. A point from the device sitting of
-2026-11-30 that the plan doesn't hold says "not in the plan".
+This section describes what the administrator sees and does when adding a device
+or removing one, in the words the page would use. The operator confirmed the
+target flow on 2026-12-01T12:50Z and answered the questions about it on
+2026-12-01T14:12Z and 2026-12-01T15:37Z. Decisions 123 to 128 hold the answers
+that changed a record. The answers that only choose a screen's words or
+behavior appear where that screen is. A screen's words appear in quotation
+marks, and none of them uses "copy", "bind", "assertion" or "PRF". The brackets
+name the plan's source for each point. A point that the plan doesn't hold says
+"not in the plan".
+
+**Working text.** The section marks as working text only what an open point
+leaves open. Three open points concern it. Open point 20 leaves the screen names
+in the link open, open point 21 leaves open how long the result of decision 124
+stays available, and open point 22 leaves open who may ask for it. The second
+half of open point 11, the page after a refusal that follows a lost answer, is
+open too. Each place where the section uses a working text says so. Every
+other point in the section is the operator's answer. The page's rebuild (D8)
+builds the page's screens, D7c builds the route that screen N4 waits for, D9a
+builds the card, and D11 builds the installer's screens. None of them is built.
 
 **A screen says only what the page can know.** A screen states a cause, a
 result or a time only where the page has evidence of its own: its own state, its
 own result from the device, or an answer that the table of feeds names. No screen
-says that nothing changed unless a cited case guarantees it. Where nothing backs a
-statement, the table of feeds says "no route", and the open points list it as a
-question for the operator.
+says that nothing changed unless a cited case guarantees it. A text tells a
+person to start again only where the page holds an answer from the server that
+nothing was changed. No page holds such an answer today, so no screen says "start
+again". Where nothing backs a statement, the table of feeds says "no route", and
+the open points list it as a question for the operator.
+
+**A synced passkey is on several devices.** No text says that a passkey is on
+one device only, or that only one device can approve with it. A text that
+mentions the device in a condition, such as "if this device already holds a
+passkey", claims nothing about any other device.
+
+### What the flow meets
+
+The operator confirmed these seven requirements of the target flow on
+2026-12-01T12:50Z. The screens named for each are in "The screens".
+
+| # | Requirement | Screens |
+|---|---|---|
+| 1 | No choice after the scan: the QR code names the screen (decision 123) | P1, N1, A1 and R1, reached from the link. S stays for a link with no readable screen name |
+| 2 | "Continue on this device" on the first device, one click, opens the page on the comparison (decision 127) | K2, K3 and A1 |
+| 3 | A step counter and one instruction per screen | P1, N1, N1b, N2, N3, A1, A2, R1 and R2. The installer's screens I1 to I3 carry no counter [not in the plan: a choice of detail] |
+| 4 | Both devices say that it is done | N4, A3 and I3 |
+| 5 | No accidental second enrollment | N1's line before the prompt (decision 125) |
+| 6 | The name is filled in (decision 114) | N1 |
+| 7 | An own screen before each prompt that stays (decision 126) | N1, N1b, N2, A2 and R2 |
+
+### The path in order
+
+This is the later enrollment, for an administrator with the console open on a
+first device and a new device in hand.
+
+1. On the first device, the administrator opens the console's settings page and
+   presses **Add a device**. The card shows a QR code for the new device (K2).
+2. The new device scans the code. If the device doesn't yet trust the
+   installation's certificate authority, the certificate step comes now, after
+   the scan and before the first prompt (T1 to T4). The page then opens on
+   **Step 1 of 3** with nothing to choose (N1). The administrator may change the
+   proposed name and taps **Make passkey**. The screen lock asks once.
+3. **Step 2 of 3** explains the second screen-lock prompt before it comes (N2).
+4. **Step 3 of 3** shows 16 characters (N3).
+5. On the first device, the administrator presses **Continue on this device** in
+   the card. The page opens in a new tab, directly on the comparison (A1). The
+   administrator compares the 16 characters, taps **They match**, then taps
+   **Approve** on **Step 2 of 2** (A2), and uses the screen lock once.
+6. Both devices say that it is done (A3 and N4).
+
+Nobody types or transfers a link. The only values a person compares or types are
+the 16 characters and, at the first enrollment, the installer's 8-character code
+[decisions 98 and 123].
+
+At the first enrollment, the installer shows a QR code, the page's address and
+the code (I1). The new device scans the code, passes the certificate step if it
+needs one, enters the code (P1), and then takes the same screens as a later
+enrollment (N1 to N3, then N4). The installer shows the comparison and the end
+(I2 and I3).
 
 ### What the administrator needs to know
 
@@ -664,49 +743,211 @@ question for the operator.
   device and the screen that approves it refer to the same new passkey. Without
   the comparison, a service that someone has taken over could present a passkey of
   its own and receive access to the recovery keys ("Copy design (G3)").
-- **The screen-lock prompts stay.** A prompt is the system's own dialog for Face
-  ID, a finger on the sensor or the device PIN. The new device shows two: one to
-  create the passkey and one to confirm it with the page. Samsung Internet shows
-  three, because it gives no output at creation and the page asks for one
-  extra prompt ("The PRF output before bind"). The approving device shows one. The
-  counts of two and one are [not in the plan: the sitting's counts].
-  A removal shows one on the approving device, as the single
-  `remove-approve` message of G11 asks for; the sitting didn't test it.
+- **The screen-lock prompts stay, each with its own screen.** A prompt is the
+  system's own dialog for Face ID, a finger on the sensor or the device PIN. The
+  page can't change it, so the page shows a screen before each prompt that holds
+  the step number, one sentence of why and one button, and the prompt comes only
+  after the tap (decision 126). The new device shows two prompts: one to create the
+  passkey and one to confirm it with the page. Samsung Internet shows three,
+  because it gives no output at creation and the page asks for one extra prompt
+  ("The PRF output before bind"). The approving device shows one. The counts of two
+  and one are [not in the plan: the sitting's counts]. A removal shows one on the
+  approving device, as the single `remove-approve` message of G11 asks for; the
+  sitting didn't test it. The next sitting notes what each prompt on Android
+  Chrome says (decision 126).
+- **The counter shows the total from the start.** The first enrollment has four
+  steps (the code, then the three steps of the passkey), and a later enrollment
+  has three. Each gains one if the browser needs the extra confirmation of N1b.
+  No screen shows two totals for the same path.
 - **A session runs out after 10 minutes** [decision 100]. The administrator
-  starts a new one from the console, or from the installer at a first enrollment.
+  starts a new one from the console, or from the installer at a first
+  enrollment, unless an earlier try of the same change may have an unknown
+  outcome (W16).
 - **A link must be opened fresh.** A link opened in a tab that already shows the
   page can leave the old screen in place [not in the plan: the sitting's
-  finding]. The proposal makes the page react to the new link (fault 1 below).
+  finding]. The page reacts to a changed link (requirement 1 of "Requirements
+  from the sitting").
+- **The certificate step comes once per device,** after the first scan and before
+  the first prompt, and a tap-through warning returns after a browser restart
+  ("Trusting the certificate authority").
 
 ### The screens
 
-The first screen of every path is the same. It stands apart because the page
-can't tell from the link which kind of session it holds ("no route" in the table
-of feeds).
+Each row holds the one sentence the screen reads, its one action, what it shows
+while it waits, what comes next, and the rows of "When something goes wrong" that
+apply. "What feeds each screen" names what feeds each row. The screens of the
+approval page are P1, N1, N1b, N2, N3, N4, A1, A2, A3, R1, R2 and S. K1, K2, K2b
+and K3 are the console's card, T1 to T4 are the certificate step, and I1 to I3
+are the installer's. The identifiers R1 and R2 here are the removal's screens,
+and they are not the releases of "Releases and launchers".
 
-| Screen | The one sentence read | The one action | While it waits | When done | Wrong |
+**The link names the screen (decision 123).** The name is in the part of the link
+after `#`, which only the page reads. The working text of open point 20 uses
+these four names:
+
+| Name | The screen it opens |
+|---|---|
+| `first` | P1, on the new device of a first enrollment. The installer's QR code carries it (decision 128) |
+| `new` | N1, on the new device of a later enrollment |
+| `approve` | A1, on the approving device of a later enrollment |
+| `remove` | R1, on the approving device of a removal |
+
+A link with a readable session ID and no readable name opens S. A named screen
+on a session of another kind gets the uniform refusal on its first call and the
+page's text W12 ("Limits and the uniform refusal (G4)", case 67).
+
+#### The console's card
+
+The card shows the heading "Approval sessions", the sentence of K1 and the two
+buttons. For a started session it shows the QR code, the short code, the address
+and the expiry. The short code has no screen that reads it at an enrollment, and
+it stays for now (the operator's answer of 2026-12-01T14:12Z). The card shows
+nothing while its value is off (case 43). A session lives in the card's state
+only.
+
+| Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
+|---|---|---|---|---|---|
+| K1. The card at rest | "Add a device to this installation, or remove one. A session lasts 10 minutes." | Press "Add a device" or "Remove a device" | "Starting the session." | K2 or K3 | None |
+| K2. A session to add a device | "Scan this code with the new device." Below it: "Continue on this device" and "Use another device to approve" | Scan with the new device. Or press "Continue on this device", which opens the page in a new tab, so the card stays on screen. Or press "Use another device to approve" | The card shows the QR code, the address and the expiry. It doesn't know the session's progress | N1 on the new device. A1 in the new tab. K2b after the second press | The card's own message when the start fails |
+| K2b. The second code, for an approving device | "Scan this code with a device that has a passkey for dmf-ab12.local." | Scan with that device | The card keeps the first code too. Nothing else changes | A1 on the scanning device | W11 |
+| K3. A session to remove a device | "Scan this code with a device that already has a passkey, or continue here." Below it: "Continue on this device" | Scan, or press, which opens the page in a new tab | As K2 | R1 | W11 |
+
+K2b shows only after a press on "Use another device to approve" (decision 127).
+Its code carries the same session ID as K2's code and a different screen name,
+`approve` for the working text of open point 20 (case 70).
+
+#### The certificate step
+
+The step stays separate from the flow, and it keeps its own screens. A device
+trusts the installation's certificate authority once, after the first scan and
+before the first prompt. The operator chose that order on 2026-12-01T14:12Z.
+Decision 76 says only that a device installs the authority once, and the plan
+states no order elsewhere. A browser built on WebKit shows its warning when the
+page loads, and the administrator taps through. A browser built on Chromium
+refuses passkeys on a page with a certificate error, and the page then shows T4.
+A tap-through warning returns after a browser restart ("Trusting the certificate
+authority").
+
+The installer shows the platform's steps for the first device, and the console's
+settings page shows them for a later device (decision 116). The approval
+service's own listener offers the file, and an already trusted device shows the
+fingerprint to compare (decision 117). On Android, the steps install the
+authority first and then compare, and tell the administrator to remove it if the
+fingerprints differ (decision 118).
+
+| Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
+|---|---|---|---|---|---|
+| T1. The installer, first device | "Your device must trust this installation once. Choose your device to see the steps." Then the platform's steps | Choose the platform. Install and trust the certificate, or on a browser built on WebKit tap through the warning | None | The page opens on the new device (P1) | W15 |
+| T2. The console's settings page, later device | "Compare this fingerprint with the one on your device before you trust the certificate authority." Then the platform's steps | Choose the platform and follow the steps | None | The scan | W15 |
+| T3. The device's own check | "In the certificate details on this device, find the fingerprint. It must match the one on the other screen." | Compare | None | The page opens on the new device | W15 |
+| T4. The page, after the browser's certificate error | "This browser needs the installation's certificate before it can make a passkey." Then the steps and a QR code (decision 76) | Follow the steps, then reload this page | None | N1, or P1 at a first enrollment | W15 |
+
+#### First enrollment
+
+The first passkey is made at install, with the installer's screen and an
+8-character code ("First enrollment (decision 98)"). The installer's web
+interface shows the QR code of the link (decision 128). D11, which builds the
+installer's screens, isn't built.
+
+| Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
+|---|---|---|---|---|---|
+| I1. The installer shows the first enrollment | "Scan this code with your device, then enter the code shown here. The code appears only here." The QR code, the page's address and the 8-character code | Scan with the new device | "Waiting for a passkey on your device. This session ends in 10 minutes." | P1 on the device. I2 once the device is ready | W1, W2 |
+| P1. Enter the code (page, new device) | "Step 1 of 4. Enter the code that the installer shows." | Type the 8 characters and tap "Continue" | "Checking the code." | N1 | W1 |
+| I2. Compare and confirm (installer) | "Does your device show these 16 characters?" | Answer "Yes, they match" or "No, cancel" | "Confirming." | I3 | W9, W12, W16 |
+| I3. Done (installer) | "The first passkey is enrolled." | None | None | None | None |
+
+#### The new device
+
+The same screens serve a first and a later enrollment. At a first enrollment the
+counts below rise by one, because P1 is step 1: N1 reads "Step 2 of 4", N2 reads
+"Step 3 of 4" and N3 reads "Step 4 of 4". If the browser needs the extra
+confirmation, N1b adds one more step and the total rises by one on every screen
+from N1b on.
+
+| Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
+|---|---|---|---|---|---|
+| N1. Make the passkey | "Step 1 of 3. The next prompt asks for your screen lock to make a passkey for dmf-ab12.local." The name field holds the proposal, for example "iPad, Chrome". Under it: "If this device already holds a passkey for dmf-ab12.local, you can cancel the prompt." | Tap "Make passkey". Change the name first if wanted | "Making the passkey. Confirm with your screen lock when asked." | N2, or N1b | W3, W4 to W8 |
+| N1b. One more confirmation (only if the registration returned no output) | "Step 2 of 4. This browser didn't return what the page needs when it made the passkey, so one more prompt asks for your screen lock." | Tap "Confirm" | "Confirm with your screen lock when asked." | N2 | W4, W8 |
+| N2. Confirm the passkey for this session | "Step 2 of 3. The next prompt asks for your screen lock to confirm the new passkey for this session." | Tap "Confirm" | "Confirming. Confirm with your screen lock when asked." | N3 | W3, W10 |
+| N3. Compare | "Step 3 of 3. Check that the approving device shows these 16 characters: ABCD EFGH JKLM NPQR." At the first enrollment: "that the installer shows" | Compare. Tap "Cancel" if they differ | "Approve on the other device. A session lasts 10 minutes." A "Cancel" button stays visible. The page asks the service for the result with its own credential ID (decision 124). Whether it asks on its own or only after a tap on this screen is working text (open point 21) | N4, once the page has the answer `done`. Until the route is built (D7c), or while the answer is "not yet", the page stays here. If the session's 10 minutes pass first, W2's text for the new device shows | W2, W9, W10 |
+| N4. Done (new device) | "This passkey is enrolled. It can approve from now on." | None. The screen holds this message and nothing else. It shows no second-passkey warning, which A3 shows at the same moment (the operator's answer of 2026-12-01T15:37Z) | None | None | None |
+
+N4's words rest on the answer `done`, which says only that the registry holds
+this passkey at the moment of the call. The registry holds each credential
+together with its copy, and an enrollment adds exactly one of each in one
+transaction ("Transaction protocol (G1)", the registry record and "One copy";
+case 24), so an entry that the registry holds has its copy. N4 therefore claims
+nothing that the answer's entry can't back.
+
+The name field stays on N1 and gets no screen of its own (the operator's answer
+of 2026-12-01T15:37Z; decision 114). N1's line before the prompt says what the
+device will do and that a person who already has a passkey for the address can
+cancel. It claims no more than decision 80 supports. A refusal by the browser of
+a second passkey belongs to the test that decision 125 names, so the plan holds
+no text for it until that test shows what the browser does.
+
+N1b shows only after the page's own result from the device holds no output at
+registration ("The PRF output before bind"). Until then the totals are those
+above.
+
+Open point 22 decides who may ask for the result, and open point 21 decides how
+long the answer stays available. N3 asks under the working text of decision 124.
+
+#### The approving device
+
+| Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
+|---|---|---|---|---|---|
+| A1. Wait and compare | "Step 1 of 2. Check that the new device shows these 16 characters: ABCD EFGH JKLM NPQR." Before the 16 characters show: "Waiting for the new passkey's details. They appear after the new device finishes its steps. Keep this page open." After 60 seconds without them: "Still waiting. The new device may not be finished, this link may be meant for a different step, or the session may have ended. Keep this page open, or open the link again from the console." | Tap "They match" or "They differ, cancel" | The page asks for the details again every 5 seconds until it has them, and keeps them once it has them ("Copy design (G3)", "The fingerprint at a later enrollment") | A2 | W2, W9, W10, W11, W12 |
+| A2. Approve | "Step 2 of 2. The next prompt asks for your screen lock to approve the new passkey." | Tap "Approve" | "Adding the new passkey. Keep this page open." | A3 | W11, W12, W16 |
+| A3. Done | "The new passkey was added. It can approve from now on." The second-passkey warning if it applies, and nothing else | None | None | None | None |
+
+**A refusal at A1 can't be told apart.** The merged service refuses the approving
+page's first call, `credential`, until the new device's confirm step has passed,
+with the same refusal as an ended session. The same refusal also comes when the
+link's screen name doesn't fit the session's kind (case 67). Every refusal is the
+same `404` ("Limits and the uniform refusal (G4)"), so the page can't say which
+cause it met. A1 therefore shows the "Still waiting" sentence after 60 seconds,
+and it names only what the page can check: it asked and got refused. The
+operator chose the interval of 5 seconds and the hint after 60 seconds on
+2026-12-01T14:12Z. Each refused call is counted for that session only and adds a
+line to the failed-attempt counter's ring. A session adds at most 120 lines over
+its 10 minutes, and the ring keeps the last 1,000 (case 71, case 14). If 10
+minutes have passed since the page opened the link, A1 shows W2's text for other
+screens.
+
+#### Removal
+
+The removal's list and its screens keep their cases (decision 113; cases 46 to
+51). A removal shows one prompt, on the approving device.
+
+| Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
+|---|---|---|---|---|---|
+| R1. The list | "Step 1 of 2. These passkeys are enrolled. Choose the one to remove." Each entry shows its label and date. The list holds every enrolled passkey | Tap one entry | "Loading the passkeys." | R2 | W2, W13 |
+| R2. Remove | "Step 2 of 2. Remove Anna's iPad, added 12 Nov 2026? If you remove it, it can no longer approve anything. If it has approved a new device or an operation, it has seen the recovery keys, and removing it doesn't change them. The next prompt asks for your screen lock." The list holds no approval history, so the screen doesn't say whether it has | Tap "Remove" | "Removing the passkey. Keep this page open." | "The passkey was removed." The second-passkey warning shows below it if it applies ("The second-passkey warning") | W11, W12, W13, W16 |
+
+R2's sentence about the recovery keys rests on decision 81, which says that a
+removed device has seen the recovery keys during earlier approvals. An approval
+of an operation and an approval of a new device each decrypt the approving
+device's own copy ("How an administrator approves an operation", step 4; "Copy
+design (G3)"). A removal's approval carries an empty `recipient` (G11, the row
+for `remove-approve`), and the plan doesn't show that it handles the recovery
+keys, so the sentence doesn't count it.
+
+#### The start screen
+
+S shows only when the link has a readable session ID and no readable screen name
+(decision 123).
+
+| Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
 |---|---|---|---|---|---|
 | S. Start (page) | "What do you want to do?" | Choose one of "Set up the first passkey", "Add a passkey on this device", "Approve a new device" or "Remove a passkey". The page then shows that screen only | None | The chosen screen | W2 |
-| T. Trust the authority (the installer for the first device, the console's settings page for a later device, then the device) | "Your device must trust this installation once. Compare the fingerprint in your device's certificate details with the one here." | Install and trust the certificate, or on a browser built on WebKit tap through the warning ("Trusting the certificate authority") | None | The page opens with no warning, or after the tap-through | W15 |
-| F1. First enrollment, installer | "Open this address on your device and enter this code. The code appears only here." | Open the address on the device | "Waiting for a passkey on your device. This session ends in 10 minutes." | "The first passkey is enrolled." | W1, W2 |
-| F2. Enter the code (page) | "Enter the code from the installer." | Type the 8 characters and tap "Continue" | "Checking the code." | F3 | W1 |
-| F3. Create the passkey (page, new device) | "This device will keep a passkey. You can change its name." The field holds the proposal, for example "iPad, Chrome" | Tap "Create passkey" and confirm with the screen lock | "Making the passkey. Confirm with your screen lock when asked." | F4 | W3 to W8 |
-| F4. Compare (page, new device) | "Check that the installer shows these 16 characters: ABCD EFGH JKLM NPQR." | Compare. Tap "Cancel" if they differ | "Confirm in the installer. The installer shows whether the passkey was enrolled. A session lasts 10 minutes." A "Cancel" button stays visible | F6, once a route tells the page (no route today). Until then the page stays here | W9 |
-| F5. Compare and confirm (installer) | "Does your device show these 16 characters?" | Answer "Yes, they match" or "No, cancel" | "Confirming." | "The first passkey is enrolled." | W9, W12, W16 |
-| F6. Done (page, new device). No route today | "This passkey is enrolled. It can approve from now on." | None. The screen holds this message, the second-passkey warning if it applies, and nothing else | None | None | None |
-| L1. Add a passkey (page, new device) | "This device will keep a passkey. You can change its name." The field holds the proposal | Tap "Create passkey" and confirm with the screen lock | "Making the passkey. Confirm with your screen lock when asked." | L2 | W3 to W8 |
-| L2. Compare (page, new device) | "Check that the approving device shows these 16 characters: ABCD EFGH JKLM NPQR." | Wait for the approving device. Tap "Cancel" if they differ | "Approve on the other device. That device shows whether the passkey was added. A session lasts 10 minutes." A "Cancel" button stays visible | L6, once a route tells the page (no route today). Until then the page stays here | W9, W10 |
-| L3. Compare (page, approving device) | "Does the new device show these 16 characters?" | Tap "They match" or "They differ, cancel" | Before the 16 characters show: "Getting the new passkey's details." The page fetches them once and keeps them ("Copy design (G3)") | L4 | W9, W10, W11 |
-| L4. Approve (page, approving device) | "Approve the new passkey on the other device." | Tap "Approve" and confirm with the screen lock | "Adding the new passkey. Keep this page open." | L5 | W11, W12, W16 |
-| L5. Done (page, approving device) | "The new passkey was added. It can approve from now on." | None. The screen holds this message, the second-passkey warning if it applies, and nothing else | None | None | None |
-| L6. Done (page, new device). No route today | "This passkey is enrolled. It can approve from now on." | None. The screen holds this message, the second-passkey warning if it applies, and nothing else | None | None | None |
-| R1. The list (page, approving device) | "These passkeys are enrolled. Choose the one to remove." Each entry shows its label and date, and the approving device's own entry is in the list | Tap one entry | "Loading the passkeys." | R2 | W2, W13 |
-| R2. Remove (page, approving device) | "Remove Anna's iPad, added 12 Nov 2026? If you remove it, it can no longer approve anything. If it has approved before, it has seen the recovery keys, and removing it doesn't change them." (decision 81). The list holds no approval history, so the screen doesn't say whether it has | Tap "Remove" and confirm with the screen lock | "Removing the passkey. Keep this page open." | "The passkey was removed." The second-passkey warning shows below it if it applies ("The second-passkey warning") | W11, W12, W13, W16 |
 
-L5 and L6 and F6 clear everything else at once, as fault 6 requires. F6 and L6
-need a route that tells the new device its enrollment's result, and none exists
-(the table of feeds). Until one does, the new device stays on F4 or L2, which
-points to the other device for the result.
+A link with no session ID, or one that the page can't read, gets no screen with
+a choice. The page shows "Open the link from the console or the installer. This
+page needs the session in the link." That text rests on the page's own state:
+the address holds no session. S feeds on no route, because a link names a
+session and no answer says what kind it is until a step runs. The page asks the
+person, with one start control on screen at a time.
 
 ### When something goes wrong
 
@@ -714,29 +955,50 @@ The public listener answers a refused call with the same bytes whatever the
 reason ("Limits and the uniform refusal (G4)"), so the page words a refusal from
 its own state and never from the answer. A refusal alone never tells the page
 its cause: the same answer comes for a wrong code, an ended session, a failed
-check or a changed list. So a message names one cause only where the page has
-evidence of its own, and the table says what that evidence is. Every other
-refusal gets the general text of W12, which names the possible causes and
-claims none. A message never shows a code, a session ID or a credential ID.
+check, a changed list or a link meant for another step. So a message names one
+cause only where the page has evidence of its own, and the table says what that
+evidence is. Every other refusal gets the general text of W12, which names the
+possible causes and claims none. A message never shows a code, a session ID or a
+credential ID.
+
+**The rule for a restart message.** A message tells the person to start again,
+or to cancel and start again, only where the page holds an answer from the
+server that nothing was changed. Everywhere else it says that the page can't
+tell, and that nobody should start a new session for the same change while its
+outcome may be unknown, as W16 does. The page's own clock, its own check and its
+own result from the device aren't answers from the server. A refusal is the
+uniform refusal and says nothing about a change. The only definite answer in
+the merged code, `refused` from the audit owner, never reaches the page
+("Transaction protocol (G1)", "A definite refusal and an unknown outcome"). No
+page holds an answer that nothing changed, so no screen says "start again". A
+text that says "try again" for the same step on the same screen, after the
+page's own cancel or the page's own failed prompt, isn't a restart of the
+change, and the table keeps it.
 
 | # | What happened [source] | What the page says | What the administrator does |
 |---|---|---|---|
-| W1 | The code step is refused. The cause may be a wrong, used or burned code or an ended session, and the page can't tell which [cases 29 and 33, "First enrollment (decision 98)", "Limits and the uniform refusal (G4)"] | "That code didn't work. It may be wrong or already used, or the session may have ended. Check it and try again. After ten wrong codes, run the installer again for a new code." | Retype, or run the installer again |
-| W2 | The page's own clock shows that more than 10 minutes have passed since it opened the link, so the session has ended, since it started before the link was opened [decision 100, case 3]. A refusal without that evidence gets W12 | "This session has ended. A session lasts 10 minutes. Start a new one." | Start a new session from the console, or the installer |
-| W3 | The register step is refused. Another device may have registered first, or the session may have ended, and the page can't tell which [cases 30 and 31, "Limits and the uniform refusal (G4)"] | "This didn't work, and the page can't tell why. Someone else may have used this code first, or the session may have ended. If the installer doesn't show your 16 characters, cancel there and start again." | Cancel in the installer and rerun |
+| W1 | The code step is refused. The cause may be a wrong, used or burned code or an ended session, and the page can't tell which [cases 29 and 33, "First enrollment (decision 98)", "Limits and the uniform refusal (G4)"] | "That code didn't work. It may be wrong or already used, or the session may have ended. Check it and try again. If it keeps failing, look at the installer. If the installer says the first passkey is enrolled, you are done. This page can't tell whether the change was made, so don't run the installer again for the same change while its outcome may be unknown." | Retype, or look at the installer. Don't run the installer again for the same change while its outcome may be unknown |
+| W2, new device | The page's own clock shows that more than 10 minutes have passed since it opened the link, on N3 or after it. The new device can't tell an ended session without a change from a change that is done or whose outcome is unknown (W16) [decision 100, case 3] | "This session has ended, and this page can't tell whether the passkey was added. Look at the approving device, or at the installer at a first enrollment. If it says the passkey was added, you are done. If it says the change hasn't finished, follow its text and don't start a new session." | Look at the other screen. Don't start a new session for the same change while its outcome may be unknown |
+| W2, other screens | The page's own clock shows that more than 10 minutes have passed since it opened the link. Another tab or device may have sent a change whose outcome is unknown (W16), and no answer says it didn't [decision 100, case 3]. A refusal without that evidence gets W12 | "This page's 10 minutes for this session have passed. A change sent from another screen or device may have been made or may still finish, and this page can't tell. Don't start a new session for the same change while its outcome may be unknown. If another screen says the change hasn't finished, follow its text." On I1, "this screen" replaces "this page" | Don't start a new session for the same change while its outcome may be unknown |
+| W3, first enrollment | The register step is refused. Another device may have registered first, or the session may have ended, and the page can't tell which [cases 30 and 31, "Limits and the uniform refusal (G4)"] | "This didn't work, and the page can't tell why. Someone else may have used this code first, or the session may have ended. If the installer doesn't show your 16 characters, this page can't tell whether the change may still finish. Follow the installer's text, and don't start a new session for the same change while its outcome may be unknown." | Follow the installer's text |
+| W3, later enrollment | As W3 at a first enrollment | "This didn't work, and the page can't tell why. Someone else may have started this session first, or the session may have ended. If the approving device doesn't show your 16 characters, this page can't tell whether the change may still finish. Follow its text, and don't start a new session for the same change while its outcome may be unknown." | Follow the approving device's text |
 | W4 | No output for the passkey's key, in the page's own result from the device [case 35] | "This passkey can't protect the recovery keys, so the page stopped before enrolling it. Try another device or browser." | Use another device |
 | W5 | The page's own result reports that it isn't a passkey on this device [case 36, decision 104] | "Use a passkey on this device. Security keys and a phone nearby aren't accepted here." | Create the passkey on this device |
 | W6 | The page's own result names an algorithm other than ES256 [decision 106]. A refusal by the verifier alone gets W12 | "This device made a passkey of a type that isn't accepted. Try another device or browser." | Use another device |
 | W7 | The page's own result shows no PRF feature [decision 106]. A refusal by the verifier alone gets W12 | "This device can't use a passkey to protect the recovery keys. Try another device or browser." | Use another device |
-| W8 | The first create tap does nothing on Samsung Internet ("Device test, 2026-11-30", "The PRF output before bind"). The page knows only that no result came back | "If nothing happened, close the browser completely, open the link again and tap 'Create passkey' once more." | Restart the browser and reopen the link. A new session may be needed |
+| W8 | The first tap on "Make passkey" does nothing on Samsung Internet ("Device test, 2026-11-30", "The PRF output before bind"). The page knows only that no result came back | "If nothing happened, close the browser completely, open the link again and tap 'Make passkey' once more." | Restart the browser and reopen the same link. Don't start a new session for the same change while its outcome may be unknown |
 | W9 | The 16 characters differ [decision 109, case 32] | "If the 16 characters differ, cancel here and on the other device, and don't confirm there. Someone else may have made a passkey." | Cancel on every screen |
-| W10 | The page's own check finds a binding that doesn't match [case 34] | "The details from the service don't match what the new device made, so this device stopped here. Cancel and start again." | Cancel and start again |
-| W11 | The device returned no passkey. The device gives the same result when it has no passkey for the address and when the administrator cancels, so the page can't tell which ["How an administrator approves an operation"] | "No passkey was used. If you cancelled, try again. If this device has no passkey for dmf-ab12.local, use a device where you made one, so that you don't enroll again by mistake." | Use an enrolled device |
-| W12 | A step of a change is refused, and the page has no evidence of its own for the cause. The cause may be an ended session, a failed check, a list of passkeys that changed, or a record that the audit owner refused ["Limits and the uniform refusal (G4)", "Transaction protocol (G1)", "A definite refusal and an unknown outcome", case 24] | "This step was refused, and the service doesn't say why: the session may have ended, the passkeys may have changed while you worked, or the record of this change was refused. If an earlier try of this step got no answer, the change may already have been made, and this page can't tell. The list at the start of a removal shows which passkeys are enrolled. If this repeats, ask the person who runs the installation." In a removal, the text adds "A passkey can't remove itself, so if you chose this device's own passkey, use another device." | Start again |
+| W10 | The page's own check finds a binding that doesn't match [case 34]. The check stopped the page before it sent anything, and no answer says that no other screen or device sent the change | "The details from the service don't match what the new device made, so this device stopped here. Cancel here. This page can't tell whether another screen or device already sent the change, so don't start a new session for the same change while its outcome may be unknown." | Cancel here. Don't start a new session for the same change while its outcome may be unknown |
+| W11 | The device returned no passkey. The device gives the same result when it has no passkey for the address and when the administrator cancels, so the page can't tell which ["How an administrator approves an operation"]. "Try again" is the same step on the same screen | "No passkey was used. If you cancelled, try again. If this device has no passkey for dmf-ab12.local, use a device that has one, so that you don't enroll again by mistake." At a later enrollment the text adds: "On the console, 'Use another device to approve' shows a code for such a device." (decision 127) | Try again, or use a device that has a passkey |
+| W12 | A step of a change is refused, and the page has no evidence of its own for the cause. The cause may be an ended session or a link meant for a different step. It may also be a failed check, a list of passkeys that changed, or a record that the audit owner refused ["Limits and the uniform refusal (G4)", "Transaction protocol (G1)", "A definite refusal and an unknown outcome", case 24, case 67] | "This step was refused, and the service doesn't say why: the session may have ended, this link may be meant for a different step, the passkeys may have changed while you worked, or the record of this change was refused. If an earlier try of this step got no answer, the change may already have been made, and this page can't tell. The list at the start of a removal shows which passkeys are enrolled. If this repeats, ask the person who runs the installation." In a removal, the text adds "A passkey can't remove itself, so if you chose this device's own passkey, use another device." | Don't start a new session for the same change while its outcome may be unknown. If another screen says the change hasn't finished, follow its text |
 | W13 | The page's own list holds one passkey [decision 113, cases 21 and 22]. The page offers no entry to remove, so no refusal is needed. The page can't know before the approval which passkey the device will use, so a removal of the approving passkey itself is refused and gets W12 | "The last passkey can't be removed. Add a passkey first." | Add a passkey |
 | W14 | The second-passkey warning [case 42, "The second-passkey warning"] | See the rules below | The warning never blocks anything |
-| W15 | The device doesn't trust the address ("Trusting the certificate authority") | Nothing: the page doesn't load, and the browser shows its own warning. Screen T says what to do | Do the trust step |
+| W15 | The device doesn't trust the address ("Trusting the certificate authority") | Nothing: the page doesn't load, and the browser shows its own warning. Screens T1 and T2 say what to do | Do the trust step |
 | W16 | The audit owner gives any answer other than `written` or `refused`, or none, so the outcome is unknown. The service keeps the change pending, sends it again, and starts no other passkey change until the owner answers `written` or `refused` ["Transaction protocol (G1)", "A definite refusal and an unknown outcome"] | "This change hasn't finished yet, and it may still finish. No other passkey can be added or removed until it does. Keep this screen open and tap 'Try again'. If it still hasn't finished, ask the person who runs the installation before you start anything new." | Try again on the same screen. Don't start a new session for the same change |
+
+After an unknown outcome, the text stays "ask the person who runs the
+installation" (W12, W16). The operator will revisit it once decision 124's route
+is built, and the second half of open point 11 stays open.
 
 W14's rules stay as case 42 and "The second-passkey warning" have them: it shows
 for one passkey, for unknowns only, and for two passkeys in one claimed group, and
@@ -751,19 +1013,26 @@ word, "Recommended" (or "Warning" in public mode), with an icon.
 
 | Screen | Fed by |
 |---|---|
-| S | No route. A link names a session, and no answer says what kind it is until a step runs. The page asks the person |
-| T | For the first device, the installer, which serves the certificate and shows its fingerprint ("Trusting the certificate authority") and the steps (decision 116). For a later device, the console's settings page, which shows the steps (decision 116), and the approval service's own listener, which offers the CA file while an already trusted device shows the fingerprint to compare (decision 117). Nothing on the device side |
-| F1 | The installer, from the answer that creates the bootstrap record: the address, the code and its time |
-| F2 | `begin` of the register step, with the code in the request |
-| F3 and L1 | `begin` and `finish` of the register step, then `begin` and `finish` of the bind step. The label proposal is from the device and needs nothing. The label's field in the request is no route today (decision 114, D7b) |
-| F4 and L2 | Nothing for the 16 characters, which the page works out from its own result and the session ID ("Bootstrap confidentiality (G9)"). Nothing for the wait |
-| F5 | The installer, from its own calls to the internal listener |
-| F6 and L6 | No route. The session ends when the approval commits, and the uniform refusal that follows can't tell "done" from "expired". Decision 115 settles that the new device learns the result, and decision 124 settles the route, which isn't built, so the new device still stays on F4 or L2 until it is (open point 11) |
-| L3 | `credential`, which returns the new passkey's stored values |
-| L4 | `begin` of the enroll-approve step, then the first request of `finish` (the approver's own stored values and the one-time secret), then the second request |
-| L5 | The answer of the second request of `finish` |
+| K1 | The card's own state |
+| K2, K2b and K3 | The service's answer to the start: the session, the code and its time (decision 127, D9a). Nothing for the session's progress |
+| T1 | The installer, which serves the certificate and shows its fingerprint ("Trusting the certificate authority") and the steps (decision 116). The administrator picks the platform, because the browser's user agent reports a Mac on an iPad |
+| T2 | The console's settings page, which shows the fingerprint and the steps (decision 116), and the approval service's own listener, which offers the CA file (decision 117). No row of "Pull requests" builds the console's steps yet |
+| T3 | Nothing on the page's side. The device's own settings |
+| T4 | The page's own result: the browser's error "WebAuthn is not supported on sites with TLS certificate errors" (decision 76) |
+| I1 | The installer, from the answer that creates the bootstrap record: the session, the code and its time. D11 isn't built |
+| P1 | `begin` of the register step, with the code in the request |
+| N1 and N2 | `begin` and `finish` of the register step, then `begin` and `finish` of the bind step. The label proposal is from the device and needs nothing. The label's field in the request is no route today (decision 114, D7b) |
+| N1b | The page's own result from the device: no output at registration ("The PRF output before bind") |
+| N3 | Nothing for the 16 characters, which the page works out from its own result and the session ID ("Bootstrap confidentiality (G9)"). For the wait: the result call of decision 124, which D7c builds and isn't built, so no route today. Open points 21 and 22 leave two details of it open |
+| N4 | The result call of decision 124 (answer `done`). No route today, so the new device stays on N3 until D7c is built (open point 11) |
+| I2 | The installer, from its own calls to the internal listener |
+| I3 | The answer that confirms the record |
+| A1 | `credential`, which returns the new passkey's stored values once the new device's confirm step has passed. Before then it gets the uniform refusal |
+| A2 | `begin` of the enroll-approve step, then the first request of `finish` (the approver's own stored values and the one-time secret), then the second request |
+| A3 | The answer of the second request of `finish` |
 | R1 | Decision 113's answer: the removal session's first `begin`, which names no credential |
 | R2 | `begin` of the remove-approve step, which names the credential. The words are the page's own. "The passkey was removed." comes from the answer of `finish` that says the change is written |
+| S | No route. A link names a session, and no answer says what kind it is until a step runs. The page asks the person |
 | W-screens | The page's own state and its own result from the device. No refusal names a reason (G4). W12's pointer to the list is backed by R1 inside a removal session. A way to see the enrolled passkeys outside a removal session, or to learn an earlier try's result, is no route (open point 11). W16 is fed by the answer that says the change hasn't completed ("Transaction protocol (G1)", "Commit") |
 
 ### Requirements from the sitting
@@ -778,10 +1047,10 @@ requirement on the screens above [not in the plan: the sitting's findings]:
 3. The warning's text is true for the number of passkeys (W14). With two passkeys
    it never says "One passkey is a single point of loss".
 4. After the passkey is made, the new device says it waits for the other side and
-   keeps a "Cancel" button visible (F4, L2).
+   keeps a "Cancel" button visible (N3).
 5. One start control shows at a time (S).
 6. A finished page clears its buttons, its 16 characters and its start controls
-   (F6, L5, L6).
+   (N4, A3).
 
 ## Design properties from the reviews
 
@@ -2573,7 +2842,8 @@ doesn't design the others.
    returns a session ID and a one-time code of 8 characters from a 32-symbol
    alphabet. The link carries the session ID and a screen name that only the
    page reads and no call carries (decision 123). The name isn't the code.
-   dmf-init shows the code in the terminal only (G9).
+   dmf-init shows the code and a QR code of the link on its enrollment screen
+   in the installer's web interface only (decision 128, G9).
 2. The page asks for the code, runs registration and `bind`, and the service
    holds the pending credential outside the registry. The first valid
    registration wins and later attempts are ignored.
@@ -2624,9 +2894,9 @@ the only places it may be:
 2. **The internal listener returns it once,** in the body of the answer that
    creates the record, to the installer's token-reviewed call ("Service-to-owner
    channel (G5)"). It's never in a header, a URL or a redirect.
-3. **dmf-init shows it** on its enrollment screen on the workstation, which is
-   the terminal of decision 98, until the record ends. That screen is the only
-   output that holds it. dmf-init never writes the code to its standard output
+3. **dmf-init shows it** on its enrollment screen in the installer's web
+   interface on the workstation (decision 128), until the record ends. That
+   screen is the only output that holds it. dmf-init never writes the code to its standard output
    or standard error, to shared terminal output, or to any output that it
    stores or streams: its log files, the playbook and job output it records,
    its data root and backups, and the URLs of its own user interface.
@@ -3374,6 +3644,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 69 | Each screen-lock prompt comes only after a tap on its own screen (decision 126) | D8 |
 | 70 | The card's second QR code, for an approving device, carries the same session ID as the first code and a different screen name, and shows only after a tap on "Use another device to approve" (decisions 123 and 127) | D9a |
 | 71 | A link that D9a's console builder or D11's installer builds opens, on the page, the screen whose name it carries. Open point 20's answer fixes the names, and the case holds for whatever names it fixes (decision 123) | D8 with D9a, and D8 with D11 |
+| 72 | The approving screen's repeated first call (`credential`) on a live `enroll` session whose new device hasn't passed its confirm step. Each call gets the uniform refusal and is counted for that session only. Each adds a line to the failed-attempt counter and none to the audit record, and none ends the session (G4, step 5 and "The counter"; case 14) | D8 |
 
 Drift, injected-failure, scoped-token and executor-identity tests are slice E's.
 D leaves the `recipient` field, the empty executor-key field, the internal
@@ -3610,7 +3881,9 @@ Slice A is dmfdeploy/dmf-init#55.
 9. **The administrator's path is a proposal** (the operator, 2026-11-30). The
    operator reads the section "The administrator's path" before the page is
    rebuilt to it, including its start screen, which has no route that names the
-   session's kind, and the words of each message.
+   session's kind, and the words of each message. Settled by the operator's
+   answer of 2026-12-01T15:37Z: the point closes once the answers are in the
+   plan, and "The administrator's path" now holds them.
 10. **Case 39 and the transaction record disagree on a failed write by the audit
     owner** (2026-11-30). Case 39 says that when the audit owner can't write, the
     enrollment is refused and the registry doesn't change. "Transaction protocol
@@ -3619,9 +3892,9 @@ Slice A is dmfdeploy/dmf-init#55.
     to G1 and the merged code, with no code change. The screens W12 and W16 of
     "The administrator's path" cite G1 and not case 39.
 11. **Two results that no route gives the page** (2026-11-30). The new device
-    can't learn whether its enrollment committed, so the finished screens F6 and
-    L6 of "The administrator's path" have no route. And after a refusal that
-    follows a lost answer, the page can't tell whether the change was made; only
+    can't learn whether its enrollment committed, so the finished screen N4 of
+    "The administrator's path" has no route. And after a refusal that follows a
+    lost answer, the page can't tell whether the change was made; only
     the list at the start of a removal session shows the enrolled passkeys. The
     operator decides whether either needs a route, and if so which: an answer of
     an existing route, or the screens of the installer and the approving device
