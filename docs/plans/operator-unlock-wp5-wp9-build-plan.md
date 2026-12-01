@@ -594,8 +594,37 @@ from decision 122.
      "terminal" of decision 98: "First enrollment (decision 98)", step 1, and
      "Bootstrap confidentiality (G9)", "Where the code may appear", step 3, now
      name the installer's web interface. Decision 98's own line stays. D11
-     builds the screen. It isn't built, and it waits for open point 20 for the
-     screen name in the link.
+     builds the screen. It isn't built. Decision 133 fixes the screen name in
+     the link.
+
+## Decisions of 2026-12-01, third set
+
+The operator answered the questions about how the approval page is exposed on
+2026-12-01T15:44Z and 2026-12-01T15:47Z, and the question about the screen
+names in the link on 2026-12-01T17:35Z. Numbering continues from decision 128.
+
+129. **The page uses the existing ingress controller with TCP passthrough (open
+     point 16, 2026-12-01T15:47Z).** The operator chose this (option 4 of
+     "Exposure record (G12)"). The page keeps port 443, links carry no port,
+     and the service keeps its own TLS.
+130. **The service reads the peer address only and never a header (open point
+     17, 2026-12-01T15:44Z).** The operator chose this, and the answer assumes
+     decision 129. All clients behind the ingress controller share one
+     per-source limit. Reading the client's address from a listed proxy is left
+     for the managed mode.
+131. **No NetworkPolicy for the installer (open point 18,
+     2026-12-01T15:44Z).** The operator chose this (option B of "Exposure
+     record (G12)"). Token review alone refuses other callers (case 17).
+132. **One total bound on simultaneous connections sits in the ingress, and the
+     service has no connection limit (open point 19, 2026-12-01T15:44Z).** The
+     operator confirmed this reading of the answer of 2026-11-30, and the
+     answer assumes decision 129.
+133. **The screen names in the link are `first`, `new`, `approve` and `remove`
+     (open point 20, 2026-12-01T17:35Z).** The operator chose these names for
+     decision 123's link. The page, the link builder and the installer's link
+     share this spelling. D8's rebuild, D9a and D11 no longer wait for the
+     names. Of decision 128, only the last clause changes: it named a wait for
+     the names, and it now points here.
 
 ## How an administrator approves an operation
 
@@ -657,7 +686,7 @@ as above, on a device other than the passkey it removes.
 This section describes what the administrator sees and does when adding a device
 or removing one, in the words the page would use. The operator confirmed the
 target flow on 2026-12-01T12:50Z and answered the questions about it on
-2026-12-01T14:12Z and 2026-12-01T15:37Z. Decisions 123 to 128 hold the answers
+2026-12-01T14:12Z and 2026-12-01T15:37Z. Decisions 123 to 128 and 133 hold the answers
 that changed a record. The answers that only choose a screen's words or
 behavior appear where that screen is. A screen's words appear in quotation
 marks, and none of them uses "copy", "bind", "assertion" or "PRF". The brackets
@@ -665,15 +694,14 @@ name the plan's source for each point. A point that the plan doesn't hold says
 "not in the plan".
 
 **Working text.** The section marks as working text only what an open point
-leaves open. Three open points concern it. Open point 20 leaves the screen names
-in the link open, open point 21 leaves open how long the result of decision 124
-stays available, and open point 22 leaves open who may ask for it. The second
+leaves open. Two open points concern it. Open point 21 leaves open how long the
+result of decision 124 stays available, and open point 22 leaves open who may
+ask for it. The screen names in the link are decision 133's. The second
 half of open point 11, the page after a refusal that follows a lost answer, is
 open too. Each place where the section uses a working text says so. Every
 other point in the section is the operator's answer. The page's rebuild (D8)
 builds the page's screens, D7c builds the route that screen N4 waits for, D9a
-builds the card, and D11 builds the installer's screens. None of them is built,
-and D8, D9a and D11 also wait for open point 20, which fixes the screen names.
+builds the card, and D11 builds the installer's screens. None of them is built.
 
 **A screen says only what the page can know.** A screen states a cause, a
 result or a time only where the page has evidence of its own: its own state, its
@@ -788,8 +816,7 @@ are the installer's. The identifiers R1 and R2 here are the removal's screens,
 and they are not the releases of "Releases and launchers".
 
 **The link names the screen (decision 123).** The name is in the part of the link
-after `#`, which only the page reads. The working text of open point 20 uses
-these four names:
+after `#`, which only the page reads. Decision 133 fixes these four names:
 
 | Name | The screen it opens |
 |---|---|
@@ -822,7 +849,7 @@ only.
 
 K2b shows only after a press on "Use another device to approve" (decision 127).
 Its code carries the same session ID as K2's code and a different screen name,
-`approve` for the working text of open point 20 (case 70).
+`approve` (decision 133, case 70).
 
 #### The certificate step
 
@@ -1522,11 +1549,11 @@ explicit operator step, placed after the last code it must contain.
 | D7a | dmf-init | The two-request finish of a later enrollment (decision 111): the first request releases the approver's own copy after a verified assertion, and the second takes the new copy | No caller until D8's page | D7 |
 | D7b | dmf-init | The removal session's listing step and the label and the date of each passkey (decisions 113 and 114): the list in the answer of the first `begin`, and the label and date in the registry and in an enrollment's messages | No caller until D8's page | D7, D7a |
 | D7c | dmf-init | The result call (decision 124): the retained session and its one call | No caller until D8's rebuild | D7, and open points 21 and 22 |
-| D8 | dmf-init | The copy format and the page. The label field and the removal view come after D7b | Operation approvals stay unreachable | D4, D6, D7, D7a. The label field and the removal view also D7b. The page's screen names, and so its rebuild that reads them, also open point 20 |
+| D8 | dmf-init | The copy format and the page. The label field and the removal view come after D7b | Operation approvals stay unreachable | D4, D6, D7, D7a. The label field and the removal view also D7b. The page's rebuild reads the screen names of decision 133 |
 | D9 | dmf-cms | Session start for a second enrollment and a removal | Hidden until a value says the service exists | D6 |
-| D9a | dmf-cms | The card's second QR code for an approving device, the "Continue on this device" control and the link builder's screen name (decisions 123 and 127) | Hidden until a value says the service exists, as D9 | D9, decision 123 and open point 20 |
-| D10 | dmf-infra | The deployment at zero replicas | Zero replicas, no capability line | R1 |
-| D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability | Skips with a notice while the checkout lacks `approval-page` | D7, D8, and open point 20 for the screen name in the installer's link (decision 123) |
+| D9a | dmf-cms | The card's second QR code for an approving device, the "Continue on this device" control and the link builder's screen name (decisions 123 and 127) | Hidden until a value says the service exists, as D9 | D9 and decisions 123 and 133 |
+| D10 | dmf-infra | The deployment at zero replicas. Its second part builds nothing before its first check, that the cluster's ingress controller can route by the name in the TLS hello and pass the stream through ("Exposure record (G12)") | Zero replicas, no capability line | R1 |
+| D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability | Skips with a notice while the checkout lacks `approval-page` | D7 and D8. The installer's link carries the screen name of decisions 123 and 133 |
 | D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, D7a, D7c, D8's rebuild that calls the result route, D9a, R1, R2, C1 |
 
 Sixteen pull requests: twelve in dmf-init, two in dmf-cms and two in dmf-infra.
@@ -2846,7 +2873,7 @@ doesn't design the others.
 | G9 | Bootstrap confidentiality | The code never reaches a log, a URL, a referrer, a third-party resource or shared terminal output, and has its own rate limit and expiry. Fixed in [Bootstrap confidentiality (G9)](#bootstrap-confidentiality-g9) | Log and request capture during a full enrollment | D7, D11 |
 | G10 | Release smoke check | Each deployed entry point starts with a test configuration and its dependencies. `--help` and a capability report alone don't count. Fixed in [Release smoke check (G10)](#release-smoke-check-g10) | The check runs in R1's job | R1 |
 | G11 | Purpose semantics | Which `recipient`, `entry`, `policy_sha256`, `registry_version` and `request_digest` values are valid for each purpose, how `bind` binds a public key, and point validity if the P-256 fallback applies. It must agree with G3. Fixed in [Purpose semantics (G11)](#purpose-semantics-g11) | Purpose-specific positive and negative vectors, checked against G3's | D4, D6, D7, D7a, D8 |
-| G12 | Exposure record | The page's port and mechanism (the mDNS name carries no port), the client address the service sees, which [G4](#limits-and-the-uniform-refusal-g4)'s per-source limit takes as the source, and how the installer reaches the internal listener. Fixed in [Exposure record (G12)](#exposure-record-g12), which records what the plan fixes and asks the rest as open points 16 to 19 | Render the objects and read the address from a LAN client (cases 60 to 65) | D10 |
+| G12 | Exposure record | The page's port and mechanism (the mDNS name carries no port), the client address the service sees, which [G4](#limits-and-the-uniform-refusal-g4)'s per-source limit takes as the source, and how the installer reaches the internal listener. Fixed in [Exposure record (G12)](#exposure-record-g12), which records what the plan fixes and what decisions 129 to 132 fix. Its precondition is unchecked: D10's second part first checks that the cluster's ingress controller can route by the name in the TLS hello and pass the stream through | Render the objects and read the address from a LAN client (cases 60 to 65) | D10 |
 
 ### First enrollment (decision 98)
 
@@ -3272,18 +3299,31 @@ This record says how a device reaches the approval service's page, which client
 address the service sees there, and how the console and the installer reach the
 internal listener. The plan names these four things and leaves them open
 ("Design records", row G12). The record states what the plan already fixes, with
-the source of each point. It asks what the plan leaves open as four questions
-with options (open points 16 to 19). It decides none of them, and it adds no
-numbered decision.
+the source of each point. It asked what the plan left open as four questions
+with options (open points 16 to 19). The operator answered them, and decisions
+129 to 132 hold the answers. Each question below names its decision and keeps
+the options that the operator didn't choose only as the record of what was
+considered.
+
+**The precondition, which nobody has checked.** Option 4, which decision 129
+chooses, needs the cluster's ingress controller to route a connection by the
+name in the TLS hello and to pass the stream through to the service. Nobody has
+checked this on the cluster. It is the first check of D10's second part, and
+that part builds nothing before it. If the controller can't, the build stops
+and reports before it builds. What follows a failed check isn't decided here.
+The address that the announcement carries under option 4 is the address where
+the controller listens. D10 and D12 check that address, and the plan doesn't
+assume it.
 
 **What exists today.** The first part of D10 is merged in dmf-infra. It holds
 the Services for the internal listener and for the audit owner, and the
 NetworkPolicy that admits the service to the owner. No object exposes the page,
-and no policy admits the console or the installer to the internal listener. The
-rest of the objects that "Deployment objects (D10)" lists for the exposure is
-D10's second part, which isn't merged: the page's Service, the policies for the
-console, the installer and the page, and an ingress object if the chosen
-mechanism uses one. Each case row below says which part it needs.
+and no policy admits the console to the internal listener. The rest of the
+objects that "Deployment objects (D10)" lists for the exposure is D10's second
+part, which isn't merged: the page's Service, the policies for the console and
+the page, and what routes the page's name through the ingress controller.
+Decision 131 gives the
+installer no policy. Each case row below says which part it needs.
 
 **What the plan fixes.**
 
@@ -3316,17 +3356,18 @@ mechanism uses one. Each case row below says which part it needs.
    Role, because it runs with the install's administrator credential
    ("Service-to-owner channel (G5)", "The installer's mint and port-forward").
 7. **The objects D10 lists** are Services for the internal listener, the page
-   and the audit owner, and NetworkPolicies for the console and installer, the
-   page, and service to audit owner ("Deployment objects (D10)").
+   and the audit owner, and NetworkPolicies for the console, the page, and
+   service to audit owner ("Deployment objects (D10)"). Decision 131 gives the
+   installer no NetworkPolicy.
 
 **How the installer reaches the internal listener: what G5 fixes and what it
 leaves.** G5 fixes the identity (`approval-installer`), the audience, the
 10-minute lifetime, the port-forward to the internal port, the token on each
 call, the absence of a Role, and the routes that the token may call (the
-first-enrollment routes of D7). G5 leaves the NetworkPolicy for the installer,
-and the source address that a port-forward presents to that policy. D10 lists
-"NetworkPolicies for the console and installer" and doesn't say what they
-select.
+first-enrollment routes of D7). G5 leaves the NetworkPolicy for the installer.
+Decision 131 settles it: the installer has no policy, so the source address
+that a port-forward presents has no policy to match. "Deployment objects (D10)"
+lists NetworkPolicies for the console, the page, and service to audit owner.
 
 **Two routes, one listener.** The console's route is the cluster-internal
 address of the Service for the internal listener, with the console's service
@@ -3338,28 +3379,31 @@ end at the same internal listener on the same port, and both pass token review
 
 **The CA file (decision 117).** The approval service's own listener offers the
 CA file to a later device ("Trusting the certificate authority"). So the
-mechanism that open point 16 chooses must also carry that download, to a device
-that doesn't trust the CA yet. This record doesn't choose where the file sits
-among the answers that G4 lists for the public listener.
+mechanism of decision 129 must also carry that download, to a device that
+doesn't trust the CA yet. This record doesn't choose where the file sits among
+the answers that G4 lists for the public listener.
 
-#### Question 1, the page's port and mechanism (open point 16)
+#### Question 1, the page's port and mechanism (open point 16, decision 129)
 
-The answer decides what the administrator types or scans, what the console
-shows as "the address where the approval happens", what origin the verifier
-expects, how the installer's first-enrollment screen gives the address, and
-what the service sees in question 2.
+**Decision 129 chooses option 4.** The page uses the existing ingress
+controller with TCP passthrough. It keeps port 443, links carry no port, and
+the service keeps its own TLS. The answer decides what the administrator types
+or scans, what the console shows as "the address where the approval happens",
+what origin the verifier expects, how the installer's first-enrollment screen
+gives the address, and what the service sees in question 2. The options below
+stay as the record of what was considered.
 
 | Option | Port a device uses | What the name and the origin check need | The service's own TLS |
 |---|---|---|---|
 | 1. Host port 443 on the node | 443 | The name resolves to the node's address, as announced today. No port in the link, and the origin has none. The node's port 443 may already serve the ingress controller that serves the console. The plan doesn't say, and D10 must check it | Kept |
 | 2. A Service of type `LoadBalancer` on 443 | 443 | The announcement must carry the address that the load balancer gives, which may differ from the node's address. No port in the link | Kept |
 | 3. A node port | A port in the node-port range, never 443 | The link, the address that the console shows and the origin all carry the port. The name alone doesn't open the page. The service needs its public port as configuration, and a wrong value fails every assertion on the origin check (case 10) | Kept |
-| 4. The existing ingress controller, with TCP passthrough | 443 | The cluster's ingress controller routes by the name in the TLS hello and passes the stream on. The announcement must carry the address where the controller listens. No port in the link | Kept. The controller sees no request content |
+| 4. The existing ingress controller, with TCP passthrough (chosen, decision 129) | 443 | Needs the cluster's ingress controller to route by the name in the TLS hello and pass the stream on. Nobody has checked this, and D10's second part checks it first. The announcement must carry the address where the controller listens, and D10 and D12 check that address. No port in the link | Kept. The controller sees no request content |
 | 5. TLS terminated in front of the service | 443 | As option 4 | **Changed.** See below |
 
 With options 1 to 3 no component in front of the service routes by name, so each
-needs the page to own the port or the address it uses. Option 4 shares port 443
-with the console and routes by name.
+needs the page to own the port or the address it uses. Option 4 needs the page
+to share port 443 with the console, and the controller to route by name.
 
 **Option 5 changes a property of the plan.** It is not a free option. The plan's property
 is that the service terminates its own TLS, so no other component sees the
@@ -3367,9 +3411,9 @@ session traffic ("Design properties from the reviews", last item). Under option
 5 the component that terminates TLS sees the session link, the one-time secret,
 the bootstrap code and the assertions. It also needs the page certificate's
 Secret, which today only the service needs. Choosing option 5 needs a decision
-that amends that property. The record lists it so that the answer to open point
-16 can say whether that change is in scope. It doesn't offer it as an equal of
-options 1 to 4.
+that amends that property. Decision 129 chooses option 4, so the property
+stands and the change is not in scope. The record keeps option 5 only as the
+record of what was considered.
 
 **When the port isn't 443** (option 3, or any option that moves the page off
 443). The name carries no port, so the port has to travel in every address that
@@ -3377,7 +3421,13 @@ a person or a device uses: the console's text, the QR link, and the installer's
 screen. Enrolled passkeys keep working, because they bind to the name. The
 verifier's expected origin carries the port.
 
-#### Question 2, the client address the service sees (open point 17)
+#### Question 2, the client address the service sees (open point 17, decision 130)
+
+**Decision 130 chooses the peer address only, under option 4** (decision 129).
+The service reads the address of the connection's peer and never a header or a
+PROXY protocol field. All clients behind the ingress controller share one
+per-source limit. Reading the client's address from a listed proxy is left for
+the managed mode. The table stays as the record of what was considered.
 
 Which address the service sees depends on the mechanism of question 1. The
 per-source limit of G4 takes that address as its source.
@@ -3386,7 +3436,7 @@ per-source limit of G4 takes that address as its source.
 |---|---|---|
 | 1. Host port | The client's address if the network plugin's host-port mapping keeps it. Some plugins translate it to the node's address | Separates clients if the address is kept. Treats all clients as one source if it is translated |
 | 2. `LoadBalancer`, 3. Node port | The source of the last hop that translated the traffic. That can be the client, a node, or a device in front of the node. It depends on the traffic policy (`Local` or the default `Cluster`) and on what sits in front of the node | Separates clients only where each client reaches the service with its own source. Otherwise clients share one source or several, and one client's source can change |
-| 4. Passthrough | The controller's address. The client's address reaches the service only through a header that the service reads, such as the PROXY protocol, and the service doesn't read one today | Treats all clients as one source |
+| 4. Passthrough (chosen, decision 130) | The controller's address. The client's address reaches the service only through a header that the service reads, such as the PROXY protocol, and the service doesn't read one today | Treats all clients as one source |
 | 5. Termination | The proxy's address. The client's address arrives only in a header that the service would have to trust | Treats all clients as one source, unless the service trusts the header |
 
 When all clients share one source, one client's counted failures pause every
@@ -3406,59 +3456,66 @@ counted failures pause whose. G4's tests inject the source address, so they keep
 their meaning under every option. The environment test (case 61) shows which
 address the real mechanism gives.
 
-**Working text, the stricter reading.** The service reads the address of the
-connection's peer and never a header or a PROXY protocol field, because a client
-can send a header. The other option is to read the client's address from a
-header or field that a listed proxy adds. It needs the proxy's address in the
-service's configuration, and it applies only to options 4 and 5.
+**The stricter reading, which decision 130 adopts.** The service reads the
+address of the connection's peer and never a header or a PROXY protocol field,
+because a client can send a header. The option that decision 130 leaves for the
+managed mode is to read the client's address from a header or field that a
+listed proxy adds. It needs the proxy's address in the service's configuration,
+and it applies only to options 4 and 5.
 
-#### Question 3, how the installer reaches the internal listener (open point 18)
+#### Question 3, how the installer reaches the internal listener (open point 18, decision 131)
 
-The plan fixes the mint, the port-forward and the audience. It leaves two
-related points: whether a NetworkPolicy for the installer admits the
-port-forward's traffic, and which source the port-forward presents. A
-port-forward reaches the pod through the node's kubelet. Once a policy selects
-the service's pods for ingress, traffic that no policy admits is dropped, and
-whether the plugin counts the port-forward as admitted depends on the plugin.
-The plan doesn't say, and this record claims neither.
+**Decision 131 chooses option B.** The installer has no NetworkPolicy, and
+token review alone refuses other callers. The plan still doesn't establish
+whether the network plugin admits the port-forward's traffic once the console's
+policy selects the service's pods. Case 63 at D12 proves it.
+
+The plan fixes the mint, the port-forward and the audience. The question was
+whether a NetworkPolicy for the installer admits the port-forward's traffic,
+and which source the port-forward presents. A port-forward reaches the pod
+through the node's kubelet. Once a policy selects the service's pods for
+ingress, traffic that no policy admits is dropped, and whether the plugin
+counts the port-forward as admitted depends on the plugin. The plan doesn't say,
+and this record claims neither.
 
 - **Option A: a policy for the installer** that admits the source the
   port-forward presents. It narrows who can try, as G5 says of the owner's
   policy. It also admits any local process that presents the same source on that
   node, which the lane accepts as the local-root risk ("Service-to-owner channel
-  (G5)", "Residual risk"; decision 108).
-- **Option B: no policy for the installer,** so token review alone refuses
-  every caller that isn't the installer, before the body is parsed (case 17). The
-  console's policy then has to leave the installer's route open, which depends on
-  the plugin.
+  (G5)", "Residual risk"; decision 108). Not chosen.
+- **Option B: no policy for the installer** (chosen, decision 131), so token
+  review alone refuses every caller that isn't the installer, before the body
+  is parsed (case 17). The console's policy then has to leave the installer's
+  route open, which depends on the plugin.
 - **A route other than the port-forward** changes G5. It isn't an option of this
   question.
 
-Either option leaves other pods refused by token review. What it changes is
-whether a policy also stops them from reaching the port.
+Either option leaves other pods refused by token review. What the choice
+changes is whether a policy also stops them from reaching the port. Under
+decision 131 none does.
 
-#### Question 4, where the bound on simultaneous connections sits (open point 19)
+#### Question 4, where the bound on simultaneous connections sits (open point 19, decision 132)
 
-**The operator's answer of 2026-11-30.** The plan's earlier text didn't hold this
-answer. G4 says only that no limit there bounds capacity. This record writes
-the answer as its reading and adds no numbered decision. The reading: simultaneous connections
-to the approval service are bounded in the ingress at the deployment step (D10),
-and the service itself gets no limit. The record asks the operator to confirm
-or correct that reading (open point 19).
+**Decision 132 confirms the reading of the operator's answer of 2026-11-30.**
+Simultaneous connections to the approval service are bounded in the ingress at
+the deployment step (D10), and the service itself gets no limit. The bound is
+one total. G4 says only that no limit there bounds capacity.
 
 **What the bound needs from the mechanism.** An ingress that counts connections
 has to see them. With TLS passthrough (option 4), the controller sees each TCP
-connection and the name in the hello, and it bounds connections. It sees no
-request. With TLS terminated in front of the service (option 5), the same
-component sees requests as well, and it can bound either, at the cost of the
-change to the property above. With options 1 to 3 no ingress is in the path, so
-a bound "in the ingress" needs a component to be added in front of the service,
-or the reading means something else. This record doesn't choose the ingress, a
-number or a mechanism.
+connection and the name in the hello, and it sees no request. The bound needs
+the controller to count connections and refuse new ones when the total is full.
+Nobody has checked that the cluster's controller does, and cases 64 and 65
+prove it at D10 and D12. With TLS terminated in front of the service (option
+5), the same component sees requests as well, and it can bound either, at the
+cost of the change to the property above. With options 1 to 3 no ingress is in
+the path, so a bound "in the ingress" needs a component to be added in front of
+the service, or the reading means something else. Decision 129 puts the ingress
+controller in the path. This record doesn't choose a number for the bound.
 
 **G4's property holds.** A bound refuses a new connection when it is full. It
-doesn't delay a call on a connection that is already open. Under the reading
-above, it isn't one of G4's limits, which act inside the service on counted
+doesn't delay a call on a connection that is already open. Under decision 132,
+it isn't one of G4's limits, which act inside the service on counted
 failures. Whether a flood that fills the bound turns away every client's new
 connections depends on the bound. A total bound turns them all away, the
 administrator's too. A bound for each source turns away only the new
@@ -3469,33 +3526,33 @@ reading this bound moves the point where capacity runs out from the service to
 the ingress. The session's lifetime limits how long a flood can hold one session
 back, and the administrator starts a new session from the console afterwards.
 
-**Working text, the stricter reading.** The bound is one total on simultaneous
-connections to the page's listener, set at D10, and the service holds no
-connection limit. The other option is a bound for each source, which needs the
-ingress to see the client's address (question 2), and which acts as a total when
-all clients share one source.
+**The stricter reading, which decision 132 adopts.** The bound is one total on
+simultaneous connections to the page's listener, set at D10, and the service
+holds no connection limit. The option that the operator didn't choose is a
+bound for each source, which needs the ingress to see the client's address
+(question 2), and which acts as a total when all clients share one source.
 
 **Tests.** The plan's test for G12 is "Render the objects and read the address
 from a LAN client" ("Design records", row G12). Cases 60 to 65 hold it, each with
-the pull request that proves it. Each case states only what holds under every option
-of open points 16 to 19. An answer adds its own check to the case, as the
-open point says. Cases 13, 15 and 17 and G4's tests stay as
-they are. The rows below add checks and replace none. Each fails without the
+the pull request that proves it. Each case states only what holds, and
+decisions 129 to 132 give it its checks. Cases 13, 15 and 17 and G4's tests
+stay as they are. The rows below add checks and replace none. Each fails without the
 rule it proves:
 
 - **No object reaches the internal listener, and the page has one port** (case 60).
   A render that exposes the page on a second port, or adds a rendered object (a
   Service of type NodePort or LoadBalancer, a host port, or an ingress route)
   that reaches the internal listener or the audit owner from outside the
-  cluster, fails it. The answer to open point 16 adds the check that the
-  exposure uses the mechanism and port it names. D10's second part holds this
-  check.
+  cluster, fails it. Decision 129 adds the check that the exposure uses the
+  existing ingress controller with TCP passthrough on port 443. D10's second
+  part holds this check, after its first check of the precondition.
 - **The service sees a recorded address, and G4's limit takes it** (case 61).
   The test sends from a LAN client over the deployed path, records the address
   that the service sees, and checks that G4's per-source limit takes that
-  address. The answer to open point 17 adds the check that the service sees the
-  address it names and fails on any other, so a promised client address fails on
-  a translated one. It needs an environment, so only D12 can run it.
+  address. Decision 130 adds the check that the service takes its source from
+  the connection's peer address and from no header, so a header that names
+  another address changes nothing. It needs an environment, so only D12 can run
+  it.
 - **The render shows the policies, and the installer reaches a protected route**
   (cases 62 and 63). The render case checks which policies exist and what their
   selectors match, and that the console's policy selects only the service's pods
@@ -3503,19 +3560,20 @@ rule it proves:
   port-forward's traffic. The environment case checks that the installer gets a
   success on a protected route, and that a caller without a valid token gets
   `401` or `403` on a protected route where it reaches the port. `/healthz` may
-  answer without a token. The answer to open point 18 adds the policy check to
-  case 62 and, if it promises that a policy refuses other pods, the refused
-  connection to case 63. Case 63 needs an environment, so only D12 can run it.
+  answer without a token. Decision 131 adds to case 62 the check that no policy
+  for the installer exists. Case 63 claims no refusal by a policy, because
+  decision 131 promises none. Case 63 needs an environment, so only D12 can run
+  it.
 - **The render holds a bound, and a full bound refuses new connections** (cases
   64 and 65). The render case fails if no rendered object holds a bound on
   simultaneous connections. The environment case fails if a new connection that
   the full bound covers gets through, or if a call on a connection that is
   already open fails. For a bound for each source, the connection that the bound
   covers is one from the source that is full. For a total bound, it is any new
-  connection. The answer to open point 19 adds whether the bound is one total or
-  one for each source, where the bound sits (case 64) and where the refusal
-  happens (case 65), and that the service holds no limit if the answer says so.
-  Case 65 needs an environment, so only D12 can run it.
+  connection. Decision 132 adds that the bound is one total and sits in the
+  ingress (case 64), that the refusal happens there (case 65), and that the
+  service holds no connection limit (case 64). Case 65 needs an environment, so
+  only D12 can run it.
 
 
 ### Cross-device flow (O1)
@@ -3569,14 +3627,16 @@ ConfigMap lives in `dmf-setup-requests`, so D10 renders a copy into
 | Services for the internal listener, the page and the audit owner | No endpoints exist |
 | ServiceAccounts `approval-service`, `approval-audit-owner` and `approval-installer`, none with an OpenBao role | No pod uses them. The audit owner's label differs from the executor's, so slice B's OpenBao rule doesn't admit it |
 | RBAC for token review, and for the installer's token and port-forward (G5) | Dormant until a pod runs. The test lists the subjects that can create pods in both namespaces |
-| NetworkPolicies for the console and installer, the page, and service to audit owner | They select pods that don't exist yet. The test checks every selector against actual workloads |
+| NetworkPolicies for the console, the page, and service to audit owner. None for the installer (decision 131) | They select pods that don't exist yet. The test checks every selector against actual workloads |
 | PVCs `approval-state` and `approval-counter`, and the audit owner's read-write mount of the record volume | Empty. The revoker keeps its read-only mount, and both pods are pinned to one node. Losing the state volume means a rebuild (decisions 64 and 79) |
 | The catalogue copy | Data only |
 
 **G12, exposure record**, before D10: see [Exposure record (G12)](#exposure-record-g12).
-It records what the plan fixes about the page's exposure and asks the rest as
-open points 16 to 19, which the operator answers before D10's second part is
-built.
+It records what the plan fixes about the page's exposure and what decisions
+129 to 132 fix. D10's second part builds nothing before its first check: that
+the cluster's ingress controller can route a connection by the name in the TLS
+hello and pass the stream through. Nobody has run that check on the cluster.
+What follows if it fails isn't decided here.
 
 ### Case table
 
@@ -3644,18 +3704,18 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 57 | A D12 checkout and a malformed signal, which is a value that isn't the fixed token: the role stops as in row 56 (decision 122) | D12 |
 | 58 | The signal is present and the service doesn't report its capability: the install pauses recoverably and doesn't stop for good. The signal check doesn't read the service's report (G8, row 41) | D11, D12 |
 | 59 | A launcher with the signal and a checkout without `approval-page`: D11's step skips with its notice, and the signal changes nothing in that install (G8) | D11 |
-| 60 | Under every option of open point 16, no rendered object (a Service of type NodePort or LoadBalancer, a host port, or an ingress route) reaches the internal listener or the audit owner from outside the cluster, and the page's public listener is exposed on one port (G12). The answer to open point 16 adds the check that the exposure uses the mechanism and port it names. The render check needs no answer | D10, second part (the page's Service, policy and ingress) |
-| 61 | From a LAN client over the deployed path, the test records the address that the service sees, and G4's per-source limit takes that address as the source (G12). The answer to open point 17 adds the check that the service sees the address it names and fails on any other, so a promised client address fails on a translated one. It needs an environment, so only D12 can run it | D12 |
-| 62 | The render shows which policies exist and what their selectors match. The console's policy selects only the service's pods and admits the console. The render doesn't show whether a port-forward's traffic is admitted (G5, G12). The answer to open point 18 adds the check that a policy for the installer exists and selects only the service's pods (option A), or that none exists (option B) | D10, second part (the page's Service, policy and ingress) |
-| 63 | The installer, through its port-forward with its token, gets a success on a protected route of the internal listener. A protected route is every route of the internal listener except `/healthz`. A caller without a valid token (no token, a bad token or another identity) gets `401` or `403` on a protected route where it reaches the port (case 17). `/healthz` may answer without a token, and that doesn't fail the case. The answer to open point 18 adds the check that a policy refuses the connection from other pods, if the answer promises that. It needs an environment, so only D12 can run it (G5, G12) | D12 |
-| 64 | The render holds a bound on simultaneous connections in a rendered object (G12). The answer to open point 19 adds where the bound sits, and that the service holds no connection limit if the answer says so | D10, second part (the page's Service, policy and ingress) |
-| 65 | With the bound reached, a new connection that the full bound covers is refused (if the bound is for each source, a connection from the source that is full), and a call on a connection that is already open still succeeds (G4, G12). The answer to open point 19 adds whether the bound is one total or one for each source, and where the refusal happens. It needs an environment, so only D12 can run it | D12 |
-| 66 | A screen name in a link reaches no request, header or server log, because no call carries it and the server never sees it (decision 123). A link with a readable session ID and no readable name opens the start screen (decision 123). Open point 20's answer adds the check that each named screen opens for the names it fixes | D8 for the page, D9a for the link builder |
+| 60 | In every option of "Exposure record (G12)", no rendered object (a Service of type NodePort or LoadBalancer, a host port, or an ingress route) reaches the internal listener or the audit owner from outside the cluster, and the page's public listener is exposed on one port (G12). Decision 129 adds the check that the exposure uses the existing ingress controller with TCP passthrough, and the page is exposed on port 443 only. D10's second part builds nothing before its first check, that the controller can route by the name in the TLS hello and pass the stream through. What follows a failed check isn't decided here | D10, second part (the page's Service, policy and ingress) |
+| 61 | From a LAN client over the deployed path, the test records the address that the service sees, and G4's per-source limit takes that address as the source (G12). Decision 130 adds the check that the service takes its source from the connection's peer address and from no header or PROXY protocol field, so a request that carries a header naming another address leaves the source unchanged. The case also checks that the address the announcement carries under decision 129 is the address where the ingress controller listens. It needs an environment, so only D12 can run it | D12 |
+| 62 | The render shows which policies exist and what their selectors match. The console's policy selects only the service's pods and admits the console. The render doesn't show whether a port-forward's traffic is admitted (G5, G12). Decision 131 adds the check that no policy for the installer exists | D10, second part (the page's Service, policy and ingress) |
+| 63 | The installer, through its port-forward with its token, gets a success on a protected route of the internal listener. A protected route is every route of the internal listener except `/healthz`. A caller without a valid token (no token, a bad token or another identity) gets `401` or `403` on a protected route where it reaches the port (case 17). `/healthz` may answer without a token, and that doesn't fail the case. Decision 131 gives the installer no policy, so this case claims no refusal by a policy: token review alone refuses the callers above (case 17). Whether the network plugin admits the port-forward's traffic is not established until this case runs, and the installer's success on a protected route proves it. It needs an environment, so only D12 can run it (G5, G12) | D12 |
+| 64 | The render holds a bound on simultaneous connections in a rendered object (G12). Decision 132 adds that the bound is one total, that it sits in the rendered objects of the ingress, and that the service's own rendered configuration sets no connection limit | D10, second part (the page's Service, policy and ingress) |
+| 65 | With the bound reached, a new connection that the full bound covers is refused and a call on a connection that is already open still succeeds (G4, G12). Decision 132 makes the bound one total, so any new connection is refused once the total is full, and the ingress refuses it and not the service. It needs an environment, so only D12 can run it | D12 |
+| 66 | A screen name in a link reaches no request, header or server log, because no call carries it and the server never sees it (decision 123). A link with a readable session ID and no readable name opens the start screen (decision 123). Decision 133 adds the check that each of the names `first`, `new`, `approve` and `remove` opens the screen that the table of "The link names the screen" gives for it | D8 for the page, D9a for the link builder |
 | 67 | A named screen on a session of another kind: a step that the kind check rejects (`enroll-approve` on a `bootstrap` session, `remove-approve` on an `enroll` session, `register` or `bind` on a `remove` session; the four checked steps are `register`, `bind`, `enroll-approve` and `remove-approve`) gets the uniform refusal, and the page shows its general text. A name never makes the server accept a step that the session's kind refuses (decision 123, case 46). Separately, `credential` has no kind check, so the kind check doesn't refuse it from an `approve` screen on a bound `bootstrap` session. Its other checks apply unchanged (case 33 and the request's form), and a call that passes them returns that session's own values and nothing of another session | D8 |
 | 68 | The result call (decision 124): `done` only if the registry holds the credential at the moment of the call. "Not yet" for a call that passes its checks, while the session is live in stage `bound`, `released` or `committing` and the registry doesn't hold the credential. The call's other checks apply unchanged. The uniform refusal for a result call that names another credential, for a credential that the registry no longer holds, for any call other than the result call on a retained session, and for any call after the retained time ends (the original expiry at the latest). While a later enrollment is live in `bound`, its `credential` and `enroll-approve` calls stay available and succeed when their checks pass (decision 111). No answer holds a copy, a secret or a count of passkeys. Open points 21 and 22 add the check of the retained time and of who learns the answer | D7c |
 | 69 | Each screen-lock prompt comes only after a tap on its own screen (decision 126) | D8 |
 | 70 | The card's second QR code, for an approving device, carries the same session ID as the first code and a different screen name, and shows only after a tap on "Use another device to approve" (decisions 123 and 127) | D9a |
-| 71 | A link that D9a's console builder or D11's installer builds opens, on the page, the screen whose name it carries. Open point 20's answer fixes the names, and the case holds for whatever names it fixes (decision 123) | D8 with D9a, and D8 with D11 |
+| 71 | A link that D9a's console builder or D11's installer builds opens, on the page, the screen whose name it carries. The names are those of decision 133 (decision 123) | D8 with D9a, and D8 with D11 |
 | 72 | The approving screen's repeated first call (`credential`) on a live `enroll` session whose new device hasn't passed its confirm step. Each call gets the uniform refusal and is counted for that session only. Each adds a line to the failed-attempt counter and none to the audit record, and none ends the session (G4, step 5 and "The counter"; case 14) | D8 |
 
 Drift, injected-failure, scoped-token and executor-identity tests are slice E's.
@@ -3889,7 +3949,11 @@ Slice A is dmfdeploy/dmf-init#55.
    catalogue holds operations of that kind, and what the approval then
    releases. Today the catalogue's entries are changes that the executor runs
    with a scoped token, which it can mint only with the recovery keys, and a
-   workload's permanent delete is a console action that needs neither.
+   workload's permanent delete is a console action that needs neither. A
+   rotation of the recovery keys, offered as an operation after a removal, is
+   decided when slice E is planned, and it is a candidate for the first
+   approval-gated operation. Decision 81 stands: a removal itself rotates no
+   keys.
 9. **The administrator's path is a proposal** (the operator, 2026-11-30). The
    operator reads the section "The administrator's path" before the page is
    rebuilt to it, including its start screen, which has no route that names the
@@ -3943,31 +4007,35 @@ Slice A is dmfdeploy/dmf-init#55.
     `LoadBalancer`, a node port, the existing ingress controller with TCP
     passthrough, and TLS terminated in front of the service. The last changes
     the property that the service terminates its own TLS, so the answer also
-    says whether that change is in scope. The answer adds to case 60 the check that the exposure uses the mechanism and port it names. Open.
+    says whether that change is in scope. Settled by decision 129: the
+    existing ingress controller with TCP passthrough, so the service keeps its
+    own TLS and that change is not in scope. Case 60 holds the check. D10's
+    second part checks first that the cluster's ingress controller can route by
+    the name in the TLS hello and pass the stream through.
 17. **The client address the service sees** (2026-12-01). It follows from open
     point 16, and G4's per-source limit takes it as the source. The working text
     of "Exposure record (G12)" reads the peer address only, never a header. The
-    other option reads a header from a listed proxy. The answer adds to case 61 the check that the service sees the address it names, and fails on any other. Open.
+    other option reads a header from a listed proxy. Settled by decision 130:
+    the service reads the peer address only, and reading a header from a listed
+    proxy is left for the managed mode. Case 61 holds the check.
 18. **How the installer reaches the internal listener** (2026-12-01). G5 fixes
-    the mint, the port-forward and the audience. Open: whether a NetworkPolicy
-    for the installer admits the port-forward's traffic, and which source the
-    port-forward presents. The answer adds to case 62 the check on the installer's policy, and to case 63 the refused connection from other pods if it promises one. Open.
+    the mint, the port-forward and the audience. The question was whether a
+    NetworkPolicy for the installer admits the port-forward's traffic, and which
+    source the port-forward presents. Settled by decision 131: the installer has
+    no NetworkPolicy, and token review alone refuses other callers. Case 62
+    holds the check on the policy, and case 63 proves at D12 whether the
+    plugin admits the port-forward's traffic.
 19. **Where the bound on simultaneous connections sits** (2026-12-01).
     "Exposure record (G12)" reads the operator's answer of 2026-11-30 as: the
-    ingress bounds connections at D10, and the service gets no limit. The plan's
-    earlier text didn't hold the answer. The operator confirms or corrects the
-    reading, and says whether a bound in the ingress means an ingress in the
-    path of every option. The answer adds to cases 64 and 65 the place of the
-    bound and of the refusal, and fixes whether the bound is one total or one for
-    each source. Open.
+    ingress bounds connections at D10, and the service gets no limit. Settled by
+    decision 132: the operator confirmed the reading, with one total bound in
+    the ingress and no connection limit in the service. Decision 129 puts the
+    ingress controller in the path. Cases 64 and 65 hold the checks.
 20. **The screen names in the link** (2026-12-01). Decision 123 puts a screen
-    name in the link. The working text uses `first`, `new`, `approve` and
-    `remove`. The operator's answer says whether those are the names. The page, the
-    link builder and the installer's link share one spelling, so the answer fixes
-    it for D8, D9a and D11, and the answer gates D8's rebuild, D9a and D11 ("Pull
-    requests"). The answer adds to case 66 the check that each name it fixes
-    opens its screen, and may add the check that the page
-    removes the name from the address bar after it reads it. Open.
+    name in the link. The page, the link builder and the installer's link share
+    one spelling. Settled by decision 133: the names are `first`, `new`,
+    `approve` and `remove`. D8's rebuild, D9a and D11 no longer wait for them
+    ("Pull requests"). Case 66 holds the check that each name opens its screen.
 21. **How long the result of decision 124 stays available, and what the public
     listener serves meanwhile** (2026-12-01). The working text keeps the result
     until the session's original expiry, and serves the page's static files
@@ -4035,3 +4103,12 @@ Slice A is dmfdeploy/dmf-init#55.
 
     The plan adds no decision here. The operator's answer adds to the case
     table the check for the option it chooses. Open.
+24. **A second approver for destructive operations** (2026-12-01). One passkey
+    approves alone stays for the sandbox lane, and decision 14 of the operator
+    unseal plan (`operator-unlock-tier2-plan.md`) stands. The operator named the
+    managed and facility modes for a second approver, which is not built. ADR-0049
+    holds the managed service mode as proposed reference text, and no plan or
+    decision defines a facility mode. This point therefore reads both as lanes
+    other than the sandbox lane. What a second approver is, and which operations
+    count as destructive, are open. The plan adds no decision and no case row
+    here. Open.
