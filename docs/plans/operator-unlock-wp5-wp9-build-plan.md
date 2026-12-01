@@ -3097,11 +3097,12 @@ rule it proves:
   NodePort or LoadBalancer, a host port, or an ingress route) that reaches the
   internal listener or the audit owner from outside the cluster, fails it. D10's second part holds this check.
 - **The service sees an address of the kind that the answer names for the
-  deployed path** (case 61). Where the answer names the client's address, a
-  mechanism that shows the service a node's, a controller's or a pod's address
-  fails it, on a path where each client reaches the service with its own source.
-  Where the answer names shared addresses, the check accepts any of them that
-  the path gives. It needs an environment, so only
+  deployed path** (case 61). Where the answer names the client's address, the
+  test sends from a LAN client over the deployed path and fails if the service
+  sees any address other than that client's own. A node's, a controller's, a
+  pod's or a proxy's address all fail it. Only where the answer explicitly
+  permits shared addresses does the test accept any of the shared addresses
+  that path gives, and it accepts several of them. It needs an environment, so only
   D12 can run it.
 - **The installer's route reaches the internal listener and no other pod
   does** (cases 62 and 63). The render case checks which policies exist and
@@ -3240,7 +3241,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 58 | The signal is present and the service doesn't report its capability: the install pauses recoverably and doesn't stop for good. The signal check doesn't read the service's report (G8, row 41) | D11, D12 |
 | 59 | A launcher with the signal and a checkout without `approval-page`: D11's step skips with its notice, and the signal changes nothing in that install (G8) | D11 |
 | 60 | The rendered objects expose the page on the mechanism that open point 16 fixes and on no other port, and no rendered object (a Service of type NodePort or LoadBalancer, a host port, or an ingress route) reaches the internal listener or the audit owner from outside the cluster (G12). It can run once open point 16 is answered | D10, second part (the page's Service, policy and ingress) |
-| 61 | From a LAN client, the service sees the address that the answer to open point 17 names. The check depends on the path of the deployed answer to open points 16 and 17. Where the answer names the client's address, the service sees it, and the check holds only on a path where each client reaches the service with its own source. It is not a node's, an ingress controller's or a pod's address. Where the answer names shared addresses, the service sees any of the shared addresses that path gives, and the check accepts several of them (G12). It needs an environment, so it can run only in D12 | D12 |
+| 61 | From a LAN client, the service sees the address that the answer to open point 17 names. The check depends on the path of the deployed answer to open points 16 and 17. Where the answer names the client's address, the test sends from a LAN client over the deployed path and fails if the service sees any address other than that client's own. A node's, a controller's, a pod's or a proxy's address all fail it. Only where the answer explicitly permits shared addresses does the test accept any of the shared addresses that path gives, and it accepts several of them (G12). It needs an environment, so it can run only in D12 | D12 |
 | 62 | The render shows which policies exist and what their selectors match, and does not show whether a port-forward's traffic is admitted (case 63 checks that). The console's policy selects only the service's pods and admits only the console. With a policy for the installer (option A of open point 18), it exists and selects only the service's pods. With none (option B), the render holds no policy for the installer (G5, G12). It can run once open point 18 is answered | D10, second part (the page's Service, policy and ingress) |
 | 63 | The installer reaches the internal listener through its port-forward with its token. A pod in another namespace, and a pod in `dmf-approval` that isn't the console, can't call it (case 17, G12). It needs an environment, so it can run only in D12 | D12 |
 | 64 | The render holds the bound on simultaneous connections where the answer to open point 19 puts it, and the approval service's Deployment and configuration hold no connection limit only if that answer says the service holds none (G12). It can run once open points 16 and 19 are answered | D10, second part (the page's Service, policy and ingress) |
