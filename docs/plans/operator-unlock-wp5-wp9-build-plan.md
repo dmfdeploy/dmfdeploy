@@ -621,8 +621,7 @@ names in the link on 2026-12-01T17:35Z. Numbering continues from decision 128.
      answer assumes decision 129.
 133. **The screen names in the link are `first`, `new`, `approve` and `remove`
      (open point 20, 2026-12-01T17:35Z).** The operator chose these names for
-     decision 123's link. The page, the link builder and the installer's link
-     share this spelling. D8's rebuild, D9a and D11 no longer wait for the
+     decision 123's link. D8's rebuild, D9a and D11 no longer wait for the
      names. Of decision 128, only the last clause changes: it named a wait for
      the names, and it now points here.
 
@@ -3309,8 +3308,8 @@ considered.
 chooses, needs the cluster's ingress controller to route a connection by the
 name in the TLS hello and to pass the stream through to the service. Nobody has
 checked this on the cluster. It is the first check of D10's second part, and
-that part builds nothing before it. If the controller can't, the build stops
-and reports before it builds. What follows a failed check isn't decided here.
+that part builds nothing before it. If the controller can't, the part reports
+before it builds. What follows a failed check isn't decided here.
 The address that the announcement carries under option 4 is the address where
 the controller listens. D10 and D12 check that address, and the plan doesn't
 assume it.
@@ -3365,8 +3364,7 @@ leaves.** G5 fixes the identity (`approval-installer`), the audience, the
 10-minute lifetime, the port-forward to the internal port, the token on each
 call, the absence of a Role, and the routes that the token may call (the
 first-enrollment routes of D7). G5 leaves the NetworkPolicy for the installer.
-Decision 131 settles it: the installer has no policy, so the source address
-that a port-forward presents has no policy to match. "Deployment objects (D10)"
+Decision 131 settles it: the installer has no policy. "Deployment objects (D10)"
 lists NetworkPolicies for the console, the page, and service to audit owner.
 
 **Two routes, one listener.** The console's route is the cluster-internal
@@ -3491,8 +3489,7 @@ and this record claims neither.
   question.
 
 Either option leaves other pods refused by token review. What the choice
-changes is whether a policy also stops them from reaching the port. Under
-decision 131 none does.
+changes is whether a policy also stops them from reaching the port.
 
 #### Question 4, where the bound on simultaneous connections sits (open point 19, decision 132)
 
@@ -3707,7 +3704,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 60 | In every option of "Exposure record (G12)", no rendered object (a Service of type NodePort or LoadBalancer, a host port, or an ingress route) reaches the internal listener or the audit owner from outside the cluster, and the page's public listener is exposed on one port (G12). Decision 129 adds the check that the exposure uses the existing ingress controller with TCP passthrough, and the page is exposed on port 443 only. D10's second part builds nothing before its first check, that the controller can route by the name in the TLS hello and pass the stream through. What follows a failed check isn't decided here | D10, second part (the page's Service, policy and ingress) |
 | 61 | From a LAN client over the deployed path, the test records the address that the service sees, and G4's per-source limit takes that address as the source (G12). Decision 130 adds the check that the service takes its source from the connection's peer address and from no header or PROXY protocol field, so a request that carries a header naming another address leaves the source unchanged. The case also checks that the address the announcement carries under decision 129 is the address where the ingress controller listens. It needs an environment, so only D12 can run it | D12 |
 | 62 | The render shows which policies exist and what their selectors match. The console's policy selects only the service's pods and admits the console. The render doesn't show whether a port-forward's traffic is admitted (G5, G12). Decision 131 adds the check that no policy for the installer exists | D10, second part (the page's Service, policy and ingress) |
-| 63 | The installer, through its port-forward with its token, gets a success on a protected route of the internal listener. A protected route is every route of the internal listener except `/healthz`. A caller without a valid token (no token, a bad token or another identity) gets `401` or `403` on a protected route where it reaches the port (case 17). `/healthz` may answer without a token, and that doesn't fail the case. Decision 131 gives the installer no policy, so this case claims no refusal by a policy: token review alone refuses the callers above (case 17). Whether the network plugin admits the port-forward's traffic is not established until this case runs, and the installer's success on a protected route proves it. It needs an environment, so only D12 can run it (G5, G12) | D12 |
+| 63 | The installer, through its port-forward with its token, gets a success on a protected route of the internal listener. A protected route is every route of the internal listener except `/healthz`. A caller without a valid token (no token, a bad token or another identity) gets `401` or `403` on a protected route where it reaches the port (case 17). `/healthz` may answer without a token, and that doesn't fail the case. Decision 131 gives the installer no policy, so this case claims no refusal by a policy: token review alone refuses the callers above where they reach the port (case 17). Whether the network plugin admits the port-forward's traffic is not established until this case runs, and the installer's success on a protected route proves it. It needs an environment, so only D12 can run it (G5, G12) | D12 |
 | 64 | The render holds a bound on simultaneous connections in a rendered object (G12). Decision 132 adds that the bound is one total, that it sits in the rendered objects of the ingress, and that the service's own rendered configuration sets no connection limit | D10, second part (the page's Service, policy and ingress) |
 | 65 | With the bound reached, a new connection that the full bound covers is refused and a call on a connection that is already open still succeeds (G4, G12). Decision 132 makes the bound one total, so any new connection is refused once the total is full, and the ingress refuses it and not the service. It needs an environment, so only D12 can run it | D12 |
 | 66 | A screen name in a link reaches no request, header or server log, because no call carries it and the server never sees it (decision 123). A link with a readable session ID and no readable name opens the start screen (decision 123). Decision 133 adds the check that each of the names `first`, `new`, `approve` and `remove` opens the screen that the table of "The link names the screen" gives for it | D8 for the page, D9a for the link builder |
