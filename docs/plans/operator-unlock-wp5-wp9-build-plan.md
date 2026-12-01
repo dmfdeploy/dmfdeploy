@@ -1273,7 +1273,7 @@ the sandbox is an unsafe, ephemeral learning environment (decision 75).
 | Loss of the IP or of the wildcard DNS service (public mode) | None beyond the requirement | Yes, "lose the IP, lose the sandbox" |
 | Someone who controls the IP or the wildcard DNS answer (public mode) | None for tap-through devices, which accept any certificate; the CA pins nothing against them | Yes (decisions 75 and 76) |
 | The QR option taken during an approval | The page's steering options and its refusal of a result that doesn't report `platform`. Both are advisory or client-reported, so a laptop can see the PRF output for one approval | Yes (decision 104). The investigation in open point 7 looks for a design that keeps the PRF output on the passkey device |
-| The excluded list at a later enrollment (decision 134) | The list holds credential IDs only, with no label and no date. It is in the register step's `begin` at a later enrollment alone, and a first enrollment's `begin` that passes its checks gets none. It reaches no log and no field of the audit record (cases 73 and 52) | Yes, the operator accepted it (2026-12-01T20:52Z), and was told before the sitting. Every holder of a later enrollment's link learns the IDs and their count before proving anything, but only from a `begin` that passes its checks on a live later-enrollment session. A later enrollment's register `begin` that fails its checks (expired, used, unknown or otherwise refused) gets the uniform refusal and no list. Such a holder can already learn whether this session's credential is enrolled by the result call (decisions 124 and 136), and that answer holds no count |
+| The excluded list at a later enrollment (decision 134) | The list holds credential IDs only, with no label and no date. It is in the register step's `begin` at a later enrollment alone, and a first enrollment's `begin` that passes its checks gets none. It reaches no log and no field of the audit record (cases 73 and 52) | Yes, the operator accepted it (2026-12-01T20:52Z), and was told before the sitting. Every holder of a later enrollment's link learns the IDs and their count before proving anything, but only from a `begin` that passes its checks on a live later-enrollment session. A later enrollment's register `begin` that fails its checks (expired, used, unknown or otherwise refused) gets the uniform refusal and no list. Such a holder can already learn whether this session's credential is enrolled by the result call (decisions 124 and 136), but only if the holder knows the new passkey's credential ID and the result call passes its checks. That answer holds no count |
 | An authenticator that returns the PRF output without user verification (seen with Chrome on the Mac) | The server refuses an assertion whose user-verified flag is 0 and returns a copy only after a verified assertion (decisions 42 and 105). The output alone releases no copy. No device guarantee | Yes (decision 105) |
 
 ## Device test, 2026-11-17
@@ -1635,7 +1635,7 @@ explicit operator step, placed after the last code it must contain.
 | D7 | dmf-init | Enrollment and removal on the server, and the first-enrollment routes | The first enrollment needs a token that only D11 creates | D3 to D6 |
 | D7a | dmf-init | The two-request finish of a later enrollment (decision 111): the first request releases the approver's own copy after a verified assertion, and the second takes the new copy | No caller until D8's page | D7 |
 | D7b | dmf-init | The removal session's listing step and the label and the date of each passkey (decisions 113 and 114): the list in the answer of the first `begin`, and the label and date in the registry and in an enrollment's messages | No caller until D8's page | D7, D7a |
-| D7c | dmf-init | The result call (decision 124): the retained session and its one call, kept until the session's original expiry, with the page's static files served until then (decision 135), and open to any holder of the link who names the credential (decision 136) | No caller until D8's rebuild | D7 |
+| D7c | dmf-init | The result call (decision 124): the retained session and its one call, kept until the session's original expiry, with the page's static files served until then (decision 135), and open to any holder of the link who names the credential, when the call passes its checks (decision 136) | No caller until D8's rebuild | D7 |
 | D7d | dmf-init | The excluded list of a later enrollment (decision 134): the credential IDs of the registry, and nothing else from it, in the answer of the register step's `begin` that passes its checks. A first enrollment's answer to such a call holds none | No caller until D8's rebuild passes the list to the browser | D7, D7b |
 | D8 | dmf-init | The copy format and the page. The label field and the removal view come after D7b | Operation approvals stay unreachable | D4, D6, D7, D7a. The label field and the removal view also D7b. The page's rebuild reads the screen names of decision 133. Its part of the excluded list (decision 134) and W17 also D7d |
 | D9 | dmf-cms | Session start for a second enrollment and a removal | Hidden until a value says the service exists | D6 |
@@ -1650,7 +1650,7 @@ apart because a reviewer reads the verifier and the takeover and transaction
 work line by line. D7a stays apart because it amends D7's finish of a later enrollment, and D8's
 page can't make a copy without it. D7b stays apart because it changes the registry's contents
 and a removal's first step on the server, and D8's removal view can't list passkeys without it.
-D7d stays apart, as D7a does, because it changes the answer of one step of a later enrollment that D7 merged, and it exposes IDs to every holder of the link (decision 134), so a reviewer reads it alone.
+D7d stays apart, as D7a does, because it changes the answer of one step of a later enrollment that D7 merged, and it exposes IDs to every holder of the link whose `begin` passes its checks (decision 134), so a reviewer reads it alone.
 The label and the date may come in a separate small row after the list. This plan keeps one
 row, because both change the same registry entry and the same tests. D8 joins the page with the copy format, because the page
 can't enroll or approve without it. D10 and D12 stay apart because D10's
@@ -4160,14 +4160,14 @@ Slice A is dmfdeploy/dmf-init#55.
     session's original expiry, and the page's static files stay served until
     then. Case 68 holds the checks, and D7c proves them.
 22. **Who may ask for the result of decision 124** (2026-12-01). The working
-    text let any holder of the link who has read the credential ID ask, and
+    text let any holder of the link who has read the credential ID ask, when the call passes its checks, and
     that holder learns only whether this session's credential is enrolled. The
     other option sealed the answer to the new passkey's key. It wasn't in the
     plan and needed a design round. Synced devices share that key, so any device
     that holds the passkey through sync can open the answer too ("Registration
     and PRF evidence (G6)", "Backup flags"; "Device results that exist").
     Settled by decision 136: any holder of the link who knows the credential ID
-    may ask, the answer holds no secret and no count, and it isn't sealed to the
+    may ask, and when the call passes its checks the answer holds no secret and no count, and it isn't sealed to the
     key. Case 68 holds the check, and D7c proves it.
 23. **No notice tells an administrator that a passkey was added or removed**
     (2026-12-01). The operator asked for this gap to be an open point on
