@@ -3372,8 +3372,8 @@ address of the Service for the internal listener, with the console's service
 account token. A policy admits the console's pods. The installer's route is a
 port-forward from the workstation, with the token that the installer mints. The
 two routes differ in where the traffic comes from and how it is admitted. Both
-target the same internal listener and port, and every call that reaches it
-passes token review (case 17). Whether the installer's port-forward reaches it
+target the same internal listener and port. A call to a protected route that
+reaches the listener is accepted only when token review passes (case 17). Whether the installer's port-forward reaches it
 under the console's policy isn't established until case 63 runs at D12.
 
 **The CA file (decision 117).** The approval service's own listener offers the
