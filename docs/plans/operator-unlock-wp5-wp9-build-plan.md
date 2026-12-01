@@ -760,7 +760,9 @@ enrollment (N1 to N3, then N4). The installer shows the comparison and the end
 - **The counter shows the total from the start.** The first enrollment has four
   steps (the code, then the three steps of the passkey), and a later enrollment
   has three. Each gains one if the browser needs the extra confirmation of N1b.
-  No screen shows two totals for the same path.
+  The screens before N1b show the total without that step, because the page
+  learns only from the registration's result whether it needs N1b. From N1b on,
+  every screen shows the total with it.
 - **A session runs out after 10 minutes** [decision 100]. The administrator
   starts a new one from the console, or from the installer at a first
   enrollment, unless an earlier try of the same change may have an unknown
@@ -866,7 +868,8 @@ The same screens serve a first and a later enrollment. At a first enrollment the
 counts below rise by one, because P1 is step 1: N1 reads "Step 2 of 4", N2 reads
 "Step 3 of 4" and N3 reads "Step 4 of 4". If the browser needs the extra
 confirmation, N1b adds one more step and the total rises by one on every screen
-from N1b on.
+from N1b on. At a later enrollment N1b reads "Step 2 of 4", and at a first
+enrollment it reads "Step 3 of 5".
 
 | Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
 |---|---|---|---|---|---|
