@@ -1866,8 +1866,7 @@ to the record.
 `expires_at` is the creation time plus 600 seconds. Nothing extends it. Its flow
 ends when it expires, when the service restarts, or when the last call of its
 flow succeeds. After the last call of a completed enrollment (a later
-enrollment, or the first enrollment's confirmation, whose finished screens share
-one feed row), the session stays known as a retained session and answers one
+enrollment, or the first enrollment's confirmation), the session stays known as a retained session and answers one
 call only, the result call (decision 124). The working text retains it until
 its original expiry. Open point 21 leaves a shorter time open. Any other
 session, such as an operation approval or a removal, ends with its last call
@@ -1887,7 +1886,8 @@ session answers a valid result call for as long as it is retained, and every
 other call that names it gets the uniform refusal. A result call that fails its
 checks also gets the uniform refusal. While a later enrollment is still live in
 stage `bound`, its own `credential` and `enroll-approve` calls stay available
-(decision 111), and the result call answers "not yet".
+and succeed when their checks pass (decision 111). A result call that passes its
+checks answers "not yet".
 
 **The result call (decision 124).** The new device asks whether its passkey is
 enrolled. The working text, which open points 21 and 22 leave open in two
@@ -1897,7 +1897,8 @@ details, is this:
   answers `done` only if the registry holds that credential at the moment of
   the call. The service reads the registry then and keeps no earlier read.
 - On a live session in stage `bound`, `released` or `committing`, before the
-  registry holds the credential, the same call answers "not yet".
+  registry holds the credential, the same call answers "not yet" when it
+  passes its checks.
 - On a retained session, every call other than the result call gets the
   uniform refusal, as before. On a live session, the other calls of its flow
   stay as decision 111 and this section fix them. A result call that names
@@ -3365,7 +3366,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 65 | With the bound reached, a new connection that the full bound covers is refused (if the bound is for each source, a connection from the source that is full), and a call on a connection that is already open still succeeds (G4, G12). The answer to open point 19 adds whether the bound is one total or one for each source, and where the refusal happens. It needs an environment, so only D12 can run it | D12 |
 | 66 | A screen name in a link reaches no request, header or server log, because no call carries it and the server never sees it (decision 123). A link with a readable session ID and no readable name opens the start screen (decision 123). Open point 20's answer adds the check that each named screen opens for the names it fixes | D8 for the page, D9a for the link builder |
 | 67 | A named screen on a session of another kind: a step that the kind check rejects (`enroll-approve` on a `bootstrap` session, `remove-approve` on an `enroll` session, `register` or `bind` on a `remove` session; the four checked steps are `register`, `bind`, `enroll-approve` and `remove-approve`) gets the uniform refusal, and the page shows its general text. A name never makes the server accept a step that the session's kind refuses (decision 123, case 46). Separately, `credential` has no kind check: an `approve` screen on a bound `bootstrap` session gets that session's own values, and nothing of another session | D8 |
-| 68 | The result call (decision 124): `done` only if the registry holds the credential at the moment of the call. "Not yet" while the session is live in stage `bound`, `released` or `committing` and the registry doesn't hold it. The uniform refusal for a result call that names another credential, for a credential that the registry no longer holds, for any call other than the result call on a retained session, and for any call after the retained time ends (the original expiry at the latest). While a later enrollment is live in `bound`, its `credential` and `enroll-approve` calls still succeed (decision 111). No answer holds a copy, a secret or a count of passkeys. Open points 21 and 22 add the check of the retained time and of who learns the answer | D7c |
+| 68 | The result call (decision 124): `done` only if the registry holds the credential at the moment of the call. "Not yet" for a call that passes its checks while the session is live in stage `bound`, `released` or `committing` and the registry doesn't hold it. The uniform refusal for a result call that names another credential, for a credential that the registry no longer holds, for any call other than the result call on a retained session, and for any call after the retained time ends (the original expiry at the latest). While a later enrollment is live in `bound`, its `credential` and `enroll-approve` calls stay available and succeed when their checks pass (decision 111). No answer holds a copy, a secret or a count of passkeys. Open points 21 and 22 add the check of the retained time and of who learns the answer | D7c |
 | 69 | Each screen-lock prompt comes only after a tap on its own screen (decision 126) | D8 |
 | 70 | The card's second QR code, for an approving device, carries the same session ID as the first code and a different screen name, and shows only after a tap on "Use another device to approve" (decisions 123 and 127) | D9a |
 
