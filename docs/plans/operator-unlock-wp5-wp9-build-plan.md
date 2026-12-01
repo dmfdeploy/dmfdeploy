@@ -3091,8 +3091,9 @@ they are. The rows below add checks and replace none. Each fails without the
 rule it proves:
 
 - **The exposure is the mechanism and no other port** (case 60). A render that
-  adds a second exposed port, or exposes the internal listener or the audit
-  owner outside the cluster, fails it. D10's second part holds this check.
+  adds a second exposed port, or adds a rendered object (a Service of type
+  NodePort or LoadBalancer, a host port, or an ingress route) that reaches the
+  internal listener or the audit owner from outside the cluster, fails it. D10's second part holds this check.
 - **The service sees the address that the record names** (case 61). A mechanism
   that shows the service a node's, a controller's or a pod's address when the
   record names the client's address fails it. It needs an environment, so only
@@ -3233,9 +3234,9 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 57 | A D12 checkout and a malformed signal, which is a value that isn't the fixed token: the role stops as in row 56 (decision 122) | D12 |
 | 58 | The signal is present and the service doesn't report its capability: the install pauses recoverably and doesn't stop for good. The signal check doesn't read the service's report (G8, row 41) | D11, D12 |
 | 59 | A launcher with the signal and a checkout without `approval-page`: D11's step skips with its notice, and the signal changes nothing in that install (G8) | D11 |
-| 60 | The rendered objects expose the page on the mechanism that open point 16 fixes and on no other port, and expose neither the internal listener nor the audit owner outside the cluster (G12). It can run once open point 16 is answered | D10, second part (the page's Service, policy and ingress) |
+| 60 | The rendered objects expose the page on the mechanism that open point 16 fixes and on no other port, and no rendered object (a Service of type NodePort or LoadBalancer, a host port, or an ingress route) reaches the internal listener or the audit owner from outside the cluster (G12). It can run once open point 16 is answered | D10, second part (the page's Service, policy and ingress) |
 | 61 | From a LAN client, the service sees the address that the answer to open point 17 names. If that is the client's address, it is not a node's, an ingress controller's or a pod's address. If it is a shared address, it is that one address (G12). It needs an environment, so it can run only in D12 | D12 |
-| 62 | The render shows which policies exist and what their selectors match, and does not show whether a port-forward's traffic is admitted (case 63 checks that). The console's policy selects only the service's pods and admits only the console. With a policy for the installer (option A of open point 18), it exists and selects only the service's pods. With none (option B), no policy closes the installer's route (G5, G12). It can run once open point 18 is answered | D10, second part (the page's Service, policy and ingress) |
+| 62 | The render shows which policies exist and what their selectors match, and does not show whether a port-forward's traffic is admitted (case 63 checks that). The console's policy selects only the service's pods and admits only the console. With a policy for the installer (option A of open point 18), it exists and selects only the service's pods. With none (option B), the render holds no policy for the installer (G5, G12). It can run once open point 18 is answered | D10, second part (the page's Service, policy and ingress) |
 | 63 | The installer reaches the internal listener through its port-forward with its token. A pod in another namespace, and a pod in `dmf-approval` that isn't the console, can't call it (case 17, G12). It needs an environment, so it can run only in D12 | D12 |
 | 64 | The render holds the bound on simultaneous connections where the answer to open point 19 puts it, and the approval service's Deployment and configuration hold no connection limit only if that answer says the service holds none (G12). It can run once open points 16 and 19 are answered | D10, second part (the page's Service, policy and ingress) |
 | 65 | With the bound reached, the next connection to the page is refused where the answer to open point 19 puts the bound, and a call on a connection that is already open still succeeds (G4, G12). It can run once open points 16 and 19 are answered. It needs an environment, so it can run only in D12 | D12 |
