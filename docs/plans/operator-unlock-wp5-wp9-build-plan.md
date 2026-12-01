@@ -1246,7 +1246,7 @@ explicit operator step, placed after the last code it must contain.
 | D9a | dmf-cms | The card's second QR code for an approving device, the "Continue on this device" control and the link builder's screen name (decisions 123 and 127) | Hidden until a value says the service exists, as D9 | D9 and decision 123 |
 | D10 | dmf-infra | The deployment at zero replicas | Zero replicas, no capability line | R1 |
 | D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability | Skips with a notice while the checkout lacks `approval-page` | D7, D8 |
-| D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, D7a, R1, R2, C1 |
+| D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, D7a, D7c, D8's rebuild that calls the result route, D9a, R1, R2, C1 |
 
 Sixteen pull requests: twelve in dmf-init, two in dmf-cms and two in dmf-infra.
 D2 stands alone because it waits for its own contract (G7). D4 and D7 stay
@@ -1287,11 +1287,13 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 
 | Step | After | The operator | Check |
 |---|---|---|---|
-| R1 | D8 on `main` | Tags dmf-init | Both images built and their digests recorded; each entry point starts with a test configuration and its dependencies ([G10](#release-smoke-check-g10)) |
-| C1 | D9 on `main` | Releases dmf-cms | The release holds D9 and its value defaults to off |
+| R1 | D7c, and D8 with its rebuild that calls the result route, on `main` | Tags dmf-init | Both images built and their digests recorded; each entry point starts with a test configuration and its dependencies ([G10](#release-smoke-check-g10)) |
+| C1 | D9 and D9a on `main` | Releases dmf-cms | The release holds D9 and D9a, and its value defaults to off |
 | R2 | D11 on `main` | Tags dmf-init | The launcher asset is attached and its image holds D11 |
 
 - **The slim image.** D10 pins R1's digest, and it stays unless slim code changes.
+  D12 activates that image, so R1 holds D7c and D8's rebuild, and decision 124's
+  result route is in the activated image.
 - **Activation gates on what runs.** The service reports a version and a
   capability list on the internal listener. D12's install step asserts it, and
   asserts that the deployed console's image tag equals the pin, so a stale pin
