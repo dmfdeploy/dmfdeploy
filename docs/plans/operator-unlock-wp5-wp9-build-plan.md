@@ -571,7 +571,7 @@ The operator answered the five design questions about adding a device on
 125. **The page shows words before the prompt that creates a passkey
      (2026-12-01T14:12Z).** The operator chose this for now. The page sends no list of
      enrolled passkeys to a later enrollment. The server sending the enrolled
-     passkey IDs, so that the browser refuses, is tested at the next device
+     passkey IDs, so that the chosen authenticator refuses, is tested at the next device
      sitting before anything promises it. Decision 113 doesn't change.
 126. **Two screen-lock prompts stay on the new device, each with its own
      screen (2026-12-01T14:12Z).** The operator chose this. A screen holds the step number,
@@ -1766,8 +1766,8 @@ The public listener sends only three kinds of response:
 1. **The uniform refusal.** It is the answer to everything that the next two
    items don't cover.
 2. **The page's static files,** with `200`, while at least one session or
-   bootstrap record is live or retained (see "Session lifetime"). This tells an
-   outsider that something is pending, as "Public mode" states. It doesn't name
+   bootstrap record is live, or retained after a completed enrollment (see
+   "Session lifetime"). This tells an outsider that something is pending, as "Public mode" states. It doesn't name
    the session.
 3. **A successful session call,** with `200`: a call that names a live
    session, is valid for its state and passes every check. The result call on
@@ -1776,8 +1776,8 @@ The public listener sends only three kinds of response:
 So no `400`, `401`, `403`, `405`, `409`, `413` or `429` leaves the public
 listener. An expired, used, unknown or earlier-start session, a failed
 assertion, a wrong code, an oversize body, a wrong method and a paused source
-all get the same bytes. The one exception is the result call on a session that
-is retained after its commit. `409 executor_unavailable` is the internal listener's
+all get the same bytes. The one exception is a result call that passes its
+checks on a session retained after a completed enrollment. `409 executor_unavailable` is the internal listener's
 answer to the console (case 12). The response time isn't uniform: a request
 that does no work is answered sooner. Timing tells a client only whether its
 own request named a live session, which it can't do without the session ID,
@@ -1865,9 +1865,13 @@ to the record.
 **Session lifetime.** A session lives 10 minutes from its creation, and its
 `expires_at` is the creation time plus 600 seconds. Nothing extends it. Its flow
 ends when it expires, when the service restarts, or when the last call of its
-flow succeeds. After that last call, the session stays known until its original
-expiry as a retained session, and it answers one call only, the result call
-(decision 124). Each call succeeds at most once in a session, and case 2 refuses a
+flow succeeds. After the last call of a completed enrollment (a later
+enrollment, or the first enrollment's confirmation, whose finished screens share
+one feed row), the session stays known as a retained session and answers one
+call only, the result call (decision 124). The working text retains it until
+its original expiry. Open point 21 leaves a shorter time open. Any other
+session, such as an operation approval or a removal, ends with its last call
+and is an unknown session after that. Each call succeeds at most once in a session, and case 2 refuses a
 replay of `finish`. So `begin`, `finish` and then `submit` fit in one session.
 The last call is `submit` for an operation approval (slice E), and the
 confirmation that moves the record to `done` for the first enrollment. D7
@@ -1879,8 +1883,11 @@ each succeeds once (decision 113). A failed call doesn't end a
 session, except in case 7 (step 5). A bootstrap record also expires after
 10 minutes (decision 98), or ends when it is done or burned. An ended session
 or record is the same as an unknown one: the uniform refusal. A retained
-session answers the result call until its original expiry, and every other
-call that names it gets the uniform refusal.
+session answers a valid result call for as long as it is retained, and every
+other call that names it gets the uniform refusal. A result call that fails its
+checks also gets the uniform refusal. While a later enrollment is still live in
+stage `bound`, its own `credential` and `enroll-approve` calls stay available
+(decision 111), and the result call answers "not yet".
 
 **The result call (decision 124).** The new device asks whether its passkey is
 enrolled. The working text, which open points 21 and 22 leave open in two
@@ -1891,10 +1898,13 @@ details, is this:
   the call. The service reads the registry then and keeps no earlier read.
 - On a live session in stage `bound`, `released` or `committing`, before the
   registry holds the credential, the same call answers "not yet".
-- Every other call on the session gets the uniform refusal, as before. So does
-  a result call that names another credential, a session in stage `new` or
-  `registered`, a credential that the registry no longer holds, and any call
-  after the session's original expiry or a restart.
+- On a retained session, every call other than the result call gets the
+  uniform refusal, as before. On a live session, the other calls of its flow
+  stay as decision 111 and this section fix them. A result call that names
+  another credential, a session in stage `new` or `registered`, or a
+  credential that the registry no longer holds gets the uniform refusal. So
+  does any call after the retained time ends (the session's original expiry at
+  the latest) and any call after a restart.
 - The answer holds no copy, no secret and no count of passkeys. It isn't
   sealed to a key.
 - Anyone who holds the link and has read the credential ID can ask, and learns
@@ -1907,10 +1917,14 @@ after `#`, which only the page reads. No call carries it, and the server never
 sees it. A link with a readable session ID and no readable name opens the start
 screen. The name isn't the code. A person who changes it makes the page
 open another screen, which gives that person no more than a different choice at
-the start screen gives today. The server still refuses any step that the
-session's kind doesn't allow (case 46 holds the list step), so a named screen
-on a session of another kind gets the uniform refusal, and the page shows its
-general text.
+the start screen gives today. The server's refusal of a step that the
+session's kind doesn't allow stands. `enroll-approve` and `remove-approve` check
+the kind, and case 46 holds the list step. Such a step, called from a
+screen on a session of another kind, gets the uniform refusal, and the page
+shows its general text. A call without a kind check isn't refused for that
+reason. For example, an `approve` screen opened on a bound `bootstrap` session
+can call `credential`, which returns the values that session's own `bind`
+fixed and nothing of another session.
 
 **Tests.** D3 tests the limit and lifetime rules with an injected clock. D6
 tests the answers on the listener. Each expected value is a literal.
@@ -2641,7 +2655,8 @@ nothing extends it (decision 98 and G4). It ends when it expires, when the
 service restarts, when it is burned, or when the confirmation moves it to
 `done`. An ended record is an unknown session ID: the right code then gets the
 uniform refusal. A record in `done` stays known for the result call until its
-original expiry (decision 124), and the right code still gets the uniform
+retained time (decision 124; open point 21 leaves it open, and it is the
+original expiry at the latest), and the right code still gets the uniform
 refusal. A record is refused when the registry isn't empty (case 33), except
 that the result call reads the registry itself.
 
@@ -3283,7 +3298,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 |---|---|---|
 | 1 | Valid approval: copy released once, state `asserted` | D6 |
 | 2 | A replay of `finish`, or of an assertion on a new session: refused, also on a retained session (case 68) | D3, D4, D6 |
-| 3 | Expired session, unknown or used ID, or a session from another start: the same refusal. A session retained after its commit answers the result call only (case 68) | D3, D6 |
+| 3 | Expired session, unknown or used ID, or a session from another start: the same refusal. A completed enrollment's session, retained after its commit, answers the result call only (case 68) | D3, D6 |
 | 4 | A credential not in the registry, or removed after `begin`: refused, copy gone | D3, D7 |
 | 5 | An assertion signed for entry X sent on a session for entry Y: refused | D4, D6 |
 | 6 | The session URL alone, or an empty assertion: no copy | D6 |
@@ -3347,8 +3362,8 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 64 | The render holds a bound on simultaneous connections in a rendered object (G12). The answer to open point 19 adds where the bound sits, and that the service holds no connection limit if the answer says so | D10, second part (the page's Service, policy and ingress) |
 | 65 | With the bound reached, a new connection that the full bound covers is refused (if the bound is for each source, a connection from the source that is full), and a call on a connection that is already open still succeeds (G4, G12). The answer to open point 19 adds whether the bound is one total or one for each source, and where the refusal happens. It needs an environment, so only D12 can run it | D12 |
 | 66 | A screen name in a link reaches no request, header or server log, because no call carries it and the server never sees it (decision 123). A link with a readable session ID and no readable name opens the start screen (decision 123). Open point 20's answer adds the check that each named screen opens for the names it fixes | D8 for the page, D9a for the link builder |
-| 67 | A named screen on a session of another kind: its first call gets the uniform refusal, and the page shows its general text. A name never makes the server accept a step that the session's kind refuses (decision 123, case 46) | D8 |
-| 68 | The result call (decision 124): `done` only if the registry holds the credential at the moment of the call. "Not yet" while the session is live in stage `bound`, `released` or `committing` and the registry doesn't hold it. The uniform refusal for any other credential, for any other call on the session, for a credential that the registry no longer holds and for any call after the session's original expiry. No answer holds a copy, a secret or a count of passkeys. Open points 21 and 22 add the check of the retained time and of who learns the answer | D7c |
+| 67 | A named screen on a session of another kind: a step that the kind check rejects (`enroll-approve` on a `bootstrap` session, `remove-approve` on an `enroll` session) gets the uniform refusal, and the page shows its general text. A name never makes the server accept a step that the session's kind refuses (decision 123, case 46). Separately, `credential` has no kind check: an `approve` screen on a bound `bootstrap` session gets that session's own values, and nothing of another session | D8 |
+| 68 | The result call (decision 124): `done` only if the registry holds the credential at the moment of the call. "Not yet" while the session is live in stage `bound`, `released` or `committing` and the registry doesn't hold it. The uniform refusal for a result call that names another credential, for a credential that the registry no longer holds, for any call other than the result call on a retained session, and for any call after the retained time ends (the original expiry at the latest). While a later enrollment is live in `bound`, its `credential` and `enroll-approve` calls still succeed (decision 111). No answer holds a copy, a secret or a count of passkeys. Open points 21 and 22 add the check of the retained time and of who learns the answer | D7c |
 | 69 | Each screen-lock prompt comes only after a tap on its own screen (decision 126) | D8 |
 | 70 | The card's second QR code, for an approving device, carries the same session ID as the first code and a different screen name, and shows only after a tap on "Use another device to approve" (decisions 123 and 127) | D9a |
 
@@ -3430,7 +3445,10 @@ only what is new:
 4. A hardware key with a PIN, only if O1 is to admit hardware keys.
 5. At the next sitting, the test that decision 125 names: a later enrollment's
    registration options name the enrolled passkeys' IDs as the list that the
-   browser excludes, so that a device that holds one refuses to create a second.
+   browser excludes. The test shows whether the chosen authenticator or provider
+   that holds an excluded credential refuses to create a second. A device can
+   offer another authenticator or provider, so the list alone doesn't promise
+   that the device refuses.
    It runs on a device that holds a passkey for the address, on a device that
    holds one only through sync, and on a device with none. For each, what the
    browser says, in its words, and whether a passkey was created. The list
@@ -3659,7 +3677,8 @@ Slice A is dmfdeploy/dmf-init#55.
 21. **How long the result of decision 124 stays available, and what the public
     listener serves meanwhile** (2026-12-01). The working text keeps the result
     until the session's original expiry, and serves the page's static files
-    until then ("Limits and the uniform refusal (G4)", "Public mode"). The other
+    until then ("Limits and the uniform refusal (G4)", "Public mode"), for a
+    completed enrollment only. The other
     option is a shorter time, which ends both sooner. Under either option no
     answer comes after the original expiry. D7c waits for the answer. The answer
     adds to case 68 the check of the time that it fixes and of what the
@@ -3669,9 +3688,9 @@ Slice A is dmfdeploy/dmf-init#55.
     text lets any holder of the link who has read the credential ID ask, and
     that holder learns only whether this session's credential is enrolled. The
     other option seals the answer to the new passkey's key. It isn't in the plan
-    and needs a design round. It holds only if no other device has the passkey
-    through sync ("Registration and PRF evidence (G6)", "Backup flags"; "Device
-    results that exist"). The operator's answer says whether a holder of the
+    and needs a design round. Synced devices share that key, so any device that
+    holds the passkey through sync can open the answer too ("Registration and
+    PRF evidence (G6)", "Backup flags"; "Device results that exist"). The operator's answer says whether a holder of the
     link may learn the outcome. It adds to case 68 the check that a requester
     without the key learns nothing it can read, or that a holder of the link
     learns `done`, as the answer says. Open.
