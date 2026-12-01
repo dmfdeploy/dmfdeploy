@@ -719,7 +719,7 @@ word, "Recommended" (or "Warning" in public mode), with an icon.
 | Screen | Fed by |
 |---|---|
 | S | No route. A link names a session, and no answer says what kind it is until a step runs. The page asks the person |
-| T | For the first device, the installer, which serves the certificate and shows its fingerprint (decision 116). For a later device, the console's settings page, which shows the steps (decision 116), and the approval service's own listener, which offers the CA file while an already trusted device shows the fingerprint to compare (decision 117). Nothing on the device side |
+| T | For the first device, the installer, which serves the certificate and shows its fingerprint ("Trusting the certificate authority") and the steps (decision 116). For a later device, the console's settings page, which shows the steps (decision 116), and the approval service's own listener, which offers the CA file while an already trusted device shows the fingerprint to compare (decision 117). Nothing on the device side |
 | F1 | The installer, from the answer that creates the bootstrap record: the address, the code and its time |
 | F2 | `begin` of the register step, with the code in the request |
 | F3 and L1 | `begin` and `finish` of the register step, then `begin` and `finish` of the bind step. The label proposal is from the device and needs nothing. The label's field in the request is no route today (decision 114, D7b) |
