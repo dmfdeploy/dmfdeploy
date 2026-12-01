@@ -3104,11 +3104,18 @@ rule it proves:
   permits shared addresses does the test accept any of the shared addresses
   that path gives, and it accepts several of them. It needs an environment, so only
   D12 can run it.
-- **The installer's route reaches the internal listener and no other pod
-  does** (cases 62 and 63). The render case checks which policies exist and
-  what their selectors match, under the answer to open point 18. It can't show
-  whether the plugin admits a port-forward's traffic. The environment case
-  checks that, needs a running network plugin, and so only D12 can run it.
+- **The installer's route reaches a protected route, and other pods get
+  an authorization failure** (cases 62 and 63). The render case checks which
+  policies exist and what their selectors match, under the answer to open point
+  18. It can't show whether the plugin admits a port-forward's traffic. The
+  environment case checks that the installer gets a success on a protected
+  route, and that a pod in another namespace or in `dmf-approval` that isn't the
+  console gets `401` or `403` there with no token, a bad token or another
+  identity. `/healthz` may answer `200` to those pods. The case tests that the
+  connection fails only where the answer to open point 18 and the policies of
+  case 62 promise it. Under option B it checks only the authorization failures.
+  It needs a running network plugin and can run once open point 18 is answered,
+  so only D12 can run it.
 - **The bound sits where the answer to open point 19 puts it** (cases 64 and
   65). The render case fails if the bound is missing there, or if the service
   carries a limit when the answer says it holds none. The environment case
@@ -3243,7 +3250,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 60 | The rendered objects expose the page on the mechanism that open point 16 fixes and on no other port, and no rendered object (a Service of type NodePort or LoadBalancer, a host port, or an ingress route) reaches the internal listener or the audit owner from outside the cluster (G12). It can run once open point 16 is answered | D10, second part (the page's Service, policy and ingress) |
 | 61 | From a LAN client, the service sees the address that the answer to open point 17 names. The check depends on the path of the deployed answer to open points 16 and 17. Where the answer names the client's address, the test sends from a LAN client over the deployed path and fails if the service sees any address other than that client's own. A node's, a controller's, a pod's or a proxy's address all fail it. Only where the answer explicitly permits shared addresses does the test accept any of the shared addresses that path gives, and it accepts several of them (G12). It needs an environment, so it can run only in D12 | D12 |
 | 62 | The render shows which policies exist and what their selectors match, and does not show whether a port-forward's traffic is admitted (case 63 checks that). The console's policy selects only the service's pods and admits only the console. With a policy for the installer (option A of open point 18), it exists and selects only the service's pods. With none (option B), the render holds no policy for the installer (G5, G12). It can run once open point 18 is answered | D10, second part (the page's Service, policy and ingress) |
-| 63 | The installer reaches the internal listener through its port-forward with its token. A pod in another namespace, and a pod in `dmf-approval` that isn't the console, can't call it (case 17, G12). It needs an environment, so it can run only in D12 | D12 |
+| 63 | The installer, through its port-forward with its token, gets a success on a protected route of the internal listener. A protected route is every route of the internal listener except `/healthz`. From a pod in another namespace, and from a pod in `dmf-approval` that isn't the console, a protected route with no token, a bad token or another identity gets `401` or `403` (case 17). `/healthz` may answer `200` there, and that doesn't fail the case. The test fails a connection from those pods only where the answer to open point 18 and the policies of case 62 promise that the policy refuses it (option A). Where token review is the barrier (option B), the case checks only the `401` or `403`. It needs an environment and a running network plugin, so it can run only in D12. It can run once open point 18 is answered (G5, G12) | D12 |
 | 64 | The render holds the bound on simultaneous connections where the answer to open point 19 puts it, and the approval service's Deployment and configuration hold no connection limit only if that answer says the service holds none (G12). It can run once open points 16 and 19 are answered | D10, second part (the page's Service, policy and ingress) |
 | 65 | With the bound reached, the next connection to the page is refused where the answer to open point 19 puts the bound, and a call on a connection that is already open still succeeds (G4, G12). It can run once open points 16 and 19 are answered. It needs an environment, so it can run only in D12 | D12 |
 
