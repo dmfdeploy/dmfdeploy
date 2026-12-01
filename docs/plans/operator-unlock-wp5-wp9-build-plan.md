@@ -661,24 +661,22 @@ Numbering continues from decision 133.
      - **What it costs.** The list reaches every holder of a later enrollment's
        link before that holder proves anything. A holder whose `begin` passes
        its checks on a live later-enrollment session learns the IDs and how
-       many there are. Any other call gets the uniform refusal and no list. The operator accepted this, and was told before the
+       many there are. A later enrollment's register `begin` that fails its checks (expired, used, unknown or otherwise refused) gets the uniform refusal and no list. The operator accepted this, and was told before the
        sitting ("Residual risks").
      - **What stays.** The removal's listing step, with label and date, goes
        only to a removal session (decision 113, case 46). The excluded list is
-       in the registration options. It is not the result call of decision 124,
-       whose answer holds no count of passkeys (decision 136). D7d builds the
+       in the registration options. It is not the result call of decision 124. D7d builds the
        server's part, and D8's rebuild builds the page's part (cases 73 to 75).
 135. **The result of decision 124 stays available until the session's original
      expiry, and the page's static files stay served until then (open point 21,
-     2026-12-01T20:55Z).** The operator chose this over a shorter time. No
-     answer comes after the original expiry. Case 68 holds the checks, and D7c
+     2026-12-01T20:55Z).** The operator chose this over a shorter time. The
+     result call gets no answer after the original expiry. Case 68 holds the checks, and D7c
      builds them.
 136. **Any holder of the link who knows the new passkey's credential ID may ask
      for the result (open point 22, 2026-12-01T20:55Z).** The operator chose
      this. When the call passes its checks, the answer is `done` or "not yet",
      with no secret and no count of passkeys. It isn't sealed to the new
-     passkey's key. This answer is the result call's alone. It isn't the
-     excluded list of decision 134, which is in a different message. Case 68
+     passkey's key. This answer is the result call's alone. Case 68
      holds the checks, and D7c builds them.
 
 ## How an administrator approves an operation
@@ -1275,7 +1273,7 @@ the sandbox is an unsafe, ephemeral learning environment (decision 75).
 | Loss of the IP or of the wildcard DNS service (public mode) | None beyond the requirement | Yes, "lose the IP, lose the sandbox" |
 | Someone who controls the IP or the wildcard DNS answer (public mode) | None for tap-through devices, which accept any certificate; the CA pins nothing against them | Yes (decisions 75 and 76) |
 | The QR option taken during an approval | The page's steering options and its refusal of a result that doesn't report `platform`. Both are advisory or client-reported, so a laptop can see the PRF output for one approval | Yes (decision 104). The investigation in open point 7 looks for a design that keeps the PRF output on the passkey device |
-| The excluded list at a later enrollment (decision 134) | The list holds credential IDs only, with no label and no date. It is in the register step's `begin` at a later enrollment alone, and a first enrollment's `begin` that passes its checks gets none. It reaches no log and no field of the audit record (cases 73 and 52) | Yes, the operator accepted it (2026-12-01T20:52Z), and was told before the sitting. Every holder of a later enrollment's link learns the IDs and their count before proving anything, but only from a `begin` that passes its checks on a live later-enrollment session. Any other call gets the uniform refusal and no list. Such a holder can already learn whether this session's credential is enrolled by the result call (decisions 124 and 136), and that answer holds no count |
+| The excluded list at a later enrollment (decision 134) | The list holds credential IDs only, with no label and no date. It is in the register step's `begin` at a later enrollment alone, and a first enrollment's `begin` that passes its checks gets none. It reaches no log and no field of the audit record (cases 73 and 52) | Yes, the operator accepted it (2026-12-01T20:52Z), and was told before the sitting. Every holder of a later enrollment's link learns the IDs and their count before proving anything, but only from a `begin` that passes its checks on a live later-enrollment session. A later enrollment's register `begin` that fails its checks (expired, used, unknown or otherwise refused) gets the uniform refusal and no list. Such a holder can already learn whether this session's credential is enrolled by the result call (decisions 124 and 136), and that answer holds no count |
 | An authenticator that returns the PRF output without user verification (seen with Chrome on the Mac) | The server refuses an assertion whose user-verified flag is 0 and returns a copy only after a verified assertion (decisions 42 and 105). The output alone releases no copy. No device guarantee | Yes (decision 105) |
 
 ## Device test, 2026-11-17
@@ -2308,9 +2306,7 @@ enrolled. Decisions 124, 135 and 136 fix it. It is this:
   does any call after the retained time ends, which is the session's original expiry
   (decision 135), and any call after a restart.
 - The answer to a call that passes its checks holds no copy, no secret and no count of passkeys. It isn't
-  sealed to a key (decision 136). These are the result call's answer. The
-  excluded list of decision 134 is a different message, in the registration
-  options.
+  sealed to a key (decision 136).
 - Any holder of the link who knows the credential ID can ask (decision 136).
   When the call passes its checks, the holder learns only whether this session's credential is enrolled. The result call reads the
   registry itself, so it doesn't pass the registry check of case 33 for a first
@@ -2323,9 +2319,8 @@ holds as the list that the browser excludes, and hold nothing else from the
 registry: no label, no date and no count field. The call needs the session ID
 and nothing that the holder proves first, so any holder of the link who sends a
 `begin` that passes its checks on a live later-enrollment session learns the
-IDs and, by counting them, how many passkeys are enrolled. An expired, used,
-unknown or otherwise refused call gets the uniform refusal and no list (case 73). The result call is
-different (decision 136): its answer holds no count. A first enrollment's
+IDs and, by counting them, how many passkeys are enrolled. A `begin` that is expired, used,
+unknown or otherwise refused gets the uniform refusal and no list (case 73). A first enrollment's
 options, when its `begin` passes its checks, hold no list, because its registry is empty (case 33). The removal's
 list with label and date goes only to a removal session (case 46). The service
 builds the excluded list from its registry at the moment of the call, writes no
@@ -3827,7 +3822,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 65 | The test requires that, with the bound reached, a new connection that the full bound covers is refused and a call on a connection that is already open and that passes the service's own checks still succeeds, and the case fails otherwise (G4, G12). Decision 132 makes the bound one total, so any new connection is refused once the total is full, and the ingress refuses it and not the service. It needs an environment, so only D12 can run it | D12 |
 | 66 | A screen name in a link reaches no request, header or server log, because no call carries it and the server never sees it (decision 123). A link with a readable session ID and no readable name opens the start screen (decision 123). Decision 133 adds the check that each of the names `first`, `new`, `approve` and `remove` opens the screen that the table of "The link names the screen" gives for it | D8 for the page, D9a for the link builder |
 | 67 | A named screen on a session of another kind: a step that the kind check rejects (`enroll-approve` on a `bootstrap` session, `remove-approve` on an `enroll` session, `register` or `bind` on a `remove` session; the four checked steps are `register`, `bind`, `enroll-approve` and `remove-approve`) gets the uniform refusal, and the page shows its general text. A name never makes the server accept a step that the session's kind refuses (decision 123, case 46). Separately, `credential` has no kind check, so the kind check doesn't refuse it from an `approve` screen on a bound `bootstrap` session. Its other checks apply unchanged (case 33 and the request's form), and a call that passes them returns that session's own values and nothing of another session | D8 |
-| 68 | The result call (decision 124): `done` only if the registry holds the credential at the moment of the call. "Not yet" for a call that passes its checks, while the session is live in stage `bound`, `released` or `committing` and the registry doesn't hold the credential. The call's other checks apply unchanged. The uniform refusal for a result call that names another credential, for a credential that the registry no longer holds, for any call other than the result call on a retained session, and for any call after the retained time ends, which is the original expiry (decision 135). While a later enrollment is live in `bound`, its `credential` and `enroll-approve` calls stay available and succeed when their checks pass (decision 111). No answer holds a copy, a secret or a count of passkeys. Decision 135 adds two checks. A result call that passes its checks gets its answer until the session's original expiry and the uniform refusal from then on. The page's static files get `200` until the original expiry while a retained session is the only thing live, and the uniform refusal after it. Decision 136 adds the check that a requester who names the session's credential ID, and holds no key, gets `done` or "not yet" when the call passes its checks, with no secret and no count of passkeys, and that the answer is the same bytes whatever key the requester holds. The excluded list of decision 134 isn't part of this answer (case 73) | D7c |
+| 68 | The result call (decision 124): `done` only if the registry holds the credential at the moment of the call. "Not yet" for a call that passes its checks, while the session is live in stage `bound`, `released` or `committing` and the registry doesn't hold the credential. The call's other checks apply unchanged. The uniform refusal for a result call that names another credential, for a credential that the registry no longer holds, for any call other than the result call on a retained session, and for any call after the retained time ends, which is the original expiry (decision 135). While a later enrollment is live in `bound`, its `credential` and `enroll-approve` calls stay available and succeed when their checks pass (decision 111). The result call's answer holds no copy, no secret and no count of passkeys. Decision 135 adds two checks. A result call that passes its checks gets its answer until the session's original expiry and the uniform refusal from then on. The page's static files get `200` until the original expiry while a retained session is the only thing live, and the uniform refusal after it. Decision 136 adds the check that a requester who names the session's credential ID, and holds no key, gets `done` or "not yet" when the call passes its checks, with no secret and no count of passkeys, and that the answer is the same bytes whatever key the requester holds. | D7c |
 | 69 | Each screen-lock prompt comes only after a tap on its own screen (decision 126) | D8 |
 | 70 | The card's second QR code, for an approving device, carries the same session ID as the first code and a different screen name, and shows only after a tap on "Use another device to approve" (decisions 123 and 127) | D9a |
 | 71 | A link that D9a's console builder or D11's installer builds opens, on the page, the screen whose name it carries. The names are those of decision 133 (decision 123) | D8 with D9a, and D8 with D11 |
