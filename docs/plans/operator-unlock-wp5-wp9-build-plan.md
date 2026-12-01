@@ -1124,8 +1124,9 @@ page alone. Every later pull request waits for named **design records**: short
 sections of the plan that fix one contract, with the tests that prove it. This
 page fixes the order, the gates, the case table, and the two design records that
 open point 1 of the build plan asks for (the session message and the
-cross-device flow). It also fixes eight records of the table below, the catalogue
-reader (G7), the transaction protocol (G1), limits and the uniform refusal (G4), the service-to-owner channel (G5), registration and PRF evidence (G6), the copy design (G3), purpose semantics (G11), and bootstrap confidentiality (G9). Each design record is reviewed and approved before the pull request
+cross-device flow). It also fixes nine records of the table below. They are the catalogue
+reader (G7), the transaction protocol (G1), limits and the uniform refusal (G4), the service-to-owner channel (G5), and registration and PRF evidence (G6).
+They are also the copy design (G3), purpose semantics (G11), bootstrap confidentiality (G9), and the launcher capability signal (G8). Each design record is reviewed and approved before the pull request
 that needs it starts.
 
 Each pull request is safe alone on the `main` of the moment it merges, and
@@ -1195,8 +1196,8 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 | D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); rows 52 and 53 for the label field; the removal view, after D7b; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only; the console shows no recommendation | 4 and 3; 250 and 200 | None |
 | D10 | [G5](#service-to-owner-channel-g5), [G12](#deployment-objects-d10) | Rendered manifests (see "Deployment objects") | 8; 380 and 230 | The record volume keeps one writer |
-| D11 | G8, [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42 | 5; 300 and 300 | Merges and ships in R2 before D12 |
-| D12 | G8, device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41) | 3; 40 and 120 | See "Releases and launchers" |
+| D11 | [G8](#launcher-capability-signal-g8), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59 | 5; 300 and 300 | Merges and ships in R2 before D12 |
+| D12 | [G8](#launcher-capability-signal-g8), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58 | 3; 40 and 120 | See "Releases and launchers" |
 
 ### Releases and launchers
 
@@ -2400,8 +2401,9 @@ Each record holds the properties and tests below, written before the pull
 request that needs it starts. This page designs these records, each in the
 section of the same name: G1 (Transaction protocol), G3 (Copy design), G4
 (Limits and the uniform refusal), G5 (Service-to-owner channel), G6
-(Registration and PRF evidence), G7 (Catalogue reader), G9 (Bootstrap
-confidentiality), G10 (Release smoke check) and G11 (Purpose semantics). The paragraph "G12, exposure
+(Registration and PRF evidence) and G7 (Catalogue reader). It also designs G8
+(Launcher capability signal), G9 (Bootstrap confidentiality), G10 (Release
+smoke check) and G11 (Purpose semantics). The paragraph "G12, exposure
 record" in [Deployment objects (D10)](#deployment-objects-d10) fixes G12. The
 page doesn't design the others.
 
@@ -2414,7 +2416,7 @@ page doesn't design the others.
 | G5 | Service-to-owner channel | Named identities and audiences, a route-by-route authorization, no caller-supplied actor or event type, token review with rotation, the RBAC to mint and port-forward. One in-process mutex and one volume lock, and a rollout that never runs two writers. Fixed in [Service-to-owner channel (G5)](#service-to-owner-channel-g5) | Calls from an unauthorized pod; selectors checked against the workloads that actually exist | D5, D10 |
 | G6 | Registration and PRF evidence | The server refuses an assertion whose user-verified flag is 0 (decision 105). No authenticator is relied on to withhold the PRF output without user verification: on 2026-11-30, Chrome on the Mac returned it. `topOrigin` absent, `crossOrigin` handled alike in both ceremonies, the allowed backup-flag combinations, and the rules for attested and extension data. Fixed in [Registration and PRF evidence (G6)](#registration-and-prf-evidence-g6) | An assertion with the user-verified flag 0 that the verifier refuses, and a negative test for each rule | D4, D8 |
 | G7 | Catalogue reader | The mapping from a role-relative `policy_file` to the ConfigMap's basename, with collision and traversal refusal. The YAML parser and its dependency. Duplicate keys, defaults, schema fields and types, malformed names. Which bytes the page displays (the parsed text) and which bytes the digest covers (the file). Fixed in [Catalogue reader (G7)](#catalogue-reader-g7) | Missing, default and unknown values, and the real ConfigMap layout | D2 |
-| G8 | Launcher capability signal | How a launcher tells the install role that it can enroll, and that the role stops before it deploys without it | Signal present, absent and malformed | D11, D12 |
+| G8 | Launcher capability signal | How a launcher tells the install role that it can enroll, and that the role stops before it deploys without it. Fixed in [Launcher capability signal (G8)](#launcher-capability-signal-g8) | Signal present, absent and malformed | D11, D12 |
 | G9 | Bootstrap confidentiality | The code never reaches a log, a URL, a referrer, a third-party resource or shared terminal output, and has its own rate limit and expiry. Fixed in [Bootstrap confidentiality (G9)](#bootstrap-confidentiality-g9) | Log and request capture during a full enrollment | D7, D11 |
 | G10 | Release smoke check | Each deployed entry point starts with a test configuration and its dependencies. `--help` and a capability report alone don't count. Fixed in [Release smoke check (G10)](#release-smoke-check-g10) | The check runs in R1's job | R1 |
 | G11 | Purpose semantics | Which `recipient`, `entry`, `policy_sha256`, `registry_version` and `request_digest` values are valid for each purpose, how `bind` binds a public key, and point validity if the P-256 fallback applies. It must agree with G3. Fixed in [Purpose semantics (G11)](#purpose-semantics-g11) | Purpose-specific positive and negative vectors, checked against G3's | D4, D6, D7, D7a, D8 |
@@ -2709,6 +2711,117 @@ each expected result comes from this section.
   that records a digest before the check, or makes `launcher` wait for the slim
   job, fails this test.
 
+### Launcher capability signal (G8)
+
+This record says how the install role that deploys the approval page learns
+that the launcher running it can enroll the first passkey, and what the role
+does when it can't tell. The launcher is dmf-init. D11 gives it the first
+enrollment, and R2 is the tag whose launcher asset holds D11 ("Gates, sizes and
+callers", row D11; "Releases and launchers", row R2). The role is D12's role in
+dmf-infra, which deploys the page ("Pull requests", row D12). It answers one
+risk: an older launcher runs a checkout from D12 onward, deploys the page, and
+can't enroll a passkey, so the install would finish with the page deployed and
+no passkey enrolled ("Releases and launchers", "Older launchers"; case 41).
+
+**Two declarations that point in opposite directions.** Two separate
+declarations decide whether the first enrollment runs:
+
+- **The checkout's declaration to the launcher.** dmf-infra lists what its
+  install provides in `k3s-lab-bootstrap/install-capabilities.txt`. dmf-init
+  reads that file and refuses a cached checkout that doesn't list a capability
+  it needs ("The marker pull request, and no earlier environments"). D12 adds
+  the line `approval-page`, and D11's step skips with a notice while the
+  checkout lacks that line ("Pull requests", rows D11 and D12; "Releases and
+  launchers", "Installer before activation").
+- **The launcher's declaration to the role.** The G8 signal runs the other way:
+  the launcher tells the role that it can enroll. The role in a checkout from
+  D12 onward checks for it before it deploys the page ("Design records", row
+  G8; "Releases and launchers", "Older launchers").
+
+Neither declaration replaces the other. The capability file can't tell the role
+anything about the launcher, and the signal can't tell the launcher anything
+about the checkout.
+
+**Properties.**
+
+1. **What the signal tells.** The signal says that the launcher can enroll the
+   first passkey ("Design records", row G8). It says nothing about the approval
+   service, the console or the checkout.
+2. **Who sends it and who checks it.** The launcher that D11 ships sends it, and
+   that launcher reaches administrators only in R2 ("Gates, sizes and callers",
+   row D11; "Releases and launchers", row R2). The role that D12 adds checks it
+   ("Gates, sizes and callers", row D12, "a D12 checkout stops an older
+   launcher"). D12 doesn't merge before R2 is published ("Releases and
+   launchers", "Older launchers").
+3. **Without the signal, the role stops before it deploys the page.** It stops
+   with a message that tells the administrator to update the launcher ("Design
+   records", row G8; "Releases and launchers", "Older launchers"; case 41). The
+   message names only what the role can check: that the signal is missing or
+   can't be read. The role can't see the launcher's version, so the message
+   doesn't name one. Working text: "The launcher didn't send the signal that it
+   can enroll an approval passkey, or the signal couldn't be read. The install
+   stopped before it deployed the approval page. Update the launcher, then
+   install again."
+4. **With the signal, the service's capability is a separate check.** When the
+   signal is present and the approval service doesn't report the capability,
+   the install pauses in a state that it can recover from, and doesn't stop for
+   good (case 41; "Releases and launchers", "Installer before activation"). The
+   capability is the service's own report on its internal listener. D12's
+   install step asserts that report and asserts that the deployed console's
+   image tag equals the pin ("Releases and launchers", "Activation gates on
+   what runs"). The signal check never reads the service's report, and the
+   service's report never stands in for the signal. So a launcher without the
+   signal stops, whatever the service reports, and a launcher with the signal
+   pauses, and doesn't stop, when the service's report is missing.
+5. **Older launchers and older checkouts keep the plan's limits.** A checkout
+   from before D12 has no role that checks the signal. Such a checkout is out of
+   support, an install made with it has no approval passkey and is rebuilt, and
+   no case row claims that it stops (case 41; decisions 93 and 95; "Releases
+   and launchers", "Non-goal").
+
+**What the plan doesn't fix.** The plan names the signal and its three tests,
+and it doesn't fix the questions below. Each is an open point (open points 13
+to 15). The record's working text takes the stricter reading where one is
+needed, and none of it is a decision.
+
+- **How the signal reaches the role** (open point 13). The options: a variable
+  that the launcher passes on the command that runs the playbook, a file that
+  the launcher writes in its data root and the role reads, or a value in the
+  environment of that command. The signal has to reach the role wherever the
+  role runs, and the record doesn't choose.
+- **The form the signal takes** (open point 14). The options: one fixed token
+  that means "can enroll", or a list of tokens with the grammar of
+  `install-capabilities.txt`, where the role looks for one token. A list lets a
+  later capability travel the same way.
+- **What a malformed signal does** (open point 15). Working text: a malformed
+  signal counts as absent, so the role stops with the message of property 3.
+  The other option is a separate message for a signal that is present and
+  malformed. Under either option the role doesn't deploy the page. Which inputs
+  count as malformed depends on open point 14.
+
+**Tests.** The plan names three: signal present, absent and malformed ("Design
+records", row G8). Cases 55 to 59 hold them, with the pull request that proves
+each. Each test fails without the rule it proves:
+
+- **Present:** a role run with the signal and a service that reports the
+  capability deploys the page and goes on (case 55). A role that ignores the
+  signal passes this test, so case 56 is needed with it.
+- **Absent:** a role run with no signal stops before any object of the page is
+  applied, and shows the message of property 3 (case 56). Without the check,
+  the page deploys and the test fails.
+- **Malformed:** a role run with a signal that the role can't read stops as in
+  case 56 (case 57). A check that tests only whether a signal exists deploys
+  the page and fails.
+- **The two checks stay apart:** a run with the signal and no capability report
+  pauses and doesn't stop (case 58), and a run without the signal stops even
+  when the service reports the capability (case 56). A role that takes the
+  service's report as the signal fails case 56, and a role that takes a missing
+  report as a missing signal fails case 58.
+- **Before D12:** a launcher with the signal and a checkout without
+  `approval-page` skips D11's step with its notice, and the signal changes
+  nothing in that install (case 59). Without the skip, D11's step runs against
+  a checkout that has no page.
+
 ### Cross-device flow (O1)
 
 Decision 104 amends decisions 29 and 41 for the sandbox lane. The page asks
@@ -2830,6 +2943,11 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 52 | No label, date or credential ID reaches a log of the service or of dmf-init in a full enrollment or removal. The audit entry holds no label or date, and holds the credential ID as G5 fixes (case 37) | D7b, D8 |
 | 53 | A label over the size limit or outside the allowed characters: refused, and nothing stored. A stored label is escaped or limited to the allowed set when the page shows it | D7b, D8 |
 | 54 | The date is the server's time, and a date sent by the client is refused. When the server takes it is open point 12. An unchanged proposal is stored as sent, and a changed label as changed | D7b |
+| 55 | The launcher sends the signal and the service reports its capability: the role deploys the page and the install goes on (G8) | D11, D12 |
+| 56 | A D12 checkout and no signal: the role stops before it deploys the page, with G8's message, which names only a missing or unreadable signal. It stops even when the service would report its capability | D12 |
+| 57 | A D12 checkout and a malformed signal: the role stops as in row 56 (G8's working text, open point 15) | D12 |
+| 58 | The signal is present and the service doesn't report its capability: the install pauses recoverably and doesn't stop for good. The signal check doesn't read the service's report (G8, row 41) | D11, D12 |
+| 59 | A launcher with the signal and a checkout without `approval-page`: D11's step skips with its notice, and the signal changes nothing in that install (G8) | D11 |
 
 Drift, injected-failure, scoped-token and executor-identity tests are slice E's.
 D leaves the `recipient` field, the empty executor-key field, the internal
@@ -3076,3 +3194,16 @@ Slice A is dmfdeploy/dmf-init#55.
     The operator decides which one the date is, and whether decision 114's wording
     changes. Until then, case 54 fixes only that the server sets the date and
     that a date from the client is refused.
+13. **How the launcher's signal reaches the install role** (2026-12-01).
+    "Launcher capability signal (G8)" names the options: a variable on the
+    command that runs the playbook, a file in the launcher's data root that the
+    role reads, or a value in that command's environment. The plan doesn't
+    choose one.
+14. **The form of the launcher's signal** (2026-12-01). "Launcher capability
+    signal (G8)" names the options: one fixed token, or a list of tokens with
+    the grammar of `install-capabilities.txt`. The plan doesn't choose one.
+15. **What a malformed launcher signal does** (2026-12-01). The working text of
+    "Launcher capability signal (G8)" counts a malformed signal as absent, so
+    the role stops with the same message. The other option is a separate
+    message. Under either, the role doesn't deploy the page. Which inputs are
+    malformed depends on open point 14.
