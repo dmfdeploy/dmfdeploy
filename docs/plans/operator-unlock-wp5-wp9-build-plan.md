@@ -2918,8 +2918,11 @@ mechanism uses one. Each case row below says which part it needs.
    "Limits and the uniform refusal (G4)"; "Public mode").
 5. **The per-source limit takes the client address that the service sees,** and
    G4's bound covers no capacity ("Limits and the uniform refusal (G4)", "The
-   limits" and "The bound on a shared or translated address"). No limit applies
-   to a call that names a live session, so no limit delays a valid call on one.
+   limits" and "The bound on a shared or translated address"). G4 says of a
+   valid call, which is step 5 of its order, "no limit applies", so no limit
+   delays a valid call on a live session. A wrong method or an oversize body
+   is in step 3 even when the call names a live session, and a limit can touch
+   it.
 6. **The installer's route is partly fixed.** The installer mints a token for
    `approval-installer` with the audience `approval-service`, port-forwards to
    the service's internal port, and sends the token on each call. It holds no
@@ -3006,9 +3009,9 @@ clients makes the per-source limit act like the global limit. An attacker who
 changes addresses reaches only the global pause already ("Limits and the
 uniform refusal (G4)", "The limits").
 
-**G4's property holds under every option.** A call that names a live session
-passes no limit (step 5 of G4's order), so no option lets a limit delay the
-administrator's valid assertion, from a shared address or from a separated one.
+**G4's property holds under every option.** A valid call on a live session is
+step 5 of G4's order, where "no limit applies", so no option lets a limit delay
+the administrator's valid assertion, from a shared address or from a separated one.
 What the choice changes is which sources the limit can tell apart, and so whose
 counted failures pause whose. G4's tests inject the source address, so they keep
 their meaning under every option. The environment test (case 61) shows which
@@ -3082,7 +3085,8 @@ all clients share one source.
 
 **Tests.** The plan's test for G12 is "Render the objects and read the address
 from a LAN client" ("Design records", row G12). Cases 60 to 65 hold it, each with
-the pull request that proves it. Cases 13, 15 and 17 and G4's tests stay as
+the pull request that proves it. The cases can be written in full only after
+open points 16 to 19 are answered. Cases 13, 15 and 17 and G4's tests stay as
 they are. The rows below add checks and replace none. Each fails without the
 rule it proves:
 
@@ -3094,12 +3098,14 @@ rule it proves:
   record names the client's address fails it. It needs an environment, so only
   D12 can run it.
 - **The installer's route reaches the internal listener and no other pod
-  does** (cases 62 and 63). The render case checks the selectors of the
-  policies against the workloads that exist. The environment case needs a
-  running network plugin, so only D12 can run it.
-- **The bound is in the ingress and the service holds none** (cases 64 and 65).
-  The render case fails if the bound is missing or the service carries a limit.
-  The environment case fails if the service sees a connection beyond the bound.
+  does** (cases 62 and 63). The render case checks which policies exist and
+  what their selectors match, under the answer to open point 18. It can't show
+  whether the plugin admits a port-forward's traffic. The environment case
+  checks that, needs a running network plugin, and so only D12 can run it.
+- **The bound sits where the answer to open point 19 puts it** (cases 64 and
+  65). The render case fails if the bound is missing there, or if the service
+  carries a limit when the answer says it holds none. The environment case
+  fails if a connection beyond the bound gets through.
 
 ### Cross-device flow (O1)
 
@@ -3229,10 +3235,10 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 59 | A launcher with the signal and a checkout without `approval-page`: D11's step skips with its notice, and the signal changes nothing in that install (G8) | D11 |
 | 60 | The rendered objects expose the page on the mechanism that open point 16 fixes and on no other port, and expose neither the internal listener nor the audit owner outside the cluster (G12). It can run once open point 16 is answered | D10, second part (the page's Service, policy and ingress) |
 | 61 | From a LAN client, the service sees the address that the answer to open point 17 names. If that is the client's address, it is not a node's, an ingress controller's or a pod's address. If it is a shared address, it is that one address (G12). It needs an environment, so it can run only in D12 | D12 |
-| 62 | The policies for the console and the installer admit the console's route and the installer's route to the internal listener and no other pod, and each selector matches only the workloads that exist (G5, G12). It can run once open point 18 is answered | D10, second part (the page's Service, policy and ingress) |
+| 62 | The render shows which policies exist and what their selectors match, and does not show whether a port-forward's traffic is admitted (case 63 checks that). The console's policy selects only the service's pods and admits only the console. With a policy for the installer (option A of open point 18), it exists and selects only the service's pods. With none (option B), no policy closes the installer's route (G5, G12). It can run once open point 18 is answered | D10, second part (the page's Service, policy and ingress) |
 | 63 | The installer reaches the internal listener through its port-forward with its token. A pod in another namespace, and a pod in `dmf-approval` that isn't the console, can't call it (case 17, G12). It needs an environment, so it can run only in D12 | D12 |
-| 64 | The ingress holds the bound on simultaneous connections that open point 19 settles, and the approval service's Deployment and configuration hold no connection limit (G12). It can run once open points 16 and 19 are answered | D10, second part (the page's Service, policy and ingress) |
-| 65 | With the bound reached, the next connection to the page is refused before the service sees it, and a call on a connection that is already open still succeeds (G4, G12). It needs an environment, so it can run only in D12 | D12 |
+| 64 | The render holds the bound on simultaneous connections where the answer to open point 19 puts it, and the approval service's Deployment and configuration hold no connection limit only if that answer says the service holds none (G12). It can run once open points 16 and 19 are answered | D10, second part (the page's Service, policy and ingress) |
+| 65 | With the bound reached, the next connection to the page is refused where the answer to open point 19 puts the bound, and a call on a connection that is already open still succeeds (G4, G12). It can run once open points 16 and 19 are answered. It needs an environment, so it can run only in D12 | D12 |
 
 Drift, injected-failure, scoped-token and executor-identity tests are slice E's.
 D leaves the `recipient` field, the empty executor-key field, the internal
