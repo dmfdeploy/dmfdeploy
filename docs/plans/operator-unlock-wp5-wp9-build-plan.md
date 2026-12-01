@@ -514,6 +514,46 @@ The operator answered the removal gap and the label of a passkey later on
      the label and the date stay out of the record. D7b carries the server's
      part (see "Slice D build order"), and D8 carries the page's.
 
+## Decisions of 2026-12-01
+
+The operator answered the questions about how a device trusts the page's name,
+and several open points, on 2026-12-01T12:50Z. Numbering continues from
+decision 114.
+
+115. **The new device learns that its enrollment finished (open point 11, first
+     half).** The operator answered yes. This settles only that the new device
+     learns the result. The route that gives it the answer is still open. Open
+     point 11 lists the options: an answer of an existing route, or the screens
+     of the installer and the approving device alone. The second half of open
+     point 11, the page's view after a refusal that follows a lost answer, stays
+     open.
+116. **The installer shows the certificate steps for the first device, and the
+     console's settings page shows them for later devices.** The operator chose
+     this for the steps that tell an administrator how to trust the certificate
+     authority on each platform. "Trusting the certificate authority" holds the
+     guidance.
+117. **The approval service's own listener offers the CA file, and an already
+     trusted device shows the fingerprint to compare.** The operator chose this
+     for where a device gets the CA file and how the administrator checks it.
+     "Trusting the certificate authority" holds the guidance. The exposure
+     record (G12) still decides which port and mechanism the listener uses.
+118. **Android's install-then-compare order is accepted.** The operator
+     accepted it for the CA steps. The steps tell the administrator to remove the
+     CA if the fingerprints differ.
+119. **The date of an enrollment is the time when the service builds the
+     change (open point 12).** This amends decision 114, which says that the
+     server records the time when an enrollment completes. The rest of decision
+     114 stands.
+120. **Case 39 is corrected to the transaction record (G1) and the merged code
+     (open point 10).** The operator decided that the text of case 39 changes
+     and the transaction record stands. No code changes.
+121. **The launcher's signal is one fixed token, passed as a variable on the
+     command that runs the playbook (open points 13 and 14).** "Launcher
+     capability signal (G8)" holds the contract.
+122. **A malformed signal counts as absent, and the role stops with the same
+     message (open point 15).** "Launcher capability signal (G8)" holds the
+     contract.
+
 ## How an administrator approves an operation
 
 In steady state the sandbox unseals itself, so approvals are rare: the monthly
@@ -792,12 +832,20 @@ the sandbox is an unsafe, ephemeral learning environment (decision 75).
   modes (decisions 58 and 76). Its key is on the node, so the certificate
   manager renews both certificates there, and a copy is in the recovery
   package.
-- **The CA comes from the workstation.** dmf-init serves the CA
-  download for enrollment from the workstation and shows the CA's fingerprint
-  there; the console shows the fingerprint too. The administrator compares it
-  with the fingerprint in the device's certificate details. The enrollment
-  instructions show where to find it on each platform. The administrator picks the platform, because the browser's user
+- **The first device gets the CA from the workstation, and a later device gets
+  it from the approval service.** dmf-init serves the CA
+  download for the first enrollment from the workstation and shows the CA's
+  fingerprint there; the console shows the fingerprint too. For a later device,
+  the approval service's own listener offers the CA file, and an already trusted
+  device shows the fingerprint to compare (decision 117). The administrator
+  compares it with the fingerprint in the device's certificate details. The
+  installer shows the steps for each platform for the first device, and the
+  console's settings page shows them for later devices (decision 116). They show
+  where to find the fingerprint on each platform. The administrator picks the platform, because the browser's user
   agent reports a Mac on an iPad.
+- **On Android, the steps install the CA before the administrator compares.**
+  The steps tell the administrator to remove the CA if the fingerprints differ
+  (decision 118).
 - **After the CA is trusted, a spoofed `.local` name can't approve.** This
   holds only for devices that installed the CA. Another device on the LAN can
   claim the name, but it can't present a certificate from the CA. The browser
@@ -1196,8 +1244,8 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 | D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); rows 52 and 53 for the label field; the removal view, after D7b; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only; the console shows no recommendation | 4 and 3; 250 and 200 | None |
 | D10 | [G5](#service-to-owner-channel-g5), [G12](#deployment-objects-d10) | Rendered manifests (see "Deployment objects") | 8; 380 and 230 | The record volume keeps one writer |
-| D11 | [G8](#launcher-capability-signal-g8) with open points 13 to 15 decided, [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59 | 5; 300 and 300 | Merges and ships in R2 before D12 |
-| D12 | [G8](#launcher-capability-signal-g8) with open points 13 to 15 decided, device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58 | 3; 40 and 120 | See "Releases and launchers" |
+| D11 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59 | 5; 300 and 300 | Merges and ships in R2 before D12 |
+| D12 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58 | 3; 40 and 120 | See "Releases and launchers" |
 
 ### Releases and launchers
 
@@ -1494,9 +1542,10 @@ holds it while it runs, so a second process refuses to start. The volume holds
 two files:
 
 - `registry.json`: the registry version, and each credential with its copy,
-  its label and its date (decision 114). When the server takes the date is
-  open point 12: the new registry in `pending.json` holds the date before the
-  commit, and a commit can come late after an unknown outcome or a restart.
+  its label and its date (decision 114). The service takes the date when it
+  builds the change (decision 119), so the new registry in `pending.json` holds
+  the date before the commit, and a commit that comes late after an unknown
+  outcome or a restart keeps it.
 - `pending.json`, present only while a transaction is in flight: its request
   ID, the exact audit entry, the registry version it starts from, and the full
   new `registry.json`.
@@ -2416,7 +2465,7 @@ page doesn't design the others.
 | G5 | Service-to-owner channel | Named identities and audiences, a route-by-route authorization, no caller-supplied actor or event type, token review with rotation, the RBAC to mint and port-forward. One in-process mutex and one volume lock, and a rollout that never runs two writers. Fixed in [Service-to-owner channel (G5)](#service-to-owner-channel-g5) | Calls from an unauthorized pod; selectors checked against the workloads that actually exist | D5, D10 |
 | G6 | Registration and PRF evidence | The server refuses an assertion whose user-verified flag is 0 (decision 105). No authenticator is relied on to withhold the PRF output without user verification: on 2026-11-30, Chrome on the Mac returned it. `topOrigin` absent, `crossOrigin` handled alike in both ceremonies, the allowed backup-flag combinations, and the rules for attested and extension data. Fixed in [Registration and PRF evidence (G6)](#registration-and-prf-evidence-g6) | An assertion with the user-verified flag 0 that the verifier refuses, and a negative test for each rule | D4, D8 |
 | G7 | Catalogue reader | The mapping from a role-relative `policy_file` to the ConfigMap's basename, with collision and traversal refusal. The YAML parser and its dependency. Duplicate keys, defaults, schema fields and types, malformed names. Which bytes the page displays (the parsed text) and which bytes the digest covers (the file). Fixed in [Catalogue reader (G7)](#catalogue-reader-g7) | Missing, default and unknown values, and the real ConfigMap layout | D2 |
-| G8 | Launcher capability signal | How a launcher tells the install role that it can enroll, and that the role stops before it deploys without it. Fixed in [Launcher capability signal (G8)](#launcher-capability-signal-g8), except the shared contract of open points 13 to 15, which is decided and recorded there before D11 starts | Signal present, absent and malformed | D11, D12 |
+| G8 | Launcher capability signal | How a launcher tells the install role that it can enroll, and that the role stops before it deploys without it. Fixed in [Launcher capability signal (G8)](#launcher-capability-signal-g8), which records the shared contract of decisions 121 and 122. D11 and D12 fix the token's spelling and the variable's name as one shared value | Signal present, absent and malformed | D11, D12 |
 | G9 | Bootstrap confidentiality | The code never reaches a log, a URL, a referrer, a third-party resource or shared terminal output, and has its own rate limit and expiry. Fixed in [Bootstrap confidentiality (G9)](#bootstrap-confidentiality-g9) | Log and request capture during a full enrollment | D7, D11 |
 | G10 | Release smoke check | Each deployed entry point starts with a test configuration and its dependencies. `--help` and a capability report alone don't count. Fixed in [Release smoke check (G10)](#release-smoke-check-g10) | The check runs in R1's job | R1 |
 | G11 | Purpose semantics | Which `recipient`, `entry`, `policy_sha256`, `registry_version` and `request_digest` values are valid for each purpose, how `bind` binds a public key, and point validity if the P-256 fallback applies. It must agree with G3. Fixed in [Purpose semantics (G11)](#purpose-semantics-g11) | Purpose-specific positive and negative vectors, checked against G3's | D4, D6, D7, D7a, D8 |
@@ -2778,36 +2827,37 @@ about the checkout.
    support, an install made with it has no approval passkey and is rebuilt, and
    no case row claims that it stops (case 41; decisions 93 and 95; "Releases
    and launchers", "Non-goal").
-6. **Both sides read one contract, so D11 waits for it.** D11 ships in R2,
+6. **Both sides read one contract.** D11 ships in R2,
    and D12 doesn't merge before R2 is published ("Releases and launchers",
    "Installer before activation" and "Older launchers"), so the launcher's
    sending side is released before the role's check merges.
    If the two sides chose the transport or the form apart, a supported launcher
    could send a signal that D12's role can't read, and the install would stop.
-   So D11 and D12 don't start until open points 13 to 15 are decided and this
-   section records the shared contract: how the signal travels, its form, and
-   what counts as malformed. Until then, this record fixes the properties above
-   and not the contract.
+   So this section records the shared contract: how the signal travels, its
+   form, and what counts as malformed (decisions 121 and 122, below). D11 and
+   D12 fix the token's spelling and the variable's name, and both use one
+   shared value for each.
 
-**What the plan doesn't fix.** The plan names the signal and its three tests,
-and it doesn't fix the questions below. Each is an open point (open points 13
-to 15). The record's working text takes the stricter reading where one is
-needed, and none of it is a decision.
+**The shared contract.** The plan names the signal and its three tests. The
+operator decided the contract on 2026-12-01T12:50Z (decisions 121 and 122;
+open points 13 to 15):
 
-- **How the signal reaches the role** (open point 13). The options: a variable
-  that the launcher passes on the command that runs the playbook, a file that
-  the launcher writes in its data root and the role reads, or a value in the
-  environment of that command. The signal has to reach the role wherever the
-  role runs, and the record doesn't choose.
-- **The form the signal takes** (open point 14). The options: one fixed token
-  that means "can enroll", or a list of tokens with the grammar of
-  `install-capabilities.txt`, where the role looks for one token. A list lets a
-  later capability travel the same way.
-- **What a malformed signal does** (open point 15). Working text: a malformed
-  signal counts as absent, so the role stops with the message of property 3.
-  The other option is a separate message for a signal that is present and
-  malformed. Under either option the role doesn't deploy the page. Which inputs
-  count as malformed depends on open point 14.
+- **How the signal reaches the role** (open point 13). The launcher passes it
+  as a variable on the command that runs the playbook. The options were that
+  variable, a file that the launcher writes in its data root and the role reads,
+  or a value in the environment of that command (decision 121).
+- **The form the signal takes** (open point 14). It is one fixed token that
+  means "can enroll". The other option was a list of tokens with the grammar of
+  `install-capabilities.txt` (decision 121).
+- **What a malformed signal does** (open point 15). A malformed signal counts
+  as absent, so the role stops with the message of property 3. The other option
+  was a separate message for a signal that is present and malformed (decision
+  122). With one fixed token, a signal that is present and isn't that token is
+  malformed.
+
+The plan doesn't fix the token's spelling or the variable's name. D11 and D12
+fix them, and they stay one shared value that the launcher and the role both
+use.
 
 **Tests.** The plan names three: signal present, absent and malformed ("Design
 records", row G8). Cases 55 to 59 hold them, with the pull request that proves
@@ -2937,7 +2987,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 36 | A result that reports `cross-platform` or no attachment: the page discards it and doesn't call `finish` | D8 |
 | 37 | A full approval and a refused one leave no session ID, response, copy or PRF value in a log | D6, D8 |
 | 38 | `install`: result present, missing, false and late, and a restart | Slice E (decision 97) |
-| 39 | The audit owner can't write: the enrollment is refused and the registry doesn't change | D5, D7 |
+| 39 | The audit owner can't write. A failed write to disk or a broken record is an unknown outcome: the enrollment doesn't complete, the registry doesn't change, `pending.json` stays, the same entry is sent again, and no other transaction starts. Only the owner's answer `refused` refuses the enrollment and deletes `pending.json` (G1, "A definite refusal and an unknown outcome"; decision 120) | D5, D7 |
 | 40 | A crash at each journal boundary | D3, D7 |
 | 41 | A launcher without the signal and a D12 checkout: the install stops before the page deploys, with a message. A launcher with the signal and a service that doesn't report the capability: the install pauses recoverably. A pre-D12 checkout is out of support, and no row claims it stops | D11, D12 |
 | 42 | The warning shows for one passkey, for unknowns only, and for two passkeys in one claimed group. It clears for two explicitly claimed groups. The install still completes | D8, D11 |
@@ -2952,10 +3002,10 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 51 | With one passkey the list holds one entry, and its removal is refused with no entry (case 22) | D7b |
 | 52 | No label, date or credential ID reaches a log of the service or of dmf-init in a full enrollment or removal. The audit entry holds no label or date, and holds the credential ID as G5 fixes (case 37) | D7b, D8 |
 | 53 | A label over the size limit or outside the allowed characters: refused, and nothing stored. A stored label is escaped or limited to the allowed set when the page shows it | D7b, D8 |
-| 54 | The date is the server's time, and a date sent by the client is refused. When the server takes it is open point 12. An unchanged proposal is stored as sent, and a changed label as changed | D7b |
-| 55 | The launcher sends the signal and the service reports its capability: the role deploys the page and the install goes on (G8) | D11, D12 |
+| 54 | The date is the server's time, taken when the service builds the change (decision 119), and a date sent by the client is refused. An unchanged proposal is stored as sent, and a changed label as changed | D7b |
+| 55 | The launcher sends the signal (the fixed token, as a variable on the command that runs the playbook) and the service reports its capability: the role deploys the page and the install goes on (G8) | D11, D12 |
 | 56 | A D12 checkout and no signal: the role stops before it deploys the page, with G8's message, which names only a missing or unreadable signal. It stops even when the service would report its capability | D12 |
-| 57 | A D12 checkout and a malformed signal: the role stops as in row 56 (G8's working text, open point 15) | D12 |
+| 57 | A D12 checkout and a malformed signal, which is a value that isn't the fixed token: the role stops as in row 56 (decision 122) | D12 |
 | 58 | The signal is present and the service doesn't report its capability: the install pauses recoverably and doesn't stop for good. The signal check doesn't read the service's report (G8, row 41) | D11, D12 |
 | 59 | A launcher with the signal and a checkout without `approval-page`: D11's step skips with its notice, and the signal changes nothing in that install (G8) | D11 |
 
@@ -3185,8 +3235,9 @@ Slice A is dmfdeploy/dmf-init#55.
     owner** (2026-11-30). Case 39 says that when the audit owner can't write, the
     enrollment is refused and the registry doesn't change. "Transaction protocol
     (G1)" counts a failed write to disk as an unknown outcome, which keeps the
-    change pending and sends it again. The operator decides which text changes.
-    Until then, the screens W12 and W16 of "The administrator's path" cite G1 and not case 39.
+    change pending and sends it again. Settled by decision 120: case 39 changes
+    to G1 and the merged code, with no code change. The screens W12 and W16 of
+    "The administrator's path" cite G1 and not case 39.
 11. **Two results that no route gives the page** (2026-11-30). The new device
     can't learn whether its enrollment committed, so the finished screens F6 and
     L6 of "The administrator's path" have no route. And after a refusal that
@@ -3194,26 +3245,30 @@ Slice A is dmfdeploy/dmf-init#55.
     the list at the start of a removal session shows the enrolled passkeys. The
     operator decides whether either needs a route, and if so which: an answer of
     an existing route, or the screens of the installer and the approving device
-    alone.
+    alone. First half settled by decision 115: the new device learns the result,
+    and the route is open. Second half open: the page after a refusal that
+    follows a lost answer.
 12. **When the server takes an enrollment's date** (2026-11-30). Decision 114
     says that the server records the time when an enrollment completes.
     "Transaction protocol (G1)" writes the full new registry, date included, to
     `pending.json` before it sends the audit entry, and after an unknown outcome
     or a restart the commit can come much later. So the time the service builds
     the change and the time it commits can differ, for example across midnight.
-    The operator decides which one the date is, and whether decision 114's wording
-    changes. Until then, case 54 fixes only that the server sets the date and
-    that a date from the client is refused.
+    Settled by decision 119: the date is the time when the service builds the
+    change, and the decision amends decision 114's wording. Case 54 holds it.
 13. **How the launcher's signal reaches the install role** (2026-12-01).
     "Launcher capability signal (G8)" names the options: a variable on the
     command that runs the playbook, a file in the launcher's data root that the
-    role reads, or a value in that command's environment. The plan doesn't
-    choose one. D11 and D12 wait for this point, and for points 14 and 15.
+    role reads, or a value in that command's environment. Settled by decision 121: a variable on the command that runs the
+    playbook.
 14. **The form of the launcher's signal** (2026-12-01). "Launcher capability
     signal (G8)" names the options: one fixed token, or a list of tokens with
-    the grammar of `install-capabilities.txt`. The plan doesn't choose one.
+    the grammar of `install-capabilities.txt`. Settled by decision 121: one fixed
+    token. D11 and D12 fix its spelling and the variable's name as one shared
+    value.
 15. **What a malformed launcher signal does** (2026-12-01). The working text of
     "Launcher capability signal (G8)" counts a malformed signal as absent, so
     the role stops with the same message. The other option is a separate
-    message. Under either, the role doesn't deploy the page. Which inputs are
-    malformed depends on open point 14.
+    message. Under either, the role doesn't deploy the page. Settled by decision
+    122: a malformed signal counts as absent, and the role stops with the same
+    message.
