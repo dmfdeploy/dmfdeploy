@@ -3310,8 +3310,8 @@ name in the TLS hello and to pass the stream through to the service. Nobody has
 checked this on the cluster. It is the first check of D10's second part, and
 that part builds nothing before it. If the controller can't, the part reports
 before it builds. What follows a failed check isn't decided here.
-The address that the announcement carries under option 4 is the address where
-the controller listens. D10 and D12 check that address, and the plan doesn't
+Under option 4 the announcement must carry the address where the controller
+listens. D10 and D12 check that address, and the plan doesn't
 assume it.
 
 **What exists today.** The first part of D10 is merged in dmf-infra. It holds
