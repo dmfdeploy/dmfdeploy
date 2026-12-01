@@ -3070,14 +3070,17 @@ or the reading means something else. This record doesn't choose the ingress, a
 number or a mechanism.
 
 **G4's property holds.** A bound refuses a new connection when it is full. It
-doesn't delay a call on a connection that is already open, and it isn't one of
-G4's limits, which act inside the service on counted failures. A flood that
-fills the bound turns away new connections of every client alike, the
-administrator's too. G4 already says that capacity is what no limit bounds
-("The bound on a shared or translated address"), and this bound moves the point
-where capacity runs out from the service to the ingress. The session's lifetime
-limits how long a flood can hold one session back, and the administrator starts
-a new session from the console afterwards.
+doesn't delay a call on a connection that is already open. Under the reading
+above, it isn't one of G4's limits, which act inside the service on counted
+failures. Whether a flood that fills the bound turns away every client's new
+connections depends on the bound. A total bound turns them all away, the
+administrator's too. A bound for each source turns away only the new
+connections from the source that is full, and that is every client only where
+the clients share one source (question 2). G4 already says that capacity is what
+no limit bounds ("The bound on a shared or translated address"), and under the
+reading this bound moves the point where capacity runs out from the service to
+the ingress. The session's lifetime limits how long a flood can hold one session
+back, and the administrator starts a new session from the console afterwards.
 
 **Working text, the stricter reading.** The bound is one total on simultaneous
 connections to the page's listener, set at D10, and the service holds no
@@ -3118,11 +3121,14 @@ rule it proves:
   connection to case 63. Case 63 needs an environment, so only D12 can run it.
 - **The render holds a bound, and a full bound refuses new connections** (cases
   64 and 65). The render case fails if no rendered object holds a bound on
-  simultaneous connections. The environment case fails if a connection beyond
-  the bound gets through, or if a call on a connection that is already open
-  fails. The answer to open point 19 adds where the bound sits (case 64) and
-  where the refusal happens (case 65), and that the service holds no limit if
-  the answer says so. Case 65 needs an environment, so only D12 can run it.
+  simultaneous connections. The environment case fails if a new connection that
+  the full bound covers gets through, or if a call on a connection that is
+  already open fails. For a bound for each source, the connection that the bound
+  covers is one from the source that is full. For a total bound, it is any new
+  connection. The answer to open point 19 adds whether the bound is one total or
+  one for each source, where the bound sits (case 64) and where the refusal
+  happens (case 65), and that the service holds no limit if the answer says so.
+  Case 65 needs an environment, so only D12 can run it.
 
 
 ### Cross-device flow (O1)
@@ -3256,7 +3262,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 62 | The render shows which policies exist and what their selectors match. The console's policy selects only the service's pods and admits the console. The render doesn't show whether a port-forward's traffic is admitted (G5, G12). The answer to open point 18 adds the check that a policy for the installer exists and selects only the service's pods (option A), or that none exists (option B) | D10, second part (the page's Service, policy and ingress) |
 | 63 | The installer, through its port-forward with its token, gets a success on a protected route of the internal listener. A protected route is every route of the internal listener except `/healthz`. A caller without a valid token (no token, a bad token or another identity) gets `401` or `403` on a protected route where it reaches the port (case 17). `/healthz` may answer without a token, and that doesn't fail the case. The answer to open point 18 adds the check that a policy refuses the connection from other pods, if the answer promises that. It needs an environment, so only D12 can run it (G5, G12) | D12 |
 | 64 | The render holds a bound on simultaneous connections in a rendered object (G12). The answer to open point 19 adds where the bound sits, and that the service holds no connection limit if the answer says so | D10, second part (the page's Service, policy and ingress) |
-| 65 | With the bound reached, the next connection to the page is refused, and a call on a connection that is already open still succeeds (G4, G12). The answer to open point 19 adds where the refusal happens. It needs an environment, so only D12 can run it | D12 |
+| 65 | With the bound reached, a new connection that the full bound covers is refused (if the bound is for each source, a connection from the source that is full), and a call on a connection that is already open still succeeds (G4, G12). The answer to open point 19 adds whether the bound is one total or one for each source, and where the refusal happens. It needs an environment, so only D12 can run it | D12 |
 
 Drift, injected-failure, scoped-token and executor-identity tests are slice E's.
 D leaves the `recipient` field, the empty executor-key field, the internal
@@ -3540,4 +3546,6 @@ Slice A is dmfdeploy/dmf-init#55.
     ingress bounds connections at D10, and the service gets no limit. The plan's
     earlier text didn't hold the answer. The operator confirms or corrects the
     reading, and says whether a bound in the ingress means an ingress in the
-    path of every option. The answer adds to cases 64 and 65 the place of the bound and of the refusal. Open.
+    path of every option. The answer adds to cases 64 and 65 the place of the
+    bound and of the refusal, and fixes whether the bound is one total or one for
+    each source. Open.
