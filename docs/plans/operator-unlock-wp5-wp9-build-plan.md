@@ -1241,11 +1241,11 @@ explicit operator step, placed after the last code it must contain.
 | D7a | dmf-init | The two-request finish of a later enrollment (decision 111): the first request releases the approver's own copy after a verified assertion, and the second takes the new copy | No caller until D8's page | D7 |
 | D7b | dmf-init | The removal session's listing step and the label and the date of each passkey (decisions 113 and 114): the list in the answer of the first `begin`, and the label and date in the registry and in an enrollment's messages | No caller until D8's page | D7, D7a |
 | D7c | dmf-init | The result call (decision 124): the retained session and its one call | No caller until D8's rebuild | D7, and open points 21 and 22 |
-| D8 | dmf-init | The copy format and the page. The label field and the removal view come after D7b | Operation approvals stay unreachable | D4, D6, D7, D7a. The label field and the removal view also D7b |
+| D8 | dmf-init | The copy format and the page. The label field and the removal view come after D7b | Operation approvals stay unreachable | D4, D6, D7, D7a. The label field and the removal view also D7b. The page's screen names, and so its rebuild that reads them, also open point 20 |
 | D9 | dmf-cms | Session start for a second enrollment and a removal | Hidden until a value says the service exists | D6 |
-| D9a | dmf-cms | The card's second QR code for an approving device, the "Continue on this device" control and the link builder's screen name (decisions 123 and 127) | Hidden until a value says the service exists, as D9 | D9 and decision 123 |
+| D9a | dmf-cms | The card's second QR code for an approving device, the "Continue on this device" control and the link builder's screen name (decisions 123 and 127) | Hidden until a value says the service exists, as D9 | D9, decision 123 and open point 20 |
 | D10 | dmf-infra | The deployment at zero replicas | Zero replicas, no capability line | R1 |
-| D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability | Skips with a notice while the checkout lacks `approval-page` | D7, D8 |
+| D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability | Skips with a notice while the checkout lacks `approval-page` | D7, D8, and open point 20 for the screen name in the installer's link (decision 123) |
 | D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, D7a, D7c, D8's rebuild that calls the result route, D9a, R1, R2, C1 |
 
 Sixteen pull requests: twelve in dmf-init, two in dmf-cms and two in dmf-infra.
@@ -1276,11 +1276,11 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D7a | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), [G11](#purpose-semantics-g11) | Rows 44 and 45, with rows 24 and 28 | 2 and 2; 150 and 250 | None until D8's page calls it |
 | D7b | [G1](#transaction-protocol-g1), [G11](#purpose-semantics-g11) | Rows 46 to 54, with rows 4, 21, 22, 24 and 37 | 3 and 3; 200 and 300 | None until D8's page calls it |
 | D7c | [G4](#limits-and-the-uniform-refusal-g4), [G1](#transaction-protocol-g1) | Row 68, with rows 2, 3 and 15 | Not estimated | None until D8's rebuild calls it |
-| D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows, including rows 66, 67 and 69; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); rows 52 and 53 for the label field; the removal view, after D7b; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
+| D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows, including rows 66, 67, 69 and 71; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); rows 52 and 53 for the label field; the removal view, after D7b; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only; the console shows no recommendation | 4 and 3; 250 and 200 | None |
-| D9a | None | Rows 66 and 70 | Not estimated | None |
+| D9a | None | Rows 66, 70 and 71 | Not estimated | None |
 | D10 | [G5](#service-to-owner-channel-g5), [G12](#exposure-record-g12) | Rendered manifests (see "Deployment objects"); rows 60, 62 and 64, in D10's second part | 8; 380 and 230 | The record volume keeps one writer |
-| D11 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59 | 5; 300 and 300 | Merges and ships in R2 before D12 |
+| D11 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59; row 71 | 5; 300 and 300 | Merges and ships in R2 before D12 |
 | D12 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58; rows 61, 63 and 65, which need an environment | 3; 40 and 120 | See "Releases and launchers" |
 
 ### Releases and launchers
@@ -3373,6 +3373,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 68 | The result call (decision 124): `done` only if the registry holds the credential at the moment of the call. "Not yet" for a call that passes its checks, while the session is live in stage `bound`, `released` or `committing` and the registry doesn't hold the credential. The call's other checks apply unchanged. The uniform refusal for a result call that names another credential, for a credential that the registry no longer holds, for any call other than the result call on a retained session, and for any call after the retained time ends (the original expiry at the latest). While a later enrollment is live in `bound`, its `credential` and `enroll-approve` calls stay available and succeed when their checks pass (decision 111). No answer holds a copy, a secret or a count of passkeys. Open points 21 and 22 add the check of the retained time and of who learns the answer | D7c |
 | 69 | Each screen-lock prompt comes only after a tap on its own screen (decision 126) | D8 |
 | 70 | The card's second QR code, for an approving device, carries the same session ID as the first code and a different screen name, and shows only after a tap on "Use another device to approve" (decisions 123 and 127) | D9a |
+| 71 | A link that D9a's console builder or D11's installer builds opens, on the page, the screen whose name it carries. The page and both builders read one shared list of names, so no builder writes a name that the page doesn't read. Open point 20's answer fixes the names in that list, and the case holds for any list it fixes (decision 123) | D8 with D9a, and D8 with D11 |
 
 Drift, injected-failure, scoped-token and executor-identity tests are slice E's.
 D leaves the `recipient` field, the empty executor-key field, the internal
@@ -3678,8 +3679,9 @@ Slice A is dmfdeploy/dmf-init#55.
     name in the link. The working text uses `first`, `new`, `approve` and
     `remove`. The operator's answer says whether those are the names. The page, the
     link builder and the installer's link share one spelling, so the answer fixes
-    it for D8, D9a and D11. The answer adds to case 66 the check that each named
-    screen opens for the names it fixes, and may add the check that the page
+    it for D8, D9a and D11, and the answer gates D8's rebuild, D9a and D11 ("Pull
+    requests"). The answer adds to case 66 the check that each name it fixes
+    opens its screen, and may add the check that the page
     removes the name from the address bar after it reads it. Open.
 21. **How long the result of decision 124 stays available, and what the public
     listener serves meanwhile** (2026-12-01). The working text keeps the result
