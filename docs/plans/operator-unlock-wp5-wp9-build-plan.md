@@ -2778,9 +2778,10 @@ about the checkout.
    support, an install made with it has no approval passkey and is rebuilt, and
    no case row claims that it stops (case 41; decisions 93 and 95; "Releases
    and launchers", "Non-goal").
-6. **Both sides read one contract, so D11 waits for it.** D11 ships in R2
-   before D12 exists ("Releases and launchers", "Installer before activation"),
-   so the launcher's sending side is fixed before the role's check is written.
+6. **Both sides read one contract, so D11 waits for it.** D11 ships in R2,
+   and D12 doesn't merge before R2 is published ("Releases and launchers",
+   "Installer before activation" and "Older launchers"), so the launcher's
+   sending side is released before the role's check merges.
    If the two sides chose the transport or the form apart, a supported launcher
    could send a signal that D12's role can't read, and the install would stop.
    So D11 and D12 don't start until open points 13 to 15 are decided and this
