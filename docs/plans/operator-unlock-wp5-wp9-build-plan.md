@@ -3296,7 +3296,7 @@ each. Each test fails without the rule it proves:
 
 This record says how a device reaches the approval service's page, which client
 address the service sees there, and how the console and the installer reach the
-internal listener. The plan names these four things and leaves them open
+internal listener. The plan named these four things and left them open
 ("Design records", row G12). The record states what the plan already fixes, with
 the source of each point. It asked what the plan left open as four questions
 with options (open points 16 to 19). The operator answered them, and decisions
@@ -3311,8 +3311,8 @@ checked this on the cluster. It is the first check of D10's second part, and
 that part builds nothing before it. If the controller can't, the part reports
 before it builds. What follows a failed check isn't decided here.
 Under option 4 the announcement must carry the address where the controller
-listens. D10 and D12 check that address, and the plan doesn't
-assume it.
+listens. Case 60 (D10) and case 61 (D12) check that address, and the plan
+doesn't assume it.
 
 **What exists today.** The first part of D10 is merged in dmf-infra. It holds
 the Services for the internal listener and for the audit owner, and the
@@ -3371,9 +3371,10 @@ lists NetworkPolicies for the console, the page, and service to audit owner.
 address of the Service for the internal listener, with the console's service
 account token. A policy admits the console's pods. The installer's route is a
 port-forward from the workstation, with the token that the installer mints. The
-two routes differ in where the traffic comes from and how it is admitted. They
-end at the same internal listener on the same port, and both pass token review
-(case 17).
+two routes differ in where the traffic comes from and how it is admitted. Both
+target the same internal listener and port, and every call that reaches it
+passes token review (case 17). Whether the installer's port-forward reaches it
+under the console's policy isn't established until case 63 runs at D12.
 
 **The CA file (decision 117).** The approval service's own listener offers the
 CA file to a later device ("Trusting the certificate authority"). So the
@@ -3396,7 +3397,7 @@ stay as the record of what was considered.
 | 1. Host port 443 on the node | 443 | The name resolves to the node's address, as announced today. No port in the link, and the origin has none. The node's port 443 may already serve the ingress controller that serves the console. The plan doesn't say, and D10 must check it | Kept |
 | 2. A Service of type `LoadBalancer` on 443 | 443 | The announcement must carry the address that the load balancer gives, which may differ from the node's address. No port in the link | Kept |
 | 3. A node port | A port in the node-port range, never 443 | The link, the address that the console shows and the origin all carry the port. The name alone doesn't open the page. The service needs its public port as configuration, and a wrong value fails every assertion on the origin check (case 10) | Kept |
-| 4. The existing ingress controller, with TCP passthrough (chosen, decision 129) | 443 | Needs the cluster's ingress controller to route by the name in the TLS hello and pass the stream on. Nobody has checked this, and D10's second part checks it first. The announcement must carry the address where the controller listens, and D10 and D12 check that address. No port in the link | Kept. The controller sees no request content |
+| 4. The existing ingress controller, with TCP passthrough (chosen, decision 129) | 443 | Needs the cluster's ingress controller to route by the name in the TLS hello and pass the stream on. Nobody has checked this, and D10's second part checks it first. The announcement must carry the address where the controller listens, and case 60 (D10) and case 61 (D12) check that address. No port in the link | Kept. The controller sees no request content |
 | 5. TLS terminated in front of the service | 443 | As option 4 | **Changed.** See below |
 
 With options 1 to 3 no component in front of the service routes by name, so each
@@ -3466,7 +3467,7 @@ and it applies only to options 4 and 5.
 **Decision 131 chooses option B.** The installer has no NetworkPolicy, and
 token review alone refuses other callers. The plan still doesn't establish
 whether the network plugin admits the port-forward's traffic once the console's
-policy selects the service's pods. Case 63 at D12 proves it.
+policy selects the service's pods. Case 63 at D12 tests it.
 
 The plan fixes the mint, the port-forward and the audience. The question was
 whether a NetworkPolicy for the installer admits the port-forward's traffic,
@@ -3541,21 +3542,27 @@ rule it proves:
   Service of type NodePort or LoadBalancer, a host port, or an ingress route)
   that reaches the internal listener or the audit owner from outside the
   cluster, fails it. Decision 129 adds the check that the exposure uses the
-  existing ingress controller with TCP passthrough on port 443. D10's second
-  part holds this check, after its first check of the precondition.
+  existing ingress controller with TCP passthrough on port 443, and that the
+  render shows the page's name announced with the address where the controller
+  listens, and fails on any other address. D10's second part holds these
+  checks, after its first check of the precondition.
 - **The service sees a recorded address, and G4's limit takes it** (case 61).
   The test sends from a LAN client over the deployed path, records the address
   that the service sees, and checks that G4's per-source limit takes that
   address. Decision 130 adds the check that the service takes its source from
   the connection's peer address and from no header, so a header that names
-  another address changes nothing. It needs an environment, so only D12 can run
+  another address changes nothing. The recorded address must be an address of
+  the ingress controller and not the LAN client's own address, and the case
+  fails on the client's address. The case also checks the announced address
+  that case 60 renders. It needs an environment, so only D12 can run
   it.
 - **The render shows the policies, and the installer reaches a protected route**
   (cases 62 and 63). The render case checks which policies exist and what their
   selectors match, and that the console's policy selects only the service's pods
   and admits the console. It can't show whether the plugin admits a
-  port-forward's traffic. The environment case checks that the installer gets a
-  success on a protected route, and that a caller without a valid token gets
+  port-forward's traffic. The environment case requires that the installer gets a
+  success on a protected route, and fails if the installer's call doesn't reach
+  the listener or doesn't succeed. It also checks that a caller without a valid token gets
   `401` or `403` on a protected route where it reaches the port. `/healthz` may
   answer without a token. Decision 131 adds to case 62 the check that no policy
   for the installer exists. Case 63 claims no refusal by a policy, because
@@ -3701,10 +3708,10 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 57 | A D12 checkout and a malformed signal, which is a value that isn't the fixed token: the role stops as in row 56 (decision 122) | D12 |
 | 58 | The signal is present and the service doesn't report its capability: the install pauses recoverably and doesn't stop for good. The signal check doesn't read the service's report (G8, row 41) | D11, D12 |
 | 59 | A launcher with the signal and a checkout without `approval-page`: D11's step skips with its notice, and the signal changes nothing in that install (G8) | D11 |
-| 60 | In every option of "Exposure record (G12)", no rendered object (a Service of type NodePort or LoadBalancer, a host port, or an ingress route) reaches the internal listener or the audit owner from outside the cluster, and the page's public listener is exposed on one port (G12). Decision 129 adds the check that the exposure uses the existing ingress controller with TCP passthrough, and the page is exposed on port 443 only. D10's second part builds nothing before its first check, that the controller can route by the name in the TLS hello and pass the stream through. What follows a failed check isn't decided here | D10, second part (the page's Service, policy and ingress) |
-| 61 | From a LAN client over the deployed path, the test records the address that the service sees, and G4's per-source limit takes that address as the source (G12). Decision 130 adds the check that the service takes its source from the connection's peer address and from no header or PROXY protocol field, so a request that carries a header naming another address leaves the source unchanged. The case also checks that the address the announcement carries under decision 129 is the address where the ingress controller listens. It needs an environment, so only D12 can run it | D12 |
+| 60 | In every option of "Exposure record (G12)", no rendered object (a Service of type NodePort or LoadBalancer, a host port, or an ingress route) reaches the internal listener or the audit owner from outside the cluster, and the page's public listener is exposed on one port (G12). Decision 129 adds the check that the exposure uses the existing ingress controller with TCP passthrough, and the page is exposed on port 443 only. It also adds that the render shows the page's name announced with the address where the ingress controller listens, and the case fails on any other address. D10's second part builds nothing before its first check, that the controller can route by the name in the TLS hello and pass the stream through. What follows a failed check isn't decided here | D10, second part (the page's Service, policy and ingress) |
+| 61 | From a LAN client over the deployed path, the test records the address that the service sees, and G4's per-source limit takes that address as the source (G12). Decision 130 adds the check that the service takes its source from the connection's peer address and from no header or PROXY protocol field, so a request that carries a header naming another address leaves the source unchanged. The recorded address must be an address of the ingress controller and not the LAN client's own address, and the case fails on the client's address. The case also checks, on the deployed path, that the address the announcement carries is the address where the ingress controller listens (case 60 renders it). It needs an environment, so only D12 can run it | D12 |
 | 62 | The render shows which policies exist and what their selectors match. The console's policy selects only the service's pods and admits the console. The render doesn't show whether a port-forward's traffic is admitted (G5, G12). Decision 131 adds the check that no policy for the installer exists | D10, second part (the page's Service, policy and ingress) |
-| 63 | The installer, through its port-forward with its token, gets a success on a protected route of the internal listener. A protected route is every route of the internal listener except `/healthz`. A caller without a valid token (no token, a bad token or another identity) gets `401` or `403` on a protected route where it reaches the port (case 17). `/healthz` may answer without a token, and that doesn't fail the case. Decision 131 gives the installer no policy, so this case claims no refusal by a policy: token review alone refuses the callers above where they reach the port (case 17). Whether the network plugin admits the port-forward's traffic is not established until this case runs, and the installer's success on a protected route proves it. It needs an environment, so only D12 can run it (G5, G12) | D12 |
+| 63 | The test requires that the installer, through its port-forward with its token, gets a success on a protected route of the internal listener, and the case fails if the installer's call doesn't reach the listener or doesn't succeed. A protected route is every route of the internal listener except `/healthz`. A caller without a valid token (no token, a bad token or another identity) gets `401` or `403` on a protected route where it reaches the port (case 17). `/healthz` may answer without a token, and that doesn't fail the case. Decision 131 gives the installer no policy, so this case claims no refusal by a policy: token review alone refuses the callers above where they reach the port (case 17). Whether the network plugin admits the port-forward's traffic is not established until this case runs, and the installer's success on a protected route would show it. It needs an environment, so only D12 can run it (G5, G12) | D12 |
 | 64 | The render holds a bound on simultaneous connections in a rendered object (G12). Decision 132 adds that the bound is one total, that it sits in the rendered objects of the ingress, and that the service's own rendered configuration sets no connection limit | D10, second part (the page's Service, policy and ingress) |
 | 65 | With the bound reached, a new connection that the full bound covers is refused and a call on a connection that is already open still succeeds (G4, G12). Decision 132 makes the bound one total, so any new connection is refused once the total is full, and the ingress refuses it and not the service. It needs an environment, so only D12 can run it | D12 |
 | 66 | A screen name in a link reaches no request, header or server log, because no call carries it and the server never sees it (decision 123). A link with a readable session ID and no readable name opens the start screen (decision 123). Decision 133 adds the check that each of the names `first`, `new`, `approve` and `remove` opens the screen that the table of "The link names the screen" gives for it | D8 for the page, D9a for the link builder |
