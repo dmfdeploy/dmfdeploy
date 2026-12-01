@@ -552,6 +552,36 @@ decision 114.
      message (open point 15).** "Launcher capability signal (G8)" holds the
      contract.
 
+## Decisions of 2026-12-01, second set
+
+The operator answered the five design questions about adding a device on
+2026-12-01T14:12Z. Numbering continues from decision 122.
+
+123. **The link carries the screen's name, which only the page reads
+     (2026-12-01T14:12Z).** The operator chose this. The QR code or link carries the
+     screen's name in the part of the link after `#`. No call carries it, and
+     the server never sees it. The screen that asks "What do you want to do?"
+     stays for a link with no readable name. "Limits and the uniform refusal
+     (G4)" holds what a changed name can do.
+124. **The new device asks the server whether its passkey is enrolled
+     (2026-12-01T14:12Z).** The operator chose this. The server reads the registry
+     at the moment of the call, and the answer isn't sealed to a key. This
+     settles the route that decision 115 left open. "Limits and the uniform
+     refusal (G4)" holds the call.
+125. **The page shows words before the prompt that creates a passkey
+     (2026-12-01T14:12Z).** The operator chose this for now. The page sends no list of
+     enrolled passkeys to a later enrollment. The server sending the enrolled
+     passkey IDs, so that the browser refuses, is tested at the next device
+     sitting before anything promises it. Decision 113 doesn't change.
+126. **Two screen-lock prompts stay on the new device, each with its own
+     screen (2026-12-01T14:12Z).** The operator chose this. A screen holds the step number,
+     one sentence of why, and one button. The next device sitting notes what
+     each prompt on Android Chrome says.
+127. **The console's card shows the QR code for the new device and a
+     "Continue on this device" control (2026-12-01T14:12Z).** The operator chose this. The
+     second QR code, for an approving device, appears only after a tap on
+     "Use another device to approve".
+
 ## How an administrator approves an operation
 
 In steady state the sandbox unseals itself, so approvals are rare: the monthly
@@ -565,6 +595,9 @@ change works like this; a restore is the same, except that dmf-init starts it.
    account token. The public address never creates sessions.
 2. **The console shows** a QR code with the session link, a short code such as
    `4F7-K2Q`, and the address where the approval happens, such as `dmf-ab12.local`.
+   For a later enrollment, the card shows the QR code for the new device and a
+   "Continue on this device" control. A second QR code, for an approving device,
+   shows only after a tap on "Use another device to approve" (decision 127).
 3. **On the administrator's device**, the QR code opens the approval page; on a
    laptop with its own passkey, a link does. The page shows what will happen,
    in plain words that the approval service writes from its own catalogue of
@@ -725,7 +758,7 @@ word, "Recommended" (or "Warning" in public mode), with an icon.
 | F3 and L1 | `begin` and `finish` of the register step, then `begin` and `finish` of the bind step. The label proposal is from the device and needs nothing. The label's field in the request is no route today (decision 114, D7b) |
 | F4 and L2 | Nothing for the 16 characters, which the page works out from its own result and the session ID ("Bootstrap confidentiality (G9)"). Nothing for the wait |
 | F5 | The installer, from its own calls to the internal listener |
-| F6 and L6 | No route. The session ends when the approval commits, and the uniform refusal that follows can't tell "done" from "expired". Decision 115 settles that the new device learns the result, and the route stays open, so the new device still stays on F4 or L2 until a route exists (open point 11) |
+| F6 and L6 | No route. The session ends when the approval commits, and the uniform refusal that follows can't tell "done" from "expired". Decision 115 settles that the new device learns the result, and decision 124 settles the route, which isn't built, so the new device still stays on F4 or L2 until it is (open point 11) |
 | L3 | `credential`, which returns the new passkey's stored values |
 | L4 | `begin` of the enroll-approve step, then the first request of `finish` (the approver's own stored values and the one-time secret), then the second request |
 | L5 | The answer of the second request of `finish` |
@@ -797,8 +830,9 @@ requirement on the screens above [not in the plan: the sitting's findings]:
 
 Public mode is weaker than LAN mode, and the plan says so:
 
-- The page answers only while an approval is pending. It returns 404 at every
-  other path and time.
+- The page answers only while an approval is pending, or while a finished
+  enrollment's result can still be asked (decision 124). It returns 404 at
+  every other path and time.
 - Rate limits and the failed-attempt counter apply, and the console and
   dmf-init warn that this sandbox approves over the public internet.
 - The page serves a certificate from the install's local CA, as in LAN mode
@@ -1206,13 +1240,15 @@ explicit operator step, placed after the last code it must contain.
 | D7 | dmf-init | Enrollment and removal on the server, and the first-enrollment routes | The first enrollment needs a token that only D11 creates | D3 to D6 |
 | D7a | dmf-init | The two-request finish of a later enrollment (decision 111): the first request releases the approver's own copy after a verified assertion, and the second takes the new copy | No caller until D8's page | D7 |
 | D7b | dmf-init | The removal session's listing step and the label and the date of each passkey (decisions 113 and 114): the list in the answer of the first `begin`, and the label and date in the registry and in an enrollment's messages | No caller until D8's page | D7, D7a |
+| D7c | dmf-init | The result call (decision 124): the retained session and its one call | No caller until D8's rebuild | D7, and open points 21 and 22 |
 | D8 | dmf-init | The copy format and the page. The label field and the removal view come after D7b | Operation approvals stay unreachable | D4, D6, D7, D7a. The label field and the removal view also D7b |
 | D9 | dmf-cms | Session start for a second enrollment and a removal | Hidden until a value says the service exists | D6 |
+| D9a | dmf-cms | The card's second QR code for an approving device, the "Continue on this device" control and the link builder's screen name (decisions 123 and 127) | Hidden until a value says the service exists, as D9 | D9 and decision 123 |
 | D10 | dmf-infra | The deployment at zero replicas | Zero replicas, no capability line | R1 |
 | D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability | Skips with a notice while the checkout lacks `approval-page` | D7, D8 |
 | D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, D7a, R1, R2, C1 |
 
-Fourteen pull requests: eleven in dmf-init, one in dmf-cms and two in dmf-infra.
+Sixteen pull requests: twelve in dmf-init, two in dmf-cms and two in dmf-infra.
 D2 stands alone because it waits for its own contract (G7). D4 and D7 stay
 apart because a reviewer reads the verifier and the takeover and transaction
 work line by line. D7a stays apart because it amends D7's finish of a later enrollment, and D8's
@@ -1226,7 +1262,7 @@ objects are tested at zero replicas.
 ### Gates, sizes and callers
 
 Every gate is a row in "Design records" (G) or "Decisions for the operator" (O).
-Sizes are estimates (files; lines of source and tests) and guide review only.
+Sizes are estimates (files; lines of source and tests) and guide review only. D7c and D9a have no estimate yet.
 
 | PR | Gates before it merges | Tests | Size | Callers and races |
 |---|---|---|---|---|
@@ -1239,8 +1275,10 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 | D7 | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), [G9](#bootstrap-confidentiality-g9), [G11](#purpose-semantics-g11) | Rows that name D7; the fingerprint at a later enrollment ([G3](#copy-design-g3), decision 109) | 3 and 3; 500 and 500 | None |
 | D7a | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), [G11](#purpose-semantics-g11) | Rows 44 and 45, with rows 24 and 28 | 2 and 2; 150 and 250 | None until D8's page calls it |
 | D7b | [G1](#transaction-protocol-g1), [G11](#purpose-semantics-g11) | Rows 46 to 54, with rows 4, 21, 22, 24 and 37 | 3 and 3; 200 and 300 | None until D8's page calls it |
-| D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); rows 52 and 53 for the label field; the removal view, after D7b; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
+| D7c | [G4](#limits-and-the-uniform-refusal-g4), [G1](#transaction-protocol-g1) | Row 68, with rows 2, 3 and 15 | Not estimated | None until D8's rebuild calls it |
+| D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows, including rows 66, 67 and 69; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); rows 52 and 53 for the label field; the removal view, after D7b; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only; the console shows no recommendation | 4 and 3; 250 and 200 | None |
+| D9a | None | Rows 66 and 70 | Not estimated | None |
 | D10 | [G5](#service-to-owner-channel-g5), [G12](#exposure-record-g12) | Rendered manifests (see "Deployment objects"); rows 60, 62 and 64, in D10's second part | 8; 380 and 230 | The record volume keeps one writer |
 | D11 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59 | 5; 300 and 300 | Merges and ships in R2 before D12 |
 | D12 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58; rows 61, 63 and 65, which need an environment | 3; 40 and 120 | See "Releases and launchers" |
@@ -1728,15 +1766,18 @@ The public listener sends only three kinds of response:
 1. **The uniform refusal.** It is the answer to everything that the next two
    items don't cover.
 2. **The page's static files,** with `200`, while at least one session or
-   bootstrap record is live. This tells an outsider that something is pending,
-   as "Public mode" states. It doesn't name the session.
+   bootstrap record is live or retained (see "Session lifetime"). This tells an
+   outsider that something is pending, as "Public mode" states. It doesn't name
+   the session.
 3. **A successful session call,** with `200`: a call that names a live
-   session, is valid for its state and passes every check.
+   session, is valid for its state and passes every check. The result call on
+   a retained session is one too, when it passes its checks (decision 124).
 
 So no `400`, `401`, `403`, `405`, `409`, `413` or `429` leaves the public
 listener. An expired, used, unknown or earlier-start session, a failed
 assertion, a wrong code, an oversize body, a wrong method and a paused source
-all get the same bytes. `409 executor_unavailable` is the internal listener's
+all get the same bytes. The one exception is the result call on a session that
+is retained after its commit. `409 executor_unavailable` is the internal listener's
 answer to the console (case 12). The response time isn't uniform: a request
 that does no work is answered sooner. Timing tells a client only whether its
 own request named a live session, which it can't do without the session ID,
@@ -1744,8 +1785,8 @@ and holding the ID already shows the session through a successful `begin`.
 
 **The order of the checks** on the public listener:
 
-1. Nothing is live: the uniform refusal, without reading the body and without
-   counting a failure.
+1. Nothing is live and nothing is retained: the uniform refusal, without
+   reading the body and without counting a failure.
 2. A `GET` of a static file: `200`. Any other request outside the session
    calls: the uniform refusal, and no failure is counted.
 3. A session call that isn't a `POST`, or has a body over 16 KiB: the uniform
@@ -1753,9 +1794,11 @@ and holding the ID already shows the session through a successful `begin`.
    that has that extra byte is oversize. If its source or the whole
    listener is paused, no failure is counted. Otherwise it is a counted
    failure.
-4. The call names no live session: the same as step 3. The uniform refusal,
-   counted only if neither its source nor the listener is paused.
-5. The call names a live session: no limit applies. The service runs the
+4. The call names no live session, and isn't the result call on a retained
+   session: the same as step 3. The uniform refusal, counted only if neither
+   its source nor the listener is paused.
+5. The call names a live session, or is the result call on a retained session:
+   no limit applies. The service runs the
    call's checks. A pass gets its `200`. A fail gets the uniform refusal, is
    counted for that session only, and leaves the session as it was, with two
    exceptions. A wrong bootstrap code counts toward the ten that burn the
@@ -1769,7 +1812,8 @@ names no live session. A wrong-method or oversize call is in step 3 even if it
 names a live session. Each of these calls fails whatever the limit does, so a
 limit changes no answer. It only saves the work of the call and the counter's
 write. A limit never touches the static files, the internal listener or a
-`POST` of at most 16 KiB that names a live session (step 5). Without that last
+`POST` of at most 16 KiB that names a live session, or that is the result call
+on a retained session (step 5). Without that last
 rule, a flood from the administrator's address would pause the administrator's
 own valid assertion.
 
@@ -1819,20 +1863,58 @@ without a pause until the session ends. Each one costs one parse of at most
 to the record.
 
 **Session lifetime.** A session lives 10 minutes from its creation, and its
-`expires_at` is the creation time plus 600 seconds. Nothing extends it. It ends
-when it expires, when the service restarts, or when the last call of its flow
-succeeds. Each call succeeds at most once in a session, and case 2 refuses a
+`expires_at` is the creation time plus 600 seconds. Nothing extends it. Its flow
+ends when it expires, when the service restarts, or when the last call of its
+flow succeeds. After that last call, the session stays known until its original
+expiry as a retained session, and it answers one call only, the result call
+(decision 124). Each call succeeds at most once in a session, and case 2 refuses a
 replay of `finish`. So `begin`, `finish` and then `submit` fit in one session.
 The last call is `submit` for an operation approval (slice E), and the
 confirmation that moves the record to `done` for the first enrollment. D7
 fixes it for a later enrollment and a removal. A later enrollment's `finish`
 takes two requests (decision 111). The first releases the approver's own copy,
-and the second posts the new copy and commits, so the session ends on the second. A removal's
+and the second posts the new copy and commits, so the flow ends on the second. A removal's
 first `begin` lists the enrolled passkeys, its second names the credential, and
 each succeeds once (decision 113). A failed call doesn't end a
 session, except in case 7 (step 5). A bootstrap record also expires after
 10 minutes (decision 98), or ends when it is done or burned. An ended session
-or record is the same as an unknown one: the uniform refusal.
+or record is the same as an unknown one: the uniform refusal. A retained
+session answers the result call until its original expiry, and every other
+call that names it gets the uniform refusal. A session that ends as `failed` or
+burned, or that expires before its commit, isn't retained.
+
+**The result call (decision 124).** The new device asks whether its passkey is
+enrolled. The working text, which open points 21 and 22 leave open in two
+details, is this:
+
+- The request names the credential ID that the session enrolled. The call
+  answers `done` only if the registry holds that credential at the moment of
+  the call. The service reads the registry then and keeps no earlier read.
+- On a live session in stage `bound`, `released` or `committing`, before the
+  registry holds the credential, the same call answers "not yet".
+- Every other call on the session gets the uniform refusal, as before. So does
+  a result call that names another credential, a session in stage `new` or
+  `registered`, a credential that the registry no longer holds, and any call
+  after the session's original expiry or a restart.
+- The answer holds no copy, no secret and no count of passkeys. It isn't
+  sealed to a key.
+- Anyone who holds the link and has read the credential ID can ask, and learns
+  only whether this session's credential is enrolled. The result call reads the
+  registry itself, so it doesn't pass the registry check of case 33 for a first
+  enrollment's record.
+
+**The screen name in a link (decision 123).** The link carries a screen name
+after `#`, which the page reads and removes from the address bar with the
+session ID. No call, header or log carries it, and the server never sees it. A
+link with a readable session ID and no readable name opens the start screen. The
+name isn't a secret and isn't the code. A person who changes it makes the page
+open another screen, which gives that person no more than a different choice at
+the start screen gives today. The server still refuses any step that the
+session's kind doesn't allow (case 46 holds the list step), so a named screen
+on a session of another kind gets the uniform refusal, and the page shows its
+general text. A screen that sends no code to a first enrollment's record counts
+as a wrong code, so a changed name costs at most what a holder of the link can
+already cost, a rerun (decision 98).
 
 **Tests.** D3 tests the limit and lifetime rules with an injected clock. D6
 tests the answers on the listener. Each expected value is a literal.
@@ -2472,8 +2554,9 @@ doesn't design the others.
 
 1. dmf-init asks the internal listener for a bootstrap record. The service
    returns a session ID and a one-time code of 8 characters from a 32-symbol
-   alphabet. The link carries the session ID only, and dmf-init shows the code
-   in the terminal only (G9).
+   alphabet. The link carries the session ID and a screen name that only the
+   page reads and no call carries (decision 123). The name isn't the code.
+   dmf-init shows the code in the terminal only (G9).
 2. The page asks for the code, runs registration and `bind`, and the service
    holds the pending credential outside the registry. The first valid
    registration wins and later attempts are ignored.
@@ -2534,9 +2617,10 @@ the only places it may be:
    in that field and in memory only. It never puts the code in a URL, a cookie
    or browser storage.
 5. **The page sends it once,** in the body of a `POST` session call to the
-   public listener, over the page's TLS connection. The link and every URL
-   carry the session ID only (decision 98), so no URL, history entry or
-   referrer can carry the code.
+   public listener, over the page's TLS connection. The link carries the
+   session ID (decision 98) and a screen name that only the page reads
+   (decision 123), and the name isn't the code. No other URL carries more than
+   the session ID, so no URL, history entry or referrer can carry the code.
 6. **The service compares it** with the code it holds and keeps no copy of what
    the page sent.
 
@@ -2560,7 +2644,10 @@ session.
 nothing extends it (decision 98 and G4). It ends when it expires, when the
 service restarts, when it is burned, or when the confirmation moves it to
 `done`. An ended record is an unknown session ID: the right code then gets the
-uniform refusal. A record is refused when the registry isn't empty (case 33).
+uniform refusal. A record in `done` stays known for the result call until its
+original expiry (decision 124), and the right code still gets the uniform
+refusal. A record is refused when the registry isn't empty (case 33), except
+that the result call reads the registry itself.
 
 **A used code.** The code admits one registration: the first valid one moves the
 record to `pending-confirm` (step 2 of "First enrollment"). A call that sends
@@ -3199,8 +3286,8 @@ listener returns the uniform refusal unless G4 says otherwise.
 | # | Case and expected result | PR |
 |---|---|---|
 | 1 | Valid approval: copy released once, state `asserted` | D6 |
-| 2 | A replay of `finish`, or of an assertion on a new session: refused | D3, D4, D6 |
-| 3 | Expired session, unknown or used ID, or a session from another start: the same refusal | D3, D6 |
+| 2 | A replay of `finish`, or of an assertion on a new session: refused, also on a retained session (case 68) | D3, D4, D6 |
+| 3 | Expired session, unknown or used ID, or a session from another start: the same refusal. A session retained after its commit answers the result call only (case 68) | D3, D6 |
 | 4 | A credential not in the registry, or removed after `begin`: refused, copy gone | D3, D7 |
 | 5 | An assertion signed for entry X sent on a session for entry Y: refused | D4, D6 |
 | 6 | The session URL alone, or an empty assertion: no copy | D6 |
@@ -3212,7 +3299,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 12 | `approve` with an empty `recipient`: refused, by G11's rule. The console's request gets `409` | D6 |
 | 13 | A flood of bad assertions never fails the session. The administrator's valid assertion succeeds, from another source and from a shared one, within G4's bound | D3, D6 |
 | 14 | A failure flood: the record doesn't grow, the counter's ring stays at 1,000 | D3, D6 |
-| 15 | Nothing pending: every public path and method gets the uniform `404`. No health route | D6 |
+| 15 | Nothing pending and nothing retained: every public path and method gets the uniform `404`. No health route | D6 |
 | 16 | `create` on the public listener: `404` | D6 |
 | 17 | The internal listener with no token, a bad token or another identity: `401` or `403`, before the body is parsed. `/healthz` returns a fixed `200` | D6 |
 | 18 | `create` with free text, an unknown field or an out-of-bounds parameter: `400` | D2, D6 |
@@ -3263,6 +3350,11 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 63 | The installer, through its port-forward with its token, gets a success on a protected route of the internal listener. A protected route is every route of the internal listener except `/healthz`. A caller without a valid token (no token, a bad token or another identity) gets `401` or `403` on a protected route where it reaches the port (case 17). `/healthz` may answer without a token, and that doesn't fail the case. The answer to open point 18 adds the check that a policy refuses the connection from other pods, if the answer promises that. It needs an environment, so only D12 can run it (G5, G12) | D12 |
 | 64 | The render holds a bound on simultaneous connections in a rendered object (G12). The answer to open point 19 adds where the bound sits, and that the service holds no connection limit if the answer says so | D10, second part (the page's Service, policy and ingress) |
 | 65 | With the bound reached, a new connection that the full bound covers is refused (if the bound is for each source, a connection from the source that is full), and a call on a connection that is already open still succeeds (G4, G12). The answer to open point 19 adds whether the bound is one total or one for each source, and where the refusal happens. It needs an environment, so only D12 can run it | D12 |
+| 66 | A screen name in a link reaches no request, header or log, and the page removes it from the address bar after it reads it. A link with a readable session ID and no readable name opens the start screen (decision 123). Open point 20's answer adds the check that each named screen opens for the names it fixes | D8 for the page, D9a for the link builder |
+| 67 | A named screen on a session of another kind: its first call gets the uniform refusal, and the page shows its general text. A name never makes the server accept a step that the session's kind refuses (decision 123, case 46) | D8 |
+| 68 | The result call (decision 124): `done` only if the registry holds the credential at the moment of the call. "Not yet" while the session is live in stage `bound`, `released` or `committing` and the registry doesn't hold it. The uniform refusal for any other credential, for any other call on the session, for a credential that the registry no longer holds and for any call after the session's original expiry. No answer holds a copy, a secret or a count of passkeys. Open points 21 and 22 add the check of the retained time and of who learns the answer | D7c |
+| 69 | The page asks the result only after a tap on its screen, and each screen-lock prompt comes only after a tap on its own screen (decisions 125 and 126) | D8 |
+| 70 | The card's second QR code, for an approving device, carries the same session ID as the first code and a different screen name, and shows only after a tap on "Use another device to approve" (decisions 123 and 127) | D9a |
 
 Drift, injected-failure, scoped-token and executor-identity tests are slice E's.
 D leaves the `recipient` field, the empty executor-key field, the internal
@@ -3340,9 +3432,20 @@ only what is new:
    attachment the result reports, in Chrome and in Safari on macOS. Before O1 is
    decided, and so before D8.
 4. A hardware key with a PIN, only if O1 is to admit hardware keys.
+5. At the next sitting, the test that decision 125 names: a later enrollment's
+   registration options name the enrolled passkeys' IDs as the list that the
+   browser excludes, so that a device that holds one refuses to create a second.
+   It runs on a device that holds a passkey for the address, on a device that
+   holds one only through sync, and on a device with none. For each, what the
+   browser says, in its words, and whether a passkey was created. The list
+   would reach every holder of an enrollment link, which decision 113 now
+   prevents. Nothing promises the option before this result.
+6. At the same sitting, what each screen-lock prompt on Android Chrome says, in
+   its words, and how many there are (decision 126).
 
 Items 1 to 3 ran on 2026-11-30, and item 4 didn't, because decision 104 doesn't
-admit hardware keys. The results are in "Device test, 2026-11-30".
+admit hardware keys. The results are in "Device test, 2026-11-30". Items 5 and 6
+are for the next sitting.
 
 Before D12, from the D11 and D12 branches together: the cross-device check on
 the final page and the algorithm of each device's first enrollment (decision
@@ -3501,8 +3604,9 @@ Slice A is dmfdeploy/dmf-init#55.
     operator decides whether either needs a route, and if so which: an answer of
     an existing route, or the screens of the installer and the approving device
     alone. First half settled by decision 115: the new device learns the result,
-    and the route is open. Second half open: the page after a refusal that
-    follows a lost answer.
+    and by decision 124: the route is a call that reads the registry. The code
+    of the route waits for open points 21 and 22. Second half open: the page
+    after a refusal that follows a lost answer.
 12. **When the server takes an enrollment's date** (2026-11-30). Decision 114
     says that the server records the time when an enrollment completes.
     "Transaction protocol (G1)" writes the full new registry, date included, to
@@ -3549,3 +3653,75 @@ Slice A is dmfdeploy/dmf-init#55.
     path of every option. The answer adds to cases 64 and 65 the place of the
     bound and of the refusal, and fixes whether the bound is one total or one for
     each source. Open.
+20. **The screen names in the link** (2026-12-01). Decision 123 puts a screen
+    name in the link. The working text uses `first`, `new`, `approve` and
+    `remove`. The operator's answer says whether those are the names. The page, the
+    link builder and the installer's link share one spelling, so the answer fixes
+    it for D8, D9a and D11. The answer adds to case 66 the check that each named
+    screen opens for the names it fixes. Open.
+21. **How long the result of decision 124 stays available, and what the public
+    listener serves meanwhile** (2026-12-01). The working text keeps the result
+    until the session's original expiry, and serves the page's static files
+    until then ("Limits and the uniform refusal (G4)", "Public mode"). The other
+    option is a shorter time, which ends both sooner. Under either option no
+    answer comes after the original expiry. D7c waits for the answer. The answer
+    adds to case 68 the check of the time that it fixes and of what the
+    listener serves until then. Open.
+22. **Who may ask for the result of decision 124** (2026-12-01). The working
+    text lets any holder of the link who has read the credential ID ask, and
+    that holder learns only whether this session's credential is enrolled. The
+    other option seals the answer to the new passkey's key. It isn't in the plan
+    and needs a design round. It holds only if no other device has the passkey
+    through sync ("Registration and PRF evidence (G6)", "Backup flags"; "Device
+    results that exist"). The operator's answer says whether a holder of the
+    link may learn the outcome. It adds to case 68 the check that a requester
+    without the key learns nothing it can read, or that a holder of the link
+    learns `done`, as the answer says. Open.
+23. **No notice tells an administrator that a passkey was added or removed**
+    (2026-12-01). The operator asked for this gap to be an open point on
+    2026-12-01. At the time of writing, the audit record holds one entry for
+    each enrollment and each removal. The audit owner's listener has two write
+    routes for them and no route that reads. The record's reader isn't called by
+    the service, so nothing shows those entries to an administrator. The
+    console starts sessions and reads its own audit lane in its activity panel,
+    and it shows no banner, message or other notice for a passkey change. The
+    token revoker reads the record for token entries only. So no notice exists
+    outside the approval page.
+
+    NIST SP 800-63B-4 says, in section 4.1.2.1: "When an authenticator is
+    added, the CSP SHALL notify the subscriber via a mechanism independent of
+    the transaction binding the new authenticator, as described in Sec. 4.6."
+    Section 4.6 says: "Events that require notification SHALL cause a
+    notification to be sent to the notification addresses stored in the
+    subscriber account." For removal, section 4.5 says: "The CSP SHOULD notify
+    the subscriber when an authenticator is invalidated, as described in Sec.
+    4.6." The OWASP Passkey Security Cheat Sheet, under "Credential
+    Management", says: "Notify the user through an existing trusted channel
+    when a passkey is added or removed."
+
+    The options, with no decision:
+
+    1. **A notice on the next console load.** The console would read the
+       enrollment and removal entries, or a summary of them. The plan has no
+       route that reads the audit record for the console, so it needs one
+       (G5, G4). It adds a console read and a banner, and no field to the audit
+       record. The console starts a later enrollment, so the administrator who
+       started it sees the notice too, which NIST's word "independent" may not
+       accept for that person.
+    2. **A message through a channel the administrator already has.** It needs
+       the plan to name the channel and where its address is stored, which the
+       plan doesn't hold, and a rule for what a failed send does to the
+       change. It adds one outbound message for each enrollment and removal, and
+       may add an entry or a field for the send, which G5's field list doesn't
+       hold.
+    3. **Store the backup flags and warn when the backup state changes.** The
+       registry stores no flag today, and the server decides nothing from the
+       backup-state flag ("Registration and PRF evidence (G6)", "Backup
+       flags"). It needs a field in the registry, which changes D7 and D7a,
+       and a place to show the warning. It adds a stored flag, and an audit
+       field only if the answer says so. It warns about a change in sync
+       state, and doesn't by itself tell anyone that a passkey was added or
+       removed.
+
+    The plan adds no decision here. The operator's answer adds to the case
+    table the check for the option it chooses. Open.
