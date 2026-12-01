@@ -614,7 +614,8 @@ names in the link on 2026-12-01T17:35Z. Numbering continues from decision 128.
      for the managed mode.
 131. **No NetworkPolicy for the installer (open point 18,
      2026-12-01T15:44Z).** The operator chose this (option B of "Exposure
-     record (G12)"). Token review alone refuses other callers (case 17).
+     record (G12)"). Token review alone refuses other callers.
+     Case 17 states which routes and callers token review covers.
 132. **One total bound on simultaneous connections sits in the ingress, and the
      service has no connection limit (open point 19, 2026-12-01T15:44Z).** The
      operator confirmed this reading of the answer of 2026-11-30, and the
@@ -3483,13 +3484,14 @@ and this record claims neither.
   node, which the lane accepts as the local-root risk ("Service-to-owner channel
   (G5)", "Residual risk"; decision 108). Not chosen.
 - **Option B: no policy for the installer** (chosen, decision 131), so token
-  review alone refuses every caller that isn't the installer, before the body
-  is parsed (case 17). The console's policy then has to leave the installer's
+  review alone refuses an unauthorized call to a protected route where it
+  reaches the listener, before the body is parsed (case 17). The console's policy then has to leave the installer's
   route open, which depends on the plugin.
 - **A route other than the port-forward** changes G5. It isn't an option of this
   question.
 
-Either option leaves other pods refused by token review. What the choice
+Either option leaves an unauthorized call from another pod to a protected
+route refused by token review where it reaches the listener (case 17). What the choice
 changes is whether a policy also stops them from reaching the port.
 
 #### Question 4, where the bound on simultaneous connections sits (open point 19, decision 132)
@@ -3572,7 +3574,7 @@ rule it proves:
   64 and 65). The render case fails if no rendered object holds a bound on
   simultaneous connections. The environment case fails if a new connection that
   the full bound covers gets through, or if a call on a connection that is
-  already open fails. For a bound for each source, the connection that the bound
+  already open and that passes the service's own checks fails. For a bound for each source, the connection that the bound
   covers is one from the source that is full. For a total bound, it is any new
   connection. Decision 132 adds that the bound is one total and sits in the
   ingress (case 64), that the refusal happens there (case 65), and that the
@@ -3713,7 +3715,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 62 | The render shows which policies exist and what their selectors match. The console's policy selects only the service's pods and admits the console. The render doesn't show whether a port-forward's traffic is admitted (G5, G12). Decision 131 adds the check that no policy for the installer exists | D10, second part (the page's Service, policy and ingress) |
 | 63 | The test requires that the installer, through its port-forward with its token, gets a success on a protected route of the internal listener, and the case fails if the installer's call doesn't reach the listener or doesn't succeed. A protected route is every route of the internal listener except `/healthz`. A caller without a valid token (no token, a bad token or another identity) gets `401` or `403` on a protected route where it reaches the port (case 17). `/healthz` may answer without a token, and that doesn't fail the case. Decision 131 gives the installer no policy, so this case claims no refusal by a policy: token review alone refuses the callers above where they reach the port (case 17). Whether the network plugin admits the port-forward's traffic is not established until this case runs, and the installer's success on a protected route would show it. It needs an environment, so only D12 can run it (G5, G12) | D12 |
 | 64 | The render holds a bound on simultaneous connections in a rendered object (G12). Decision 132 adds that the bound is one total, that it sits in the rendered objects of the ingress, and that the service's own rendered configuration sets no connection limit | D10, second part (the page's Service, policy and ingress) |
-| 65 | The test requires that, with the bound reached, a new connection that the full bound covers is refused and a call on a connection that is already open still succeeds, and the case fails otherwise (G4, G12). Decision 132 makes the bound one total, so any new connection is refused once the total is full, and the ingress refuses it and not the service. It needs an environment, so only D12 can run it | D12 |
+| 65 | The test requires that, with the bound reached, a new connection that the full bound covers is refused and a call on a connection that is already open and that passes the service's own checks still succeeds, and the case fails otherwise (G4, G12). Decision 132 makes the bound one total, so any new connection is refused once the total is full, and the ingress refuses it and not the service. It needs an environment, so only D12 can run it | D12 |
 | 66 | A screen name in a link reaches no request, header or server log, because no call carries it and the server never sees it (decision 123). A link with a readable session ID and no readable name opens the start screen (decision 123). Decision 133 adds the check that each of the names `first`, `new`, `approve` and `remove` opens the screen that the table of "The link names the screen" gives for it | D8 for the page, D9a for the link builder |
 | 67 | A named screen on a session of another kind: a step that the kind check rejects (`enroll-approve` on a `bootstrap` session, `remove-approve` on an `enroll` session, `register` or `bind` on a `remove` session; the four checked steps are `register`, `bind`, `enroll-approve` and `remove-approve`) gets the uniform refusal, and the page shows its general text. A name never makes the server accept a step that the session's kind refuses (decision 123, case 46). Separately, `credential` has no kind check, so the kind check doesn't refuse it from an `approve` screen on a bound `bootstrap` session. Its other checks apply unchanged (case 33 and the request's form), and a call that passes them returns that session's own values and nothing of another session | D8 |
 | 68 | The result call (decision 124): `done` only if the registry holds the credential at the moment of the call. "Not yet" for a call that passes its checks, while the session is live in stage `bound`, `released` or `committing` and the registry doesn't hold the credential. The call's other checks apply unchanged. The uniform refusal for a result call that names another credential, for a credential that the registry no longer holds, for any call other than the result call on a retained session, and for any call after the retained time ends (the original expiry at the latest). While a later enrollment is live in `bound`, its `credential` and `enroll-approve` calls stay available and succeed when their checks pass (decision 111). No answer holds a copy, a secret or a count of passkeys. Open points 21 and 22 add the check of the retained time and of who learns the answer | D7c |
