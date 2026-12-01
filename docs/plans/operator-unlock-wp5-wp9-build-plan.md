@@ -2998,12 +2998,14 @@ per-source limit of G4 takes that address as its source.
 | Option | What the service sees | What G4's per-source limit then does |
 |---|---|---|
 | 1. Host port | The client's address if the network plugin's host-port mapping keeps it. Some plugins translate it to the node's address | Separates clients if the address is kept. Treats all clients as one source if it is translated |
-| 2. `LoadBalancer`, 3. Node port | With the Kubernetes default traffic policy, a node's or a cluster address. With the `Local` policy, the client's address | Treats all clients as one source under the default policy. Separates them under `Local` |
+| 2. `LoadBalancer`, 3. Node port | With the `Local` traffic policy, the source that reaches the node. That is the client's address only if no load balancer or other device in front of the node has translated it. With the default `Cluster` policy, a node's address, a different node's address for different traffic, or the client's own address when the traffic reaches an endpoint on the same node | Under `Local`, separates clients only where nothing upstream translates the address. Under the default policy, clients can share one source or several, and one client's source can change |
 | 4. Passthrough | The controller's address. The client's address reaches the service only through a header that the service reads, such as the PROXY protocol, and the service doesn't read one today | Treats all clients as one source |
 | 5. Termination | The proxy's address. The client's address arrives only in a header that the service would have to trust | Treats all clients as one source, unless the service trusts the header |
 
 When all clients share one source, one client's counted failures pause every
-client's counted failures. A paused source's calls get the uniform refusal and
+client's counted failures. The shared sources can also be several addresses, for
+example one for each node, and then a pause reaches only the clients that share
+that address. A paused source's calls get the uniform refusal and
 aren't counted, which saves the service work. A source that never separates
 clients makes the per-source limit act like the global limit. An attacker who
 changes addresses reaches only the global pause already ("Limits and the
@@ -3094,9 +3096,12 @@ rule it proves:
   adds a second exposed port, or adds a rendered object (a Service of type
   NodePort or LoadBalancer, a host port, or an ingress route) that reaches the
   internal listener or the audit owner from outside the cluster, fails it. D10's second part holds this check.
-- **The service sees the address that the record names** (case 61). A mechanism
-  that shows the service a node's, a controller's or a pod's address when the
-  record names the client's address fails it. It needs an environment, so only
+- **The service sees an address of the kind that the answer names for the
+  deployed path** (case 61). Where the answer names the client's address, a
+  mechanism that shows the service a node's, a controller's or a pod's address
+  fails it, on a path where nothing upstream translates the client's address.
+  Where the answer names shared addresses, the check accepts any of them that
+  the path gives. It needs an environment, so only
   D12 can run it.
 - **The installer's route reaches the internal listener and no other pod
   does** (cases 62 and 63). The render case checks which policies exist and
@@ -3235,7 +3240,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 58 | The signal is present and the service doesn't report its capability: the install pauses recoverably and doesn't stop for good. The signal check doesn't read the service's report (G8, row 41) | D11, D12 |
 | 59 | A launcher with the signal and a checkout without `approval-page`: D11's step skips with its notice, and the signal changes nothing in that install (G8) | D11 |
 | 60 | The rendered objects expose the page on the mechanism that open point 16 fixes and on no other port, and no rendered object (a Service of type NodePort or LoadBalancer, a host port, or an ingress route) reaches the internal listener or the audit owner from outside the cluster (G12). It can run once open point 16 is answered | D10, second part (the page's Service, policy and ingress) |
-| 61 | From a LAN client, the service sees the address that the answer to open point 17 names. If that is the client's address, it is not a node's, an ingress controller's or a pod's address. If it is a shared address, it is that one address (G12). It needs an environment, so it can run only in D12 | D12 |
+| 61 | From a LAN client, the service sees the address that the answer to open point 17 names. The check depends on the path of the deployed answer to open points 16 and 17. Where the answer names the client's address, the service sees it, and the check holds only on a path where nothing upstream translates it. It is not a node's, an ingress controller's or a pod's address. Where the answer names shared addresses, the service sees any of the shared addresses that path gives, and the check accepts several, not one fixed address (G12). It needs an environment, so it can run only in D12 | D12 |
 | 62 | The render shows which policies exist and what their selectors match, and does not show whether a port-forward's traffic is admitted (case 63 checks that). The console's policy selects only the service's pods and admits only the console. With a policy for the installer (option A of open point 18), it exists and selects only the service's pods. With none (option B), the render holds no policy for the installer (G5, G12). It can run once open point 18 is answered | D10, second part (the page's Service, policy and ingress) |
 | 63 | The installer reaches the internal listener through its port-forward with its token. A pod in another namespace, and a pod in `dmf-approval` that isn't the console, can't call it (case 17, G12). It needs an environment, so it can run only in D12 | D12 |
 | 64 | The render holds the bound on simultaneous connections where the answer to open point 19 puts it, and the approval service's Deployment and configuration hold no connection limit only if that answer says the service holds none (G12). It can run once open points 16 and 19 are answered | D10, second part (the page's Service, policy and ingress) |
