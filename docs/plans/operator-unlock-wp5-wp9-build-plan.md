@@ -2860,7 +2860,7 @@ doesn't design the others.
 The record moves `open`, `pending-confirm`, then `done` or `burned`, each step
 under the state lock. Ten wrong codes burn it. An attacker with only the link
 can burn an enrollment, which costs a rerun, and can't register without the
-code. The residual risk is someone who sees the terminal and persuades the
+code. The residual risk is someone who sees the installer's screen and persuades the
 administrator to confirm anyway.
 
 **CA guidance.** A page can't run behind a failed TLS navigation, because the
