@@ -522,10 +522,8 @@ decision 114.
 
 115. **The new device learns that its enrollment finished (open point 11, first
      half).** The operator answered yes. This settles only that the new device
-     learns the result. The route that gives it the answer is still open. Open
-     point 11 lists the options: an answer of an existing route, or the screens
-     of the installer and the approving device alone. The second half of open
-     point 11, the page's view after a refusal that follows a lost answer, stays
+     learns the result. The route that gives it the answer is still open. The
+     second half of open point 11, the page's view after a refusal that follows a lost answer, stays
      open.
 116. **The installer shows the certificate steps for the first device, and the
      console's settings page shows them for later devices.** The operator chose
@@ -727,7 +725,7 @@ word, "Recommended" (or "Warning" in public mode), with an icon.
 | F3 and L1 | `begin` and `finish` of the register step, then `begin` and `finish` of the bind step. The label proposal is from the device and needs nothing. The label's field in the request is no route today (decision 114, D7b) |
 | F4 and L2 | Nothing for the 16 characters, which the page works out from its own result and the session ID ("Bootstrap confidentiality (G9)"). Nothing for the wait |
 | F5 | The installer, from its own calls to the internal listener |
-| F6 and L6 | No route. The session ends when the approval commits, and the uniform refusal that follows can't tell "done" from "expired". Until a route exists, the new device stays on F4 or L2 (open point 11) |
+| F6 and L6 | No route. The session ends when the approval commits, and the uniform refusal that follows can't tell "done" from "expired". Decision 115 settles that the new device learns the result, and the route stays open, so the new device still stays on F4 or L2 until a route exists (open point 11) |
 | L3 | `credential`, which returns the new passkey's stored values |
 | L4 | `begin` of the enroll-approve step, then the first request of `finish` (the approver's own stored values and the one-time secret), then the second request |
 | L5 | The answer of the second request of `finish` |
