@@ -839,9 +839,9 @@ fingerprints differ (decision 118).
 
 | Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
 |---|---|---|---|---|---|
-| T1. The installer, first device | "Your device must trust this installation once. Choose your device to see the steps." Then the platform's steps | Choose the platform. Install and trust the certificate, or on a browser built on WebKit tap through the warning | None | The page opens on the new device (P1) | W15 |
-| T2. The console's settings page, later device | "Compare this fingerprint with the one in your device's certificate details. The steps for your device say when to compare." Then the platform's steps | Choose the platform and follow the steps | None | The scan | W15 |
-| T3. The device's own check | "In the certificate details on this device, find the fingerprint. It must match the one on the other screen." | Compare | None | The page opens on the new device | W15 |
+| T1. The installer, first device | "Your device must trust this installation once. Choose your device to see the steps." Then the platform's steps | Choose the platform. Install and trust the certificate, or on a browser built on WebKit tap through the warning | None | The page that the scan opened, on P1 | W15 |
+| T2. The console's settings page, later device | "Compare this fingerprint with the one in your device's certificate details. The steps for your device say when to compare." Then the platform's steps | Choose the platform and follow the steps | None | The page that the scan opened, where the enrollment continues at N1 | W15 |
+| T3. The device's own check | "In the certificate details on this device, find the fingerprint. It must match the one on the other screen." | Compare | None | The page that the scan opened, where the enrollment continues | W15 |
 | T4. The page, after the browser's certificate error | "This browser needs the installation's certificate before it can make a passkey." Then the steps and a QR code (decision 76) | Follow the steps, then reload this page | None | N1, or P1 at a first enrollment | W15 |
 
 #### First enrollment
