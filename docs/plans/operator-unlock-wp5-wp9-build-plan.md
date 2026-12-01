@@ -652,15 +652,16 @@ Numbering continues from decision 133.
      - **What the options hold.** The service builds the list from its registry
        and puts it in the answer of the register step's `begin` at a later
        enrollment. It holds the credential IDs and nothing else from the
-       registry: no label and no date. A first enrollment's options hold no list.
+       registry: no label and no date. A first enrollment's options hold no list, when its `begin` passes its checks.
      - **What it promises.** The promise is "no second passkey in the same
        password manager", where the browser honors the list. It isn't a promise
        about a device. A password manager that holds none of the listed passkeys
        isn't covered, and the page never says which device or store holds a
        passkey.
      - **What it costs.** The list reaches every holder of a later enrollment's
-       link before that holder proves anything. A holder learns the IDs and how
-       many there are. The operator accepted this, and was told before the
+       link before that holder proves anything. A holder whose `begin` passes
+       its checks on a live later-enrollment session learns the IDs and how
+       many there are. Any other call gets the uniform refusal and no list. The operator accepted this, and was told before the
        sitting ("Residual risks").
      - **What stays.** The removal's listing step, with label and date, goes
        only to a removal session (decision 113, case 46). The excluded list is
@@ -1093,7 +1094,7 @@ change, and the table keeps it.
 | W14 | The second-passkey warning [case 42, "The second-passkey warning"] | See the rules below | The warning never blocks anything |
 | W15 | The device doesn't trust the address ("Trusting the certificate authority") | Nothing: the page doesn't load, and the browser shows its own warning. Screens T1 and T2 say what to do | Do the trust step |
 | W16 | The audit owner gives any answer other than `written` or `refused`, or none, so the outcome is unknown. The service keeps the change pending, sends it again, and starts no other passkey change until the owner answers `written` or `refused` ["Transaction protocol (G1)", "A definite refusal and an unknown outcome"] | "This change hasn't finished yet, and it may still finish. No other passkey can be added or removed until it does. Keep this screen open and tap 'Try again'. If it still hasn't finished, ask the person who runs the installation before you start anything new." | Try again on the same screen. Don't start a new session for the same change |
-| W17 | At a later enrollment, the browser's create call on N1 rejects with the error that the browser's specification gives when a credential in the excluded list matches (decision 134). The page knows only that the browser refused for the list, from that error. It doesn't know which device or store holds the passkey, and the browser gave no reason. Any other error gets the rows above ("Device test, 2026-12-01"; cases 73 to 75) | "The browser didn't make a second passkey for dmf-ab12.local. It does this when the password manager that the prompt used already holds an enrolled passkey for this address. Don't try again with the same password manager." | None on this screen. The page doesn't tell the person to try again |
+| W17 | At a later enrollment, the browser's create call on N1 rejects with the error that the browser's specification gives when a credential in the excluded list matches (decision 134). The page knows only that the browser refused for the list, from that error. It doesn't know which device or store holds the passkey. Any other error gets the rows above ("Device test, 2026-12-01"; cases 73 to 75) | "The browser didn't make a second passkey for dmf-ab12.local. It does this when the password manager that the prompt used already holds an enrolled passkey for this address. Don't try again with the same password manager." | None on this screen. The page doesn't tell the person to try again |
 
 After an unknown outcome, the text stays "ask the person who runs the
 installation" (W12, W16). The operator will revisit it once decision 124's route
@@ -1274,7 +1275,7 @@ the sandbox is an unsafe, ephemeral learning environment (decision 75).
 | Loss of the IP or of the wildcard DNS service (public mode) | None beyond the requirement | Yes, "lose the IP, lose the sandbox" |
 | Someone who controls the IP or the wildcard DNS answer (public mode) | None for tap-through devices, which accept any certificate; the CA pins nothing against them | Yes (decisions 75 and 76) |
 | The QR option taken during an approval | The page's steering options and its refusal of a result that doesn't report `platform`. Both are advisory or client-reported, so a laptop can see the PRF output for one approval | Yes (decision 104). The investigation in open point 7 looks for a design that keeps the PRF output on the passkey device |
-| The excluded list at a later enrollment (decision 134) | The list holds credential IDs only, with no label and no date. It is in the register step's `begin` at a later enrollment alone, and a first enrollment gets none. It reaches no log and no field of the audit record (cases 73 and 52) | Yes, the operator accepted it (2026-12-01T20:52Z), and was told before the sitting. Every holder of a later enrollment's link learns the IDs and their count before proving anything. Such a holder can already learn whether this session's credential is enrolled by the result call (decisions 124 and 136), and that answer holds no count |
+| The excluded list at a later enrollment (decision 134) | The list holds credential IDs only, with no label and no date. It is in the register step's `begin` at a later enrollment alone, and a first enrollment's `begin` that passes its checks gets none. It reaches no log and no field of the audit record (cases 73 and 52) | Yes, the operator accepted it (2026-12-01T20:52Z), and was told before the sitting. Every holder of a later enrollment's link learns the IDs and their count before proving anything, but only from a `begin` that passes its checks on a live later-enrollment session. Any other call gets the uniform refusal and no list. Such a holder can already learn whether this session's credential is enrolled by the result call (decisions 124 and 136), and that answer holds no count |
 | An authenticator that returns the PRF output without user verification (seen with Chrome on the Mac) | The server refuses an assertion whose user-verified flag is 0 and returns a copy only after a verified assertion (decisions 42 and 105). The output alone releases no copy. No device guarantee | Yes (decision 105) |
 
 ## Device test, 2026-11-17
@@ -1395,9 +1396,9 @@ output.
 
 A throwaway page behind the test CA ran a later enrollment with decision 134's
 list switched on. The registry held five enrolled passkeys, and the create call
-listed all five IDs as excluded. Each of the two devices below already had a
-passkey for the address in a password manager. The step was to add a passkey
-without approving anything.
+listed all five IDs as excluded. The step was to add a passkey without
+approving anything, in a password manager that held an enrolled passkey for the
+address.
 
 | Device and browser | What the person saw | Result |
 |---|---|---|
@@ -1637,7 +1638,7 @@ explicit operator step, placed after the last code it must contain.
 | D7a | dmf-init | The two-request finish of a later enrollment (decision 111): the first request releases the approver's own copy after a verified assertion, and the second takes the new copy | No caller until D8's page | D7 |
 | D7b | dmf-init | The removal session's listing step and the label and the date of each passkey (decisions 113 and 114): the list in the answer of the first `begin`, and the label and date in the registry and in an enrollment's messages | No caller until D8's page | D7, D7a |
 | D7c | dmf-init | The result call (decision 124): the retained session and its one call, kept until the session's original expiry, with the page's static files served until then (decision 135), and open to any holder of the link who names the credential (decision 136) | No caller until D8's rebuild | D7 |
-| D7d | dmf-init | The excluded list of a later enrollment (decision 134): the credential IDs of the registry, and nothing else from it, in the answer of the register step's `begin`. A first enrollment's answer holds none | No caller until D8's rebuild passes the list to the browser | D7, D7b |
+| D7d | dmf-init | The excluded list of a later enrollment (decision 134): the credential IDs of the registry, and nothing else from it, in the answer of the register step's `begin` that passes its checks. A first enrollment's answer to such a call holds none | No caller until D8's rebuild passes the list to the browser | D7, D7b |
 | D8 | dmf-init | The copy format and the page. The label field and the removal view come after D7b | Operation approvals stay unreachable | D4, D6, D7, D7a. The label field and the removal view also D7b. The page's rebuild reads the screen names of decision 133. Its part of the excluded list (decision 134) and W17 also D7d |
 | D9 | dmf-cms | Session start for a second enrollment and a removal | Hidden until a value says the service exists | D6 |
 | D9a | dmf-cms | The card's second QR code for an approving device, the "Continue on this device" control and the link builder's screen name (decisions 123 and 127) | Hidden until a value says the service exists, as D9 | D9 and decisions 123 and 133 |
@@ -2306,7 +2307,7 @@ enrolled. Decisions 124, 135 and 136 fix it. It is this:
   credential that the registry no longer holds gets the uniform refusal. So
   does any call after the retained time ends, which is the session's original expiry
   (decision 135), and any call after a restart.
-- The answer holds no copy, no secret and no count of passkeys. It isn't
+- The answer to a call that passes its checks holds no copy, no secret and no count of passkeys. It isn't
   sealed to a key (decision 136). These are the result call's answer. The
   excluded list of decision 134 is a different message, in the registration
   options.
@@ -2320,10 +2321,12 @@ session, a `begin` of the register step that passes its checks answers with
 registration options. Those options name the credential IDs that the registry
 holds as the list that the browser excludes, and hold nothing else from the
 registry: no label, no date and no count field. The call needs the session ID
-and nothing that the holder proves first, so any holder of the link learns the
-IDs and, by counting them, how many passkeys are enrolled. The result call is
+and nothing that the holder proves first, so any holder of the link who sends a
+`begin` that passes its checks on a live later-enrollment session learns the
+IDs and, by counting them, how many passkeys are enrolled. An expired, used,
+unknown or otherwise refused call gets the uniform refusal and no list (case 73). The result call is
 different (decision 136): its answer holds no count. A first enrollment's
-options hold no list, because its registry is empty (case 33). The removal's
+options, when its `begin` passes its checks, hold no list, because its registry is empty (case 33). The removal's
 list with label and date goes only to a removal session (case 46). The service
 builds the excluded list from its registry at the moment of the call, writes no
 ID of it to a log (case 52) and adds no field to the audit record.
@@ -3829,7 +3832,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 70 | The card's second QR code, for an approving device, carries the same session ID as the first code and a different screen name, and shows only after a tap on "Use another device to approve" (decisions 123 and 127) | D9a |
 | 71 | A link that D9a's console builder or D11's installer builds opens, on the page, the screen whose name it carries. The names are those of decision 133 (decision 123) | D8 with D9a, and D8 with D11 |
 | 72 | The approving screen's repeated first call (`credential`) on a live `enroll` session whose new device hasn't passed its confirm step. Each call gets the uniform refusal and is counted for that session only. Each adds a line to the failed-attempt counter and none to the audit record, and none ends the session (G4, step 5 and "The counter"; case 14) | D8 |
-| 73 | At a later enrollment, the register step's `begin` on a live `enroll` session that passes its checks answers with registration options whose excluded list holds exactly the credential IDs that the registry holds at the moment of the call, and nothing else from the registry: no label and no date. After the registry changes, the next call lists the new set. A first enrollment's `begin` answers with no excluded list. A `begin` that fails its checks gets the uniform refusal and no list. A removal's listing step (case 46) is another step and isn't changed (decision 134) | D7d |
+| 73 | At a later enrollment, the register step's `begin` on a live `enroll` session that passes its checks answers with registration options whose excluded list holds exactly the credential IDs that the registry holds at the moment of the call, and nothing else from the registry: no label and no date. After the registry changes, the next call that passes its checks lists the new set. A first enrollment's `begin` that passes its checks answers with no excluded list. A `begin` that fails its checks gets the uniform refusal and no list. A removal's listing step (case 46) is another step and isn't changed (decision 134) | D7d |
 | 74 | When the browser's create call is rejected with the error that the browser's specification gives for an excluded credential, simulated, the page shows W17's text. The text doesn't tell the person to try again, and it doesn't say which device or store holds the passkey. A rejection with any other error, simulated, doesn't show W17's text. The page passes the options' excluded list to the browser's create call unchanged and shows none of it (decision 134) | D8 |
 | 75 | No text of the page says which device or store holds a passkey. N1's line and W17 name the password manager only inside a condition, and no text promises that a device can't get a second passkey or tells the person to make a passkey in another password manager (decision 134) | D8 |
 
@@ -4240,6 +4243,4 @@ Slice A is dmfdeploy/dmf-init#55.
        password manager would hold it. It follows the size and character rules of
        case 53.
 
-    Whether the label may hold letters outside A to Z is settled at the page's
-    rebuild and isn't part of this point. The plan adds no decision and no case
-    row here. Open.
+    Open.
