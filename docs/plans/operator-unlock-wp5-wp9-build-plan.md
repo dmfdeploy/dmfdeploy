@@ -1880,8 +1880,7 @@ session, except in case 7 (step 5). A bootstrap record also expires after
 10 minutes (decision 98), or ends when it is done or burned. An ended session
 or record is the same as an unknown one: the uniform refusal. A retained
 session answers the result call until its original expiry, and every other
-call that names it gets the uniform refusal. A session that ends as `failed` or
-burned, or that expires before its commit, isn't retained.
+call that names it gets the uniform refusal.
 
 **The result call (decision 124).** The new device asks whether its passkey is
 enrolled. The working text, which open points 21 and 22 leave open in two
@@ -1904,17 +1903,14 @@ details, is this:
   enrollment's record.
 
 **The screen name in a link (decision 123).** The link carries a screen name
-after `#`, which the page reads and removes from the address bar with the
-session ID. No call, header or log carries it, and the server never sees it. A
-link with a readable session ID and no readable name opens the start screen. The
-name isn't a secret and isn't the code. A person who changes it makes the page
+after `#`, which only the page reads. No call carries it, and the server never
+sees it. A link with a readable session ID and no readable name opens the start
+screen. The name isn't the code. A person who changes it makes the page
 open another screen, which gives that person no more than a different choice at
 the start screen gives today. The server still refuses any step that the
 session's kind doesn't allow (case 46 holds the list step), so a named screen
 on a session of another kind gets the uniform refusal, and the page shows its
-general text. A screen that sends no code to a first enrollment's record counts
-as a wrong code, so a changed name costs at most what a holder of the link can
-already cost, a rerun (decision 98).
+general text.
 
 **Tests.** D3 tests the limit and lifetime rules with an injected clock. D6
 tests the answers on the listener. Each expected value is a literal.
@@ -3350,10 +3346,10 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 63 | The installer, through its port-forward with its token, gets a success on a protected route of the internal listener. A protected route is every route of the internal listener except `/healthz`. A caller without a valid token (no token, a bad token or another identity) gets `401` or `403` on a protected route where it reaches the port (case 17). `/healthz` may answer without a token, and that doesn't fail the case. The answer to open point 18 adds the check that a policy refuses the connection from other pods, if the answer promises that. It needs an environment, so only D12 can run it (G5, G12) | D12 |
 | 64 | The render holds a bound on simultaneous connections in a rendered object (G12). The answer to open point 19 adds where the bound sits, and that the service holds no connection limit if the answer says so | D10, second part (the page's Service, policy and ingress) |
 | 65 | With the bound reached, a new connection that the full bound covers is refused (if the bound is for each source, a connection from the source that is full), and a call on a connection that is already open still succeeds (G4, G12). The answer to open point 19 adds whether the bound is one total or one for each source, and where the refusal happens. It needs an environment, so only D12 can run it | D12 |
-| 66 | A screen name in a link reaches no request, header or log, and the page removes it from the address bar after it reads it. A link with a readable session ID and no readable name opens the start screen (decision 123). Open point 20's answer adds the check that each named screen opens for the names it fixes | D8 for the page, D9a for the link builder |
+| 66 | No call carries a screen name in a link. A link with a readable session ID and no readable name opens the start screen (decision 123). Open point 20's answer adds the check that each named screen opens for the names it fixes | D8 for the page, D9a for the link builder |
 | 67 | A named screen on a session of another kind: its first call gets the uniform refusal, and the page shows its general text. A name never makes the server accept a step that the session's kind refuses (decision 123, case 46) | D8 |
 | 68 | The result call (decision 124): `done` only if the registry holds the credential at the moment of the call. "Not yet" while the session is live in stage `bound`, `released` or `committing` and the registry doesn't hold it. The uniform refusal for any other credential, for any other call on the session, for a credential that the registry no longer holds and for any call after the session's original expiry. No answer holds a copy, a secret or a count of passkeys. Open points 21 and 22 add the check of the retained time and of who learns the answer | D7c |
-| 69 | The page asks the result only after a tap on its screen, and each screen-lock prompt comes only after a tap on its own screen (decisions 125 and 126) | D8 |
+| 69 | Each screen-lock prompt comes only after a tap on its own screen (decision 126) | D8 |
 | 70 | The card's second QR code, for an approving device, carries the same session ID as the first code and a different screen name, and shows only after a tap on "Use another device to approve" (decisions 123 and 127) | D9a |
 
 Drift, injected-failure, scoped-token and executor-identity tests are slice E's.
@@ -3658,7 +3654,8 @@ Slice A is dmfdeploy/dmf-init#55.
     `remove`. The operator's answer says whether those are the names. The page, the
     link builder and the installer's link share one spelling, so the answer fixes
     it for D8, D9a and D11. The answer adds to case 66 the check that each named
-    screen opens for the names it fixes. Open.
+    screen opens for the names it fixes, and may add the check that the page
+    removes the name from the address bar after it reads it. Open.
 21. **How long the result of decision 124 stays available, and what the public
     listener serves meanwhile** (2026-12-01). The working text keeps the result
     until the session's original expiry, and serves the page's static files
@@ -3666,7 +3663,8 @@ Slice A is dmfdeploy/dmf-init#55.
     option is a shorter time, which ends both sooner. Under either option no
     answer comes after the original expiry. D7c waits for the answer. The answer
     adds to case 68 the check of the time that it fixes and of what the
-    listener serves until then. Open.
+    listener serves until then, and may add the check that the page asks for the
+    result only after a tap on its screen. Open.
 22. **Who may ask for the result of decision 124** (2026-12-01). The working
     text lets any holder of the link who has read the credential ID ask, and
     that holder learns only whether this session's credential is enrolled. The
@@ -3706,8 +3704,7 @@ Slice A is dmfdeploy/dmf-init#55.
        route that reads the audit record for the console, so it needs one
        (G5, G4). It adds a console read and a banner, and no field to the audit
        record. The console starts a later enrollment, so the administrator who
-       started it sees the notice too, which NIST's word "independent" may not
-       accept for that person.
+       started it sees the notice too.
     2. **A message through a channel the administrator already has.** It needs
        the plan to name the channel and where its address is stored, which the
        plan doesn't hold, and a rule for what a failed send does to the
