@@ -707,7 +707,9 @@ The operator confirmed these seven requirements of the target flow on
 ### The path in order
 
 This is the later enrollment, for an administrator with the console open on a
-first device and a new device in hand.
+first device and a new device in hand. Its step counts are for a browser that
+needs no extra confirmation. The counts with N1b are in the screen table under
+"The new device".
 
 1. On the first device, the administrator opens the console's settings page and
    presses **Add a device**. The card shows a QR code for the new device (K2).
