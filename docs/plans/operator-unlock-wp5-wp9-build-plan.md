@@ -654,7 +654,7 @@ of feeds).
 | Screen | The one sentence read | The one action | While it waits | When done | Wrong |
 |---|---|---|---|---|---|
 | S. Start (page) | "What do you want to do?" | Choose one of "Set up the first passkey", "Add a passkey on this device", "Approve a new device" or "Remove a passkey". The page then shows that screen only | None | The chosen screen | W2 |
-| T. Trust the authority (installer, then the device) | "Your device must trust this installation once. Compare the fingerprint in your device's certificate details with the one here." | Install and trust the certificate, or on a browser built on WebKit tap through the warning ("Trusting the certificate authority") | None | The page opens with no warning, or after the tap-through | W15 |
+| T. Trust the authority (the installer for the first device, the console's settings page for a later device, then the device) | "Your device must trust this installation once. Compare the fingerprint in your device's certificate details with the one here." | Install and trust the certificate, or on a browser built on WebKit tap through the warning ("Trusting the certificate authority") | None | The page opens with no warning, or after the tap-through | W15 |
 | F1. First enrollment, installer | "Open this address on your device and enter this code. The code appears only here." | Open the address on the device | "Waiting for a passkey on your device. This session ends in 10 minutes." | "The first passkey is enrolled." | W1, W2 |
 | F2. Enter the code (page) | "Enter the code from the installer." | Type the 8 characters and tap "Continue" | "Checking the code." | F3 | W1 |
 | F3. Create the passkey (page, new device) | "This device will keep a passkey. You can change its name." The field holds the proposal, for example "iPad, Chrome" | Tap "Create passkey" and confirm with the screen lock | "Making the passkey. Confirm with your screen lock when asked." | F4 | W3 to W8 |
@@ -719,7 +719,7 @@ word, "Recommended" (or "Warning" in public mode), with an icon.
 | Screen | Fed by |
 |---|---|
 | S | No route. A link names a session, and no answer says what kind it is until a step runs. The page asks the person |
-| T | The installer, which serves the certificate and shows its fingerprint. Nothing on the device side |
+| T | For the first device, the installer, which serves the certificate and shows its fingerprint (decision 116). For a later device, the console's settings page, which shows the steps (decision 116), and the approval service's own listener, which offers the CA file while an already trusted device shows the fingerprint to compare (decision 117). Nothing on the device side |
 | F1 | The installer, from the answer that creates the bootstrap record: the address, the code and its time |
 | F2 | `begin` of the register step, with the code in the request |
 | F3 and L1 | `begin` and `finish` of the register step, then `begin` and `finish` of the bind step. The label proposal is from the device and needs nothing. The label's field in the request is no route today (decision 114, D7b) |
