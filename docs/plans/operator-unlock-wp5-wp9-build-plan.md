@@ -594,7 +594,8 @@ from decision 122.
      "terminal" of decision 98: "First enrollment (decision 98)", step 1, and
      "Bootstrap confidentiality (G9)", "Where the code may appear", step 3, now
      name the installer's web interface. Decision 98's own line stays. D11
-     builds the screen and isn't built.
+     builds the screen. It isn't built, and it waits for open point 20 for the
+     screen name in the link.
 
 ## How an administrator approves an operation
 
@@ -671,7 +672,8 @@ half of open point 11, the page after a refusal that follows a lost answer, is
 open too. Each place where the section uses a working text says so. Every
 other point in the section is the operator's answer. The page's rebuild (D8)
 builds the page's screens, D7c builds the route that screen N4 waits for, D9a
-builds the card, and D11 builds the installer's screens. None of them is built.
+builds the card, and D11 builds the installer's screens. None of them is built,
+and D8, D9a and D11 also wait for open point 20, which fixes the screen names.
 
 **A screen says only what the page can know.** A screen states a cause, a
 result or a time only where the page has evidence of its own: its own state, its
@@ -915,7 +917,7 @@ and it names only what the page can check: it asked and got refused. The
 operator chose the interval of 5 seconds and the hint after 60 seconds on
 2026-12-01T14:12Z. Each refused call is counted for that session only and adds a
 line to the failed-attempt counter's ring. A session adds at most 120 lines over
-its 10 minutes, and the ring keeps the last 1,000 (case 71, case 14). If 10
+its 10 minutes, and the ring keeps the last 1,000 (case 72, case 14). If 10
 minutes have passed since the page opened the link, A1 shows W2's text for other
 screens.
 
@@ -1549,7 +1551,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D7a | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), [G11](#purpose-semantics-g11) | Rows 44 and 45, with rows 24 and 28 | 2 and 2; 150 and 250 | None until D8's page calls it |
 | D7b | [G1](#transaction-protocol-g1), [G11](#purpose-semantics-g11) | Rows 46 to 54, with rows 4, 21, 22, 24 and 37 | 3 and 3; 200 and 300 | None until D8's page calls it |
 | D7c | [G4](#limits-and-the-uniform-refusal-g4), [G1](#transaction-protocol-g1) | Row 68, with rows 2, 3 and 15 | Not estimated | None until D8's rebuild calls it |
-| D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows, including rows 66, 67, 69 and 71; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); rows 52 and 53 for the label field; the removal view, after D7b; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
+| D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows, including rows 66, 67, 69, 71 and 72; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); rows 52 and 53 for the label field; the removal view, after D7b; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only; the console shows no recommendation | 4 and 3; 250 and 200 | None |
 | D9a | None | Rows 66, 70 and 71 | Not estimated | None |
 | D10 | [G5](#service-to-owner-channel-g5), [G12](#exposure-record-g12) | Rendered manifests (see "Deployment objects"); rows 60, 62 and 64, in D10's second part | 8; 380 and 230 | The record volume keeps one writer |
