@@ -2964,7 +2964,7 @@ what the service sees in question 2.
 | 1. Host port 443 on the node | 443 | The name resolves to the node's address, as announced today. No port in the link, and the origin has none. The node's port 443 may already serve the ingress controller that serves the console. The plan doesn't say, and D10 must check it | Kept |
 | 2. A Service of type `LoadBalancer` on 443 | 443 | The announcement must carry the address that the load balancer gives, which may differ from the node's address. No port in the link | Kept |
 | 3. A node port | A port in the node-port range, never 443 | The link, the address that the console shows and the origin all carry the port. The name alone doesn't open the page. The service needs its public port as configuration, and a wrong value fails every assertion on the origin check (case 10) | Kept |
-| 4. The existing ingress controller, with TCP passthrough | 443 | The controller (Traefik, which dmf-infra configures) routes by the name in the TLS hello and passes the stream on. The announcement must carry the address where the controller listens. No port in the link | Kept. The controller sees no request content |
+| 4. The existing ingress controller, with TCP passthrough | 443 | The cluster's ingress controller routes by the name in the TLS hello and passes the stream on. The announcement must carry the address where the controller listens. No port in the link | Kept. The controller sees no request content |
 | 5. TLS terminated in front of the service | 443 | As option 4 | **Changed.** See below |
 
 With options 1 to 3 no component in front of the service routes by name, so each
