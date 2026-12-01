@@ -867,9 +867,10 @@ installer's screens, isn't built.
 The same screens serve a first and a later enrollment. At a first enrollment the
 counts below rise by one, because P1 is step 1: N1 reads "Step 2 of 4", N2 reads
 "Step 3 of 4" and N3 reads "Step 4 of 4". If the browser needs the extra
-confirmation, N1b adds one more step and the total rises by one on every screen
-from N1b on. At a later enrollment N1b reads "Step 2 of 4", and at a first
-enrollment it reads "Step 3 of 5".
+confirmation, N1b takes a step of its own: every later screen moves up one step
+and the total rises by one. At a later enrollment N1b reads "Step 2 of 4", N2
+"Step 3 of 4" and N3 "Step 4 of 4". At a first enrollment N1b reads "Step 3 of
+5", N2 "Step 4 of 5" and N3 "Step 5 of 5".
 
 | Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
 |---|---|---|---|---|---|
