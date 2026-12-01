@@ -669,8 +669,8 @@ Numbering continues from decision 133.
        server's part, and D8's rebuild builds the page's part (cases 73 to 75).
 135. **The result of decision 124 stays available until the session's original
      expiry, and the page's static files stay served until then (open point 21,
-     2026-12-01T20:55Z).** The operator chose this over a shorter time. The
-     result call gets no answer after the original expiry. Case 68 holds the checks, and D7c
+     2026-12-01T20:55Z).** The operator chose this over a shorter time. After
+     the original expiry, a result call gets the uniform refusal. Case 68 holds the checks, and D7c
      builds them.
 136. **Any holder of the link who knows the new passkey's credential ID may ask
      for the result (open point 22, 2026-12-01T20:55Z).** The operator chose
