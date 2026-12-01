@@ -1196,8 +1196,8 @@ Sizes are estimates (files; lines of source and tests) and guide review only.
 | D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); rows 52 and 53 for the label field; the removal view, after D7b; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only; the console shows no recommendation | 4 and 3; 250 and 200 | None |
 | D10 | [G5](#service-to-owner-channel-g5), [G12](#deployment-objects-d10) | Rendered manifests (see "Deployment objects") | 8; 380 and 230 | The record volume keeps one writer |
-| D11 | [G8](#launcher-capability-signal-g8), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59 | 5; 300 and 300 | Merges and ships in R2 before D12 |
-| D12 | [G8](#launcher-capability-signal-g8), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58 | 3; 40 and 120 | See "Releases and launchers" |
+| D11 | [G8](#launcher-capability-signal-g8) with open points 13 to 15 decided, [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59 | 5; 300 and 300 | Merges and ships in R2 before D12 |
+| D12 | [G8](#launcher-capability-signal-g8) with open points 13 to 15 decided, device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58 | 3; 40 and 120 | See "Releases and launchers" |
 
 ### Releases and launchers
 
@@ -2416,7 +2416,7 @@ page doesn't design the others.
 | G5 | Service-to-owner channel | Named identities and audiences, a route-by-route authorization, no caller-supplied actor or event type, token review with rotation, the RBAC to mint and port-forward. One in-process mutex and one volume lock, and a rollout that never runs two writers. Fixed in [Service-to-owner channel (G5)](#service-to-owner-channel-g5) | Calls from an unauthorized pod; selectors checked against the workloads that actually exist | D5, D10 |
 | G6 | Registration and PRF evidence | The server refuses an assertion whose user-verified flag is 0 (decision 105). No authenticator is relied on to withhold the PRF output without user verification: on 2026-11-30, Chrome on the Mac returned it. `topOrigin` absent, `crossOrigin` handled alike in both ceremonies, the allowed backup-flag combinations, and the rules for attested and extension data. Fixed in [Registration and PRF evidence (G6)](#registration-and-prf-evidence-g6) | An assertion with the user-verified flag 0 that the verifier refuses, and a negative test for each rule | D4, D8 |
 | G7 | Catalogue reader | The mapping from a role-relative `policy_file` to the ConfigMap's basename, with collision and traversal refusal. The YAML parser and its dependency. Duplicate keys, defaults, schema fields and types, malformed names. Which bytes the page displays (the parsed text) and which bytes the digest covers (the file). Fixed in [Catalogue reader (G7)](#catalogue-reader-g7) | Missing, default and unknown values, and the real ConfigMap layout | D2 |
-| G8 | Launcher capability signal | How a launcher tells the install role that it can enroll, and that the role stops before it deploys without it. Fixed in [Launcher capability signal (G8)](#launcher-capability-signal-g8) | Signal present, absent and malformed | D11, D12 |
+| G8 | Launcher capability signal | How a launcher tells the install role that it can enroll, and that the role stops before it deploys without it. Fixed in [Launcher capability signal (G8)](#launcher-capability-signal-g8), except the shared contract of open points 13 to 15, which is decided and recorded there before D11 starts | Signal present, absent and malformed | D11, D12 |
 | G9 | Bootstrap confidentiality | The code never reaches a log, a URL, a referrer, a third-party resource or shared terminal output, and has its own rate limit and expiry. Fixed in [Bootstrap confidentiality (G9)](#bootstrap-confidentiality-g9) | Log and request capture during a full enrollment | D7, D11 |
 | G10 | Release smoke check | Each deployed entry point starts with a test configuration and its dependencies. `--help` and a capability report alone don't count. Fixed in [Release smoke check (G10)](#release-smoke-check-g10) | The check runs in R1's job | R1 |
 | G11 | Purpose semantics | Which `recipient`, `entry`, `policy_sha256`, `registry_version` and `request_digest` values are valid for each purpose, how `bind` binds a public key, and point validity if the P-256 fallback applies. It must agree with G3. Fixed in [Purpose semantics (G11)](#purpose-semantics-g11) | Purpose-specific positive and negative vectors, checked against G3's | D4, D6, D7, D7a, D8 |
@@ -2778,6 +2778,15 @@ about the checkout.
    support, an install made with it has no approval passkey and is rebuilt, and
    no case row claims that it stops (case 41; decisions 93 and 95; "Releases
    and launchers", "Non-goal").
+6. **Both sides read one contract, so D11 waits for it.** D11 ships in R2
+   before D12 exists ("Releases and launchers", "Installer before activation"),
+   so the launcher's sending side is fixed before the role's check is written.
+   If the two sides chose the transport or the form apart, a supported launcher
+   could send a signal that D12's role can't read, and the install would stop.
+   So D11 and D12 don't start until open points 13 to 15 are decided and this
+   section records the shared contract: how the signal travels, its form, and
+   what counts as malformed. Until then, this record fixes the properties above
+   and not the contract.
 
 **What the plan doesn't fix.** The plan names the signal and its three tests,
 and it doesn't fix the questions below. Each is an open point (open points 13
@@ -3198,7 +3207,7 @@ Slice A is dmfdeploy/dmf-init#55.
     "Launcher capability signal (G8)" names the options: a variable on the
     command that runs the playbook, a file in the launcher's data root that the
     role reads, or a value in that command's environment. The plan doesn't
-    choose one.
+    choose one. D11 and D12 wait for this point, and for points 14 and 15.
 14. **The form of the launcher's signal** (2026-12-01). "Launcher capability
     signal (G8)" names the options: one fixed token, or a list of tokens with
     the grammar of `install-capabilities.txt`. The plan doesn't choose one.
