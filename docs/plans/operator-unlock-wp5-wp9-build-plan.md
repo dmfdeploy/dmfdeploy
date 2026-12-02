@@ -4019,7 +4019,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 78 | At R2 the warning shows when the page's list held exactly two entries, never for one entry (W13 shows), never for three or more, and never after a removal. The sentence is the one of decision 145 | D8 |
 | 79 | A look-alike pair of entries both show their time of day, and an entry that reads differently from every other shows none. An entry with no label shows "No label". No ID, position or other value shows. Entries that still read the same follow case 81 | D8 |
 | 80 | A failed check of the message at R2 shows W18 ("This page didn't remove the passkey.") and nothing more, sends no `finish` and makes no credential call | D8 |
-| 81 | On R1 an entry that reads the same as another has no control and can't reach R2, an entry that reads differently keeps its control, a list of only such entries shows no control, and the sentence of decision 146 shows once under the list. An entry with no label that reads differently from every other keeps its control | D8 |
+| 81 | On R1 an entry that reads the same as at least one other entry has no control and can't reach R2. An entry that reads differently from every other entry keeps its control, also when it has no label. A list in which every entry reads the same as at least one other shows no control. When any entry has no control, the sentence of decision 146 shows once under the list | D8 |
 
 Drift, injected-failure, scoped-token and executor-identity tests are slice E's.
 D leaves the `recipient` field, the empty executor-key field, the internal
