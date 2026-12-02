@@ -172,8 +172,11 @@ grep -rl 'pull_request_target' "$r"/.github/workflows/  # must be empty, or list
 #    For each match, confirm: no checkout of the PR head, no PR code run, untrusted text never expanded into a command
 
 # 4. No secrets.
-grep -rn 'secrets\.' "$r"/.github/workflows/ | grep -v 'secrets\.GITHUB_TOKEN'  # must be empty
-#    A `secrets.GITHUB_TOKEN` match is allowed only in the trusted gates and scheduled workflows
+grep -rnoE 'secrets\.[A-Za-z0-9_]+' "$r"/.github/workflows/ | grep -vE ':secrets\.GITHUB_TOKEN$'  # must be empty
+#    The first grep prints each reference on its own line, so a longer name such as
+#    `secrets.GITHUB_TOKEN_EXTRA` or a second secret on the same line still shows.
+#    Then run the first grep alone and check each `secrets.GITHUB_TOKEN` result by file:
+#    it is allowed only in the trusted gates and scheduled workflows
 
 # 5. No banned composite actions
 grep -rnE 'aquasecurity/(trivy-action|setup-trivy)|gitleaks/gitleaks-action' "$r"/.github/workflows/
