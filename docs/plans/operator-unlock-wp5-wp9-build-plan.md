@@ -704,10 +704,10 @@ Numbering continues from decision 136.
      is refused for the LAN lane (2026-12-02T07:45:37Z).** The operator chose
      this. The mode that publishes only node ports (`nodeport-only`) has no
      port 443 to announce: the role sets the controller's Service to a node port
-     only in that mode. The decision applies to the single-node mode, to the
-     modes with a load-balancer address pool, and to a cloud address with one
-     rule. It writes no address for any mode. Today the announcement carries the
-     node's address (`lan_mdns_node_address`, which defaults to
+     only in that mode. One rule covers the single-node mode, the modes with
+     a load-balancer address pool, and the mode with a cloud provider's
+     address. The decision writes no address for any mode. Today the role
+     announces the node's address (`lan_mdns_node_address`, which defaults to
      `k3s_node_ip | default(ansible_host)`). Case 60 changes: the render takes
      the address from the mode, and the render fails for the mode that publishes
      only node ports in the LAN lane. D10a builds it.
