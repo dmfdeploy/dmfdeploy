@@ -20,7 +20,7 @@ verify ONE playbook** against an existing env without paying for a full
   launch dmf-init, **restore from the dual-remote `/tmp` backup**, **fetch the
   repositories**, then drive `rerun-playbook` over HTTP.
 - **Mode B — direct `run-playbook.sh`.** When the env was *just* bootstrapped and
-  its state is live on disk under `$DATA_ROOT` (e.g. straight after an e2e run),
+  its state is live on disk under `/tmp/dmf-init-montest` (e.g. straight after an e2e run),
   you can skip the restore and call the wrapper directly (see §7). Same repo
   rules and verification apply.
 
@@ -161,7 +161,7 @@ curl -sS -N -b "$COOKIE" "http://127.0.0.1:8091/api/bootstrap/stream/$RID"
 
 ## 5. Fetch the repositories
 
-Restore leaves `$DATA_ROOT/repos` as it was. `doctor` stops with "repos must be
+Restore leaves `/tmp/dmf-init-montest/repos` as it was. `doctor` stops with "repos must be
 fetched first" when `repos/dmf-env` is missing, and `rerun-playbook` and
 `upgrade-in-place` return `409` when the `dmf-infra` checkout lacks a capability that
 dmf-init needs. Fetch the repositories with the session cookie:
@@ -178,9 +178,13 @@ curl -sS -b "$COOKIE" -H 'content-type: application/json' \
   `dmf-promsd` with `git clone --depth 1 --branch <ref>`. A ref is a branch or tag
   name, `main` by default. A commit SHA does not work as a ref.
 - When all six checkouts already exist, dmf-init reuses them as they are and does
-  not fetch again. §6 covers moving them to your commit.
-- The fetch replaces the one checkout that every env shares. It returns `409` while
-  any run is active.
+  not clone again, so a ref in the request is not applied. §6 covers moving them to
+  your commit.
+- When any of the six is missing, dmf-init deletes all six and clones them again at
+  the requested refs. These checkouts are shared by every env.
+- The fetch returns `409` while any run or Manage action is active. It also returns
+  `409` when the `dmf-infra` checkout, reused or newly cloned, lacks a capability
+  that dmf-init needs.
 
 ### Concurrent runs
 
@@ -201,7 +205,7 @@ Restore doesn't touch the repositories, and §5 reuses checkouts that already ex
 the checkout can lag behind *your* work. `rerun-playbook` uses the checkout **as-is**,
 so point it at your commit. The reposrc symlinks to your working clone, so a committed
 change is fetchable. To start from a clean checkout, stop any active run, delete
-`$DATA_ROOT/repos`, and repeat §5. Otherwise advance the checkout by hand:
+`/tmp/dmf-init-montest/repos`, and repeat §5. Otherwise advance the checkout by hand:
 
 ```bash
 REPO=dmf-infra                                   # the repo your playbook lives in
@@ -221,7 +225,7 @@ redundant edit already present in your target commit, `git checkout -- <file>` t
 
 ## 7. Run the playbook
 
-`params.playbook` is **relative to `$DATA_ROOT/repos`**. Allowed actions:
+`params.playbook` is **relative to `/tmp/dmf-init-montest/repos`**. Allowed actions:
 `rerun-playbook | upgrade-in-place | teardown`.
 
 ```bash

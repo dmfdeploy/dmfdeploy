@@ -70,7 +70,12 @@ Use `curl -fsSLo` + `sha256sum -c -` pattern in the workflow:
 - **`pull_request_target` exception:** The umbrella uses it in these trusted gate workflows. Triggers are as they stand at `origin/main`:
   - `issue-link.yml`: `pull_request_target` with `branches: [main]`.
   - `pr-body-lint.yml`: `pull_request_target` with no `branches` filter, so it runs for a pull request into any base.
-  - `automerge.yml`: `pull_request_target` with no `branches` filter, so it runs for a pull request into any base. The job itself only arms auto-merge, and a branch ruleset on the default branch decides whether the merge happens.
+  - `automerge.yml`: `pull_request_target` with no `branches` filter, so it runs for a pull request into any base. The job runs no pull request code. It reads the pull request's labels, draft state and base branch with `gh`, then makes these writes:
+    - It arms rebase auto-merge (`gh pr merge --auto --rebase`) for a pull request into the default branch that is not a draft and has no `hold` label.
+    - It adds the `hold` label (a `gh api` POST to the labels endpoint) and disables auto-merge (`gh pr merge --disable-auto`) for a pull request into any other base branch, and disables auto-merge for a pull request that has the `hold` label.
+    - After it arms, it reads the base branch again. If the base moved, it adds `hold` and disables auto-merge.
+
+    It skips drafts and an `edited` event that did not change the base. A branch ruleset on the default branch decides whether an armed merge happens.
   - `issue-link-rerun.yml`: triggered by `workflow_run` of `issue-link`. It names `pull_request_target` only in a condition on the triggering run.
 
   A `pull_request_target` workflow runs the workflow file from the pull request's base branch. That file is trusted only when all of these conditions hold:
