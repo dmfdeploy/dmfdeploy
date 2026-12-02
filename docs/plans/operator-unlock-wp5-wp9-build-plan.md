@@ -790,8 +790,8 @@ decision 144.
         label (or "No label") and date read the same as another entry's also
         shows its time of day, in UTC, as "12 Nov 2026, 14:05 UTC". Other
         entries show no time. A position number or a part of an ID never shows
-        (case 52). Two entries that read the same even with the time stay as
-        listed, and no text tells them apart. R2 names the chosen entry with
+        (case 52). Decision 146 says what R1 does with two entries that read
+        the same even with the time. R2 names the chosen entry with
         the same strings as R1.
      2. **One second-passkey sentence for any count.** The sentence is "Keep at
         least two passkeys, so a lost device or account doesn't lock you out."
@@ -804,6 +804,22 @@ decision 144.
      4. **W6's wording stays** as in its row.
      5. **No screen shows a step counter.** The page builds none. The plan
         loses the counters.
+
+## Decisions of 2026-12-02, fourth set
+
+This follows a review of the removal view. Numbering continues from decision
+145.
+
+146. **Entries that read the same can't be removed on this page
+     (2026-12-02T20:29Z).** On R1, an entry whose shown label (or "No label"),
+     date and, where R1 shows one, time of day read the same as another
+     entry's is plain text with no control, so it can't reach R2. R1 then shows
+     one sentence, once, under the list: "Some passkeys here read the same.
+     This page can't remove those, because it can't show which is which."
+     Every other entry keeps its control. A list where every entry reads the
+     same as another shows no control. W13 for a list of one stays as it is. A
+     position number or a part of an ID still never shows (case 52). This
+     amends decision 145 item 1.
 
 ## How an administrator approves an operation
 
@@ -1136,7 +1152,7 @@ The removal's list and its screens keep their cases (decision 113; cases 46 to
 
 | Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
 |---|---|---|---|---|---|
-| R1. The list | "These passkeys are enrolled. Choose the one to remove." Each entry shows its label, or "No label" if it has none, and its date. An entry that would read the same as another also shows its time of day in UTC, for example "12 Nov 2026, 14:05 UTC" (decision 145). The list holds every enrolled passkey | Tap one entry | "Loading the passkeys." | R2 | W2, W13 |
+| R1. The list | "These passkeys are enrolled. Choose the one to remove." Each entry shows its label, or "No label" if it has none, and its date. An entry that would read the same as another also shows its time of day in UTC, for example "12 Nov 2026, 14:05 UTC" (decision 145). An entry that still reads the same as another has no control, and the sentence of decision 146 shows once under the list. The list holds every enrolled passkey | Tap one entry | "Loading the passkeys." | R2 | W2, W13 |
 | R2. Remove | "Remove Anna's iPad, added 12 Nov 2026? If you remove it, it can no longer approve anything. If it has approved a new device or an operation, it has seen the recovery keys, and removing it doesn't change them. The next prompt asks for your screen lock." For an entry with no label the sentence names it "the passkey with no label" ("Remove the passkey with no label, added 12 Nov 2026?"), and for an entry with no label and no date it reads "Remove the passkey with no label?". An entry that R1 showed with its time shows the time here in the same form. If the list held exactly two passkeys, the second-passkey warning shows under this sentence, before the action. The list holds no approval history, so the screen doesn't say whether it has | Tap "Remove" | "Removing the passkey. Keep this page open." | "The passkey was removed." and nothing under it | W11, W12, W13, W16, W18 |
 
 R2's sentence about the recovery keys rests on decision 81, which says that a
@@ -1824,7 +1840,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D7b | [G1](#transaction-protocol-g1), [G11](#purpose-semantics-g11) | Rows 46 to 54, with rows 4, 21, 22, 24 and 37 | 3 and 3; 200 and 300 | None until D8's page calls it |
 | D7c | [G4](#limits-and-the-uniform-refusal-g4), [G1](#transaction-protocol-g1) | Row 68, with rows 2, 3 and 15 | Not estimated | None until D8's rebuild calls it |
 | D7d | [G1](#transaction-protocol-g1), [G4](#limits-and-the-uniform-refusal-g4) | Rows 73 and 52, with rows 46 and 68 | Not estimated | None until D8's rebuild passes the list to the browser |
-| D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows, including rows 66, 67, 69, 71, 72, 74 and 75; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); rows 52 and 53 for the label field; row 77; rows 78 to 80; the removal view, after D7b; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
+| D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows, including rows 66, 67, 69, 71, 72, 74 and 75; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); rows 52 and 53 for the label field; row 77; rows 78 to 81; the removal view, after D7b; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only; the console shows no recommendation | 4 and 3; 250 and 200 | None |
 | D9a | None | Rows 66, 70 and 71 | Not estimated | None |
 | D10 | [G5](#service-to-owner-channel-g5), [G12](#exposure-record-g12) | Rendered manifests (see "Deployment objects"); rows 60, 62 and 64, in D10's second part | 8; 380 and 230 | The record volume keeps one writer |
@@ -4001,8 +4017,9 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 76 | Through the second ingress controller's node port, a connection for the page's name doesn't reach the service, and the case fails if it reaches the service. The page's network policy admits only the main controller's pods. The case records the result and doesn't name its cause: a connection that doesn't arrive may stop at the policy, at a missing route or elsewhere. D12 also looks at the second controller's own class for the TCP route kind and records what it finds (decision 139). It needs an environment, so only D12 can run it | D12 |
 | 77 | The registration options that the page passes to the browser carry the label as the name to show for the passkey, and the case fails if they carry another string. Case 53's limits apply to the label unchanged, and nobody verifies the label (decisions 114 and 143). What a password manager or an authenticator shows is a device test, which records the name it shows and claims nothing for other devices | D8 |
 | 78 | At R2 the warning shows when the page's list held exactly two entries, never for one entry (W13 shows), never for three or more, and never after a removal. The sentence is the one of decision 145 | D8 |
-| 79 | A look-alike pair of entries both show their time of day, and an entry that reads differently from every other shows none. An entry with no label shows "No label". No ID, position or other value shows | D8 |
+| 79 | A look-alike pair of entries both show their time of day, and an entry that reads differently from every other shows none. An entry with no label shows "No label". No ID, position or other value shows. Entries that still read the same follow case 81. | D8 |
 | 80 | A failed check of the message at R2 shows W18 ("This page didn't remove the passkey.") and nothing more, sends no `finish` and makes no credential call | D8 |
+| 81 | On R1 an entry that reads the same as another has no control and can't reach R2, an entry that reads differently keeps its control, a list of only such entries shows no control, and the sentence of decision 146 shows once under the list. An entry with no label next to labelled ones keeps its control | D8 |
 
 Drift, injected-failure, scoped-token and executor-identity tests are slice E's.
 D leaves the `recipient` field, the empty executor-key field, the internal
