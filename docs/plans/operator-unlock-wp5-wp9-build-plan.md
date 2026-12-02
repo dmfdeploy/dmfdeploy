@@ -508,8 +508,9 @@ The operator answered the removal gap and the label of a passkey later on
      label from the device, in the form of decision 147 item 6, in one field
      that the administrator may change before confirming. If the field is left alone, the
      proposal is stored, so no typing is required. The label comes from the
-     device and nobody verifies it. It only helps a person choose from a list,
-     and no check relies on it. It follows the rules for every value the client
+     device and nobody verifies it. It helps a person choose from a list. The
+     label must be unique among the enrolled passkeys, and the service checks
+     that (decision 147). It follows the rules for every value the client
      sends: a size limit, a fixed set of allowed characters or an escape at
      display, and it never reaches a log. This adds a field to the registry, and
      the label to an enrollment's messages. It changes D7 and D7a, which are
@@ -672,7 +673,8 @@ Numbering continues from decision 133.
      - **What it costs.** The list reaches every holder of a later enrollment's
        link before that holder proves anything. A holder whose `begin` passes
        its checks on a live later-enrollment session learns the IDs and how
-       many there are. A later enrollment's register `begin` that fails its checks (expired, used, unknown or otherwise refused) gets the uniform refusal and no list. The operator accepted this, and was told before the
+       many there are, unless that `begin` answers `in-use` (decision 147),
+       which gets no list. A later enrollment's register `begin` that fails its checks (expired, used, unknown or otherwise refused) gets the uniform refusal and no list. The operator accepted this, and was told before the
        sitting ("Residual risks").
      - **What stays.** The removal's listing step, with label and date, goes
        only to a removal session (decision 113, case 46). The excluded list is
@@ -854,8 +856,8 @@ decision 146.
         stays editable, and the refusal of this item and W19 stay as the
         safety net.
 
-     The decision changes decision 114, decision 145 item 1, decision 146, G4
-     item 3, R1, R2, N1, W19, cases 79 and 81 to 84, and the sources table row
+     The decision changes decision 114, decision 134, decision 145 item 1,
+     decision 146, G4 item 3, R1, R2, N1, W19, cases 79 and 81 to 84, and the sources table row
      "N1 and N2".
 
 ## How an administrator approves an operation
@@ -1309,7 +1311,7 @@ It shows one word, "Recommended" (or "Warning" in public mode), with an icon.
 | R1 | Decision 113's answer: the removal session's first `begin`, which names no credential |
 | R2 | `begin` of the remove-approve step, which names the credential. The words are the page's own. "The passkey was removed." comes from the answer of `finish` that says the change is written |
 | S | No route. A link names a session, and no answer says what kind it is until a step runs. The page asks the person |
-| W-screens | The page's own state and its own result from the device. No refusal names a reason (G4). W12's pointer to the list is backed by R1 inside a removal session. W17 is fed by the page's own result from the browser, and no answer of the server feeds it. The removal's list of passkeys, with label and date, is shown only inside a removal session. Decision 134's excluded list holds IDs only and is for the browser, and the page shows none of it. A way to see the enrolled passkeys outside a removal session, or to learn an earlier try's result, is no route (open point 11). W16 is fed by the answer that says the change hasn't completed ("Transaction protocol (G1)", "Commit") |
+| W-screens | The page's own state and its own result from the device, except W19, which comes from the register `begin`'s `in-use` answer (decision 147). No refusal names a reason (G4). The `in-use` answer is a `200` and is no refusal. W12's pointer to the list is backed by R1 inside a removal session. W17 is fed by the page's own result from the browser, and no answer of the server feeds it. The removal's list of passkeys, with label and date, is shown only inside a removal session. Decision 134's excluded list holds IDs only and is for the browser, and the page shows none of it. A way to see the enrolled passkeys outside a removal session, or to learn an earlier try's result, is no route (open point 11). W16 is fed by the answer that says the change hasn't completed ("Transaction protocol (G1)", "Commit") |
 
 ### Requirements from the sitting
 
@@ -1451,7 +1453,7 @@ the sandbox is an unsafe, ephemeral learning environment (decision 75).
 | Loss of the IP or of the wildcard DNS service (public mode) | None beyond the requirement | Yes, "lose the IP, lose the sandbox" |
 | Someone who controls the IP or the wildcard DNS answer (public mode) | None for tap-through devices, which accept any certificate; the CA pins nothing against them | Yes (decisions 75 and 76) |
 | The QR option taken during an approval | The page's steering options and its refusal of a result that doesn't report `platform`. Both are advisory or client-reported, so a laptop can see the PRF output for one approval | Yes (decision 104). The investigation in open point 7 looks for a design that keeps the PRF output on the passkey device |
-| The excluded list at a later enrollment (decision 134) | The list holds credential IDs only, with no label and no date. It is in the register step's `begin` at a later enrollment alone, and a first enrollment's `begin` that passes its checks gets none. It reaches no log and no field of the audit record (cases 73 and 52) | Yes, the operator accepted it (2026-12-01T20:52Z), and was told before the sitting. Every holder of a later enrollment's link learns the IDs and their count before proving anything, but only from a `begin` that passes its checks on a live later-enrollment session. A later enrollment's register `begin` that fails its checks (expired, used, unknown or otherwise refused) gets the uniform refusal and no list. Such a holder can already learn whether this session's credential is enrolled by the result call (decisions 124 and 136), but only if the holder knows the new passkey's credential ID and the result call passes its checks. That answer holds no count. A register `begin` that answers `in-use` (decision 147) holds no excluded list and no count |
+| The excluded list at a later enrollment (decision 134) | The list holds credential IDs only, with no label and no date. It is in the register step's `begin` at a later enrollment alone, and a first enrollment's `begin` that passes its checks gets none. It reaches no log and no field of the audit record (cases 73 and 52) | Yes, the operator accepted it (2026-12-01T20:52Z), and was told before the sitting. Every holder of a later enrollment's link learns the IDs and their count before proving anything, but only from a `begin` that passes its checks on a live later-enrollment session and doesn't answer `in-use` (decision 147). A later enrollment's register `begin` that fails its checks (expired, used, unknown or otherwise refused) gets the uniform refusal and no list. Such a holder can already learn whether this session's credential is enrolled by the result call (decisions 124 and 136), but only if the holder knows the new passkey's credential ID and the result call passes its checks. That answer holds no count. A register `begin` that answers `in-use` (decision 147) holds no excluded list and no count |
 | No single total on connections to the page (decision 137) | The limit per client address on the page's route, and the service's own limits (G4) | Yes, as a known limit of the sandbox lane |
 | An authenticator that returns the PRF output without user verification (seen with Chrome on the Mac) | The server refuses an assertion whose user-verified flag is 0 and returns a copy only after a verified assertion (decisions 42 and 105). The output alone releases no copy. No device guarantee | Yes (decision 105) |
 
@@ -2407,7 +2409,8 @@ and holding the ID already shows the session through a successful `begin`.
    its source nor the listener is paused.
 5. The call names a live session, or is the result call on a retained session:
    no limit applies. The service runs the
-   call's checks. A pass gets its `200`. A fail gets the uniform refusal, is
+   call's checks. A pass gets its `200`. (`in-use` comes only after the other
+   checks pass and counts as no failure.) A fail gets the uniform refusal, is
    counted for that session only, and leaves the session as it was, with two
    exceptions. A wrong bootstrap code counts toward the ten that burn the
    record (decision 98). A valid assertion by a registered credential that has
@@ -2528,7 +2531,8 @@ holds as the list that the browser excludes, and hold nothing else from the
 registry: no label, no date and no count field. The call needs the session ID
 and nothing that the holder proves first, so any holder of the link who sends a
 `begin` that passes its checks on a live later-enrollment session learns the
-IDs and, by counting them, how many passkeys are enrolled. A `begin` that is expired, used,
+IDs and, by counting them, how many passkeys are enrolled. A `begin` that answers
+`in-use` (decision 147) gets no list. A `begin` that is expired, used,
 unknown or otherwise refused gets the uniform refusal and no list (case 73). A first enrollment's
 options, when its `begin` passes its checks, hold no list, because its registry is empty (case 33). The removal's
 list with label and date goes only to a removal session (case 46). The service
@@ -2595,7 +2599,9 @@ tests the answers on the listener. Each expected value is a literal.
   byte past 16 KiB.
 - **Only three kinds of answer:** with a session live, every session call and
   method in every session state gets either the uniform refusal or a
-  successful `200`, and only a static file gets any other `200`.
+  successful `200`, and only a static file gets any other `200`. A register
+  `begin` that answers `in-use` is a successful `200`: it comes only after the
+  other checks pass and counts as no failure.
 
 ### Service-to-owner channel (G5)
 
@@ -4052,15 +4058,15 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 70 | The card's second QR code, for an approving device, carries the same session ID as the first code and a different screen name, and shows only after a tap on "Use another device to approve" (decisions 123 and 127) | D9a |
 | 71 | A link that D9a's console builder or D11's installer builds opens, on the page, the screen whose name it carries. The names are those of decision 133 (decision 123) | D8 with D9a, and D8 with D11 |
 | 72 | The approving screen's repeated first call (`credential`) on a live `enroll` session whose new device hasn't passed its confirm step. Each call gets the uniform refusal and is counted for that session only. Each adds a line to the failed-attempt counter and none to the audit record, and none ends the session (G4, step 5 and "The counter"; case 14) | D8 |
-| 73 | At a later enrollment, the register step's `begin` on a live `enroll` session that passes its checks answers with registration options whose excluded list holds exactly the credential IDs that the registry holds at the moment of the call, and nothing else from the registry: no label and no date. After the registry changes, the next call that passes its checks lists the new set. A first enrollment's `begin` that passes its checks answers with no excluded list. A `begin` that fails its checks gets the uniform refusal and no list. A removal's listing step (case 46) is another step and isn't changed (decision 134) | D7d |
+| 73 | At a later enrollment, the register step's `begin` on a live `enroll` session that passes its checks answers with registration options whose excluded list holds exactly the credential IDs that the registry holds at the moment of the call, and nothing else from the registry: no label and no date. After the registry changes, the next call that passes its checks lists the new set. A `begin` that answers `in-use` (decision 147) gets no list. A first enrollment's `begin` that passes its checks answers with no excluded list. A `begin` that fails its checks gets the uniform refusal and no list. A removal's listing step (case 46) is another step and isn't changed (decision 134) | D7d |
 | 74 | When the browser's create call is rejected with the error that the browser's specification gives for an excluded credential, simulated, the page shows W17's text. The text doesn't tell the person to try again, and it doesn't say which device or store holds the passkey. A rejection with any other error, simulated, doesn't show W17's text. The page passes the options' excluded list to the browser's create call unchanged and shows none of it (decision 134) | D8 |
 | 75 | No text of the page says which device or store holds a passkey. N1's line and W17 name the password manager only inside a condition, and no text promises that a device can't get a second passkey or tells the person to make a passkey in another password manager (decision 134) | D8 |
 | 76 | Through the second ingress controller's node port, a connection for the page's name doesn't reach the service, and the case fails if it reaches the service. The page's network policy admits only the main controller's pods. The case records the result and doesn't name its cause: a connection that doesn't arrive may stop at the policy, at a missing route or elsewhere. D12 also looks at the second controller's own class for the TCP route kind and records what it finds (decision 139). It needs an environment, so only D12 can run it | D12 |
 | 77 | The registration options that the page passes to the browser carry the label as the name to show for the passkey, and the case fails if they carry another string. Case 53's limits apply to the label unchanged, and nobody verifies the label (decisions 114 and 143). What a password manager or an authenticator shows is a device test, which records the name it shows and claims nothing for other devices | D8 |
 | 78 | At R2 the warning shows when the page's list held exactly two entries, never for one entry (W13 shows), never for three or more, and never after a removal. The sentence is the one of decision 145 | D8 |
 | 80 | A failed check of the message at R2 shows W18 ("This page didn't remove the passkey.") and nothing more, sends no `finish` and makes no credential call | D8 |
-| 82 | At the register `begin` of a later enrollment, a label that equals an enrolled label under decision 147's rule gets `200` with `in-use`, no message and no list, counts as no failure, and leaves the session as it was. A label that differs, also in punctuation, passes. A first enrollment's `begin` never answers `in-use`. At the register `finish`, a label in use gets the uniform refusal and nothing is stored. Two later enrollments that start from the same registry version with the same label: one commits and the other is refused (case 24) | D7b |
-| 83 | At N1, an `in-use` answer shows W19, sends no `finish` and makes no create call, and the name field and "Make passkey" work again. A changed name then passes | D8 |
+| 82 | At the register `begin` of a later enrollment, a label that equals an enrolled label under decision 147's rule gets `200` with `in-use`, no message and no list, counts as no failure, and leaves the session as it was. A valid label that differs from every enrolled label, also only in punctuation, passes. A first enrollment's `begin` never answers `in-use`. At the register `finish`, a label in use gets the uniform refusal and nothing is stored. Two later enrollments that start from the same registry version with the same label: one commits and the other is refused (case 24) | D7b |
+| 83 | At N1, an `in-use` answer shows W19, sends no `finish` and makes no create call, and the name field and "Make passkey" work again. A changed name that is valid and differs from every enrolled label then passes | D8 |
 | 84 | A listing entry without a label or without a date draws nothing, and the page shows W12 | D8 |
 
 Rows 79 and 81 are withdrawn (decision 147).
