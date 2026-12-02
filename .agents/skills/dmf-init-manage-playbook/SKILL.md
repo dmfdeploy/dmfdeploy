@@ -180,8 +180,9 @@ curl -sS -b "$COOKIE" -H 'content-type: application/json' \
 - When all six checkouts already exist, dmf-init reuses them as they are and does
   not clone again, so a ref in the request is not applied. §6 covers moving them to
   your commit.
-- When any of the six is missing, dmf-init deletes all six and clones them again at
-  the requested refs. These checkouts are shared by every env.
+- When any of the six is missing, dmf-init removes and clones them again at the
+  requested refs, one repo at a time. A failed clone can leave a partial set. These
+  checkouts are shared by every env.
 - The fetch returns `409` while any run or Manage action is active. It also returns
   `409` when the `dmf-infra` checkout, reused or newly cloned, lacks a capability
   that dmf-init needs.
