@@ -2602,10 +2602,9 @@ tests the answers on the listener. Each expected value is a literal.
   and sent in chunks with no length, and the service reads no more than one
   byte past 16 KiB.
 - **Only three kinds of answer:** with a session live, every session call and
-  method in every session state gets either the uniform refusal or a
-  successful `200`, and only a static file gets any other `200`. The one
-  failed check that gets a `200` and no refusal is the label in use at a
-  register `begin`. It answers `in-use` and counts as no failure.
+  method in every session state gets the uniform refusal, a successful `200`,
+  or the `200` `in-use` of a register `begin` whose label is in use (decision
+  147). Only a static file gets any other `200`.
 
 ### Service-to-owner channel (G5)
 
