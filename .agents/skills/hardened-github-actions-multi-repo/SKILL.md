@@ -66,7 +66,12 @@ Use `curl -fsSLo` + `sha256sum -c -` pattern in the workflow:
 
 ## Hardening rules (every workflow file)
 
-- **Trigger:** `on: pull_request: branches: [main]` + `push: branches: [main]` only. NEVER `pull_request_target`. NEVER `branches: ["**"]`.
+- **Trigger:** `on: pull_request: branches: [main]` + `push: branches: [main]` only. NEVER `pull_request_target` in a build or CI workflow, or any workflow that runs code from a pull request. NEVER `branches: ["**"]`.
+- **`pull_request_target` exception:** The umbrella uses it in four trusted gate workflows: `issue-link.yml`, `issue-link-rerun.yml` (it runs on `workflow_run` and names `pull_request_target` only in a condition on the triggering run), `automerge.yml`, and `pr-body-lint.yml`. Each one meets all of these conditions:
+  - It runs from the base branch, so a pull request cannot change it.
+  - It never checks out the pull request head and never runs code from it. Where it checks out, it takes the base branch (or `ref: main`) with `persist-credentials: false`.
+  - It treats the pull request text and labels as untrusted data. They reach a script through environment variables or a file, and no step expands them into a command.
+  Add a new `pull_request_target` workflow only when it meets every condition.
 - **Permissions:** top-level `permissions: contents: read`. Add scoped extras only on specific jobs.
 - **No secrets** in any PR-triggered job. No `secrets.*` references.
 - **SHA-pin every `uses:`** to 40-hex + `# vX.Y.Z` comment.
@@ -153,8 +158,9 @@ done
 
 # 2. guard.yml byte-identical (1 distinct md5)
 
-# 3. No pull_request_target
-grep -rl 'pull_request_target' "$r"/.github/workflows/  # must be empty
+# 3. No pull_request_target, except the trusted gates named in the hardening rules
+grep -rl 'pull_request_target' "$r"/.github/workflows/  # must be empty, or list only those files
+#    For each match, confirm: no checkout of the PR head, no PR code run, untrusted text never expanded into a command
 
 # 4. No secrets.
 grep -rl 'secrets\.' "$r"/.github/workflows/  # must be empty
