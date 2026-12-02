@@ -44,6 +44,8 @@ git commit -s -m "docs(plans): description (Closes #N)"
 
 When amending: `git commit --amend -s --no-edit`
 
+`Signed-off-by` is the only trailer. Do not add `Co-Authored-By`, agent or session trailers, or attribution or session links to commit messages or PR bodies.
+
 ## check-docs.sh False-Positive Handling
 
 When a plan doc needs to **quote** or **template** broken link syntax (e.g. documenting a broken link found during cleanup), do NOT use markdown link syntax — the checker regex `[text](target)` will match it:

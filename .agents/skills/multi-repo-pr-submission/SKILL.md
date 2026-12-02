@@ -71,8 +71,7 @@ git commit -s -F /tmp/commitmsg-<R>.txt
 The commit message file should be written beforehand using `write_file` to `/tmp/commitmsg-<R>.txt`. Include:
 - Conventional commit title (`docs: ...`, `fix: ...`, etc.)
 - Body with bullet-point changelog
-- `Co-Authored-By:` line if applicable
-- DCO sign-off added automatically by `-s` flag
+- No `Co-Authored-By:` line and no agent or session trailer. The `Signed-off-by` line that `-s` adds is the only trailer.
 
 ### 2d. Push
 
@@ -87,11 +86,7 @@ gh pr create -R dmfdeploy/<R> --base main --head <branch-name> \
   --title "<TITLE>" --body-file /tmp/prbody-<R>.txt
 ```
 
-The PR body file (`/tmp/prbody-<R>.txt`) should be the same as the commit body **minus** the `Co-Authored-By:` line, **plus** a final attribution line like:
-
-```
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
-```
+The PR body file (`/tmp/prbody-<R>.txt`) should be the same as the commit body. Add no attribution line and no session link.
 
 ### 2f. Check PR status
 
@@ -134,4 +129,4 @@ DONE. All 4 PRs opened successfully as <handle>.
 - **Forgot git config**: Set `user.name` and `user.email` before committing — the global config may be different.
 - **Token exposure**: Never print `GH_TOKEN` or include it in logs/reports.
 - **Missing -s flag**: Every commit must be DCO-signed. The `-s` flag appends `Signed-off-by` automatically.
-- **PR body includes Co-Authored-By**: The PR body should NOT include the `Co-Authored-By:` line — that goes only in the commit message.
+- **Agent trailers or attribution**: Neither the commit message nor the PR body carries `Co-Authored-By:`, an agent or session trailer, or an attribution or session link.
