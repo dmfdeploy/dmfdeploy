@@ -1,6 +1,6 @@
 ---
 name: dmf-init-manage-playbook
-description: Use dmf-init to restore a DMF sandbox env from a /tmp backup and iterate on ONE playbook via the Manage API (restore → lock → rerun-playbook → stream), without a full from-scratch bootstrap. For agents working on a single playbook/role (e.g. an Authentik blueprint, a vertical-security play) who need to re-apply and verify against the live env. Covers launch, restore, the repo-checkout-advance gotcha, streaming, source-of-truth verification, and teardown. Env slug rotates; current sandbox id under /tmp/dmf-init-montest.
+description: Use dmf-init to restore a DMF sandbox env from a /tmp backup and iterate on ONE playbook via the Manage API (restore → rerun-playbook → stream), without a full from-scratch bootstrap. For agents working on a single playbook/role (e.g. an Authentik blueprint, a vertical-security play) who need to re-apply and verify against the live env. Covers launch, restore, the repo-checkout-advance gotcha, streaming, source-of-truth verification, and teardown. Env slug rotates; current sandbox id under /tmp/dmf-init-montest.
 type: operational-procedure
 scope: live-env
 owner: operator
@@ -18,7 +18,7 @@ verify ONE playbook** against an existing env without paying for a full
 - **Mode A — dmf-init Manage API (this skill's focus).** When the env's on-disk
   state is gone/stale, or you specifically want the sanctioned `dmf-init` path:
   launch dmf-init, **restore from the dual-remote `/tmp` backup**, then drive
-  `lock → rerun-playbook` over HTTP.
+  `rerun-playbook` over HTTP.
 - **Mode B — direct `run-playbook.sh`.** When the env was *just* bootstrapped and
   its state is live on disk under `$DATA_ROOT` (e.g. straight after an e2e run),
   you can skip the restore and call the wrapper directly (see §7). Same repo
@@ -108,35 +108,32 @@ COOKIE=/tmp/dmf-init-manage.cookies; rm -f "$COOKIE"
 curl -fsS -L -c "$COOKIE" "http://127.0.0.1:8091/?token=${TOKEN}" >/dev/null
 ```
 
+If the session expires, send the running process `SIGHUP` (`pkill -HUP -f dmf_init.main`).
+It prints a new launch token to the log without a restart. Take the last
+`launch token:` line from the log and repeat the cookie step.
+
 ---
 
 ## 4. Restore the env from the /tmp backup
 
-Build the payload as a **file** (keeps the passphrase out of argv). `dest_remotes`
-must be **exactly two**. Local backups use rclone `type: alias`.
+Restore is a multipart upload of the backup artifact. The `file` field carries the
+artifact and the `passphrase` field carries the passphrase. Put the passphrase in a
+**file** (keeps it out of argv) and read it into the field with `<`:
 
 ```bash
 ENV=<env-id>                          # from STATUS.local.md; never hard-code one
 ARTIFACT=dmf-backup-${ENV}-<stamp>.tar.age
-cat > /tmp/manage-restore.json <<JSON
-{
-  "source_remote": {"name":"backup-a","type":"alias","options":{"remote":"/tmp/backups/a"},"destination_prefix":"backups"},
-  "source_artifact": "${ARTIFACT}",
-  "passphrase": "montest-test-pass",
-  "dest_remotes": [
-    {"name":"backup-a","type":"alias","options":{"remote":"/tmp/backups/a"},"destination_prefix":"backups"},
-    {"name":"backup-b","type":"alias","options":{"remote":"/tmp/backups/b"},"destination_prefix":"backups"}
-  ]
-}
-JSON
+printf '%s' 'montest-test-pass' > /tmp/manage-restore.pass
 
-curl -sS -b "$COOKIE" -H 'content-type: application/json' \
-  -d @/tmp/manage-restore.json \
+curl -sS -b "$COOKIE" \
+  -F "file=@/tmp/backups/a/backups/${ARTIFACT}" \
+  -F "passphrase=</tmp/manage-restore.pass" \
   http://127.0.0.1:8091/api/manage/restore | tee /tmp/restore.json
 ```
 
-Success looks like `{"session_id":"…","env_id":"<env>","checkpoint":N,"verified":true,
-"age_key_path":"…","render_dir":"…","repos":[…]}`. **Capture the session id**:
+Success looks like `{"session_id":"…","env_id":"<env>","profile":"…","schema_version":…,
+"checkpoint":N,"repos":[…],"age_key_path":"…","answers_file_path":"…","render_dir":"…",
+"verified":true}`. **Capture the session id**:
 
 ```bash
 SID=$(python3 -c 'import json;print(json.load(open("/tmp/restore.json"))["session_id"])')
@@ -157,19 +154,11 @@ curl -sS -N -b "$COOKIE" "http://127.0.0.1:8091/api/bootstrap/stream/$RID"
 
 ---
 
-## 5. Acquire the manage lock
+## 5. Concurrent runs
 
-`lock/acquire` runs a **drift check** against the env bundle and takes a TTL lock.
-(The drift check is on the env *bundle*, not repo HEAD — so advancing a repo checkout
-in §6 is drift-safe.)
-
-```bash
-curl -sS -b "$COOKIE" -H 'content-type: application/json' -d "{\"session_id\":\"$SID\"}" \
-  http://127.0.0.1:8091/api/manage/lock/acquire
-```
-
-`{"held":true,…}` = good. Re-run it any time; `action/start` re-validates the lock and
-tells you to re-acquire if it lapsed.
+There is no lock step. `POST /api/manage/action/start` (and `doctor`) returns `409`
+with "an operation is already in progress for this env" while another run is active
+for the env. Wait for that run to finish, then start yours.
 
 ---
 
@@ -197,7 +186,7 @@ redundant edit already present in your target commit, `git checkout -- <file>` t
 ## 7. Run the playbook
 
 `params.playbook` is **relative to `$DATA_ROOT/repos`**. Allowed actions:
-`rerun-playbook | upgrade-in-place | rotate | teardown`.
+`rerun-playbook | upgrade-in-place | teardown`.
 
 ```bash
 PB="dmf-infra/k3s-lab-bootstrap/playbooks/vertical-security/110-authentik.yml"
@@ -251,8 +240,8 @@ first stage component (`*.dmf.test` resolves to the VM via the LAN wildcard, no
 ## 9. Teardown
 
 ```bash
-curl -sS -b "$COOKIE" -H 'content-type: application/json' -d "{\"session_id\":\"$SID\"}" \
-  http://127.0.0.1:8091/api/manage/lock/release   # 409 "acquire first" = already released, fine
+curl -sS -X DELETE -b "$COOKIE" \
+  http://127.0.0.1:8091/api/manage/sessions/$SID      # ends the manage session and wipes its secrets
 pkill -f 'dmf_init.main'                            # stop the loopback server
 limactl list | grep dmf-sandbox                     # leave the VM RUNNING (it's the live env)
 ```
