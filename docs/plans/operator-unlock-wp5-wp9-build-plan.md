@@ -758,6 +758,25 @@ Numbering continues from decision 136.
      merged code sets no name for display and the register step's answer holds
      no field for one. Case 77 holds the check.
 
+## Decisions of 2026-12-02, second set
+
+The operator answered a further question, recorded 2026-12-02T12:58:36Z.
+Numbering continues from decision 143.
+
+144. **On N3, the page asks for the result on its own, every 5 seconds, at most
+     120 calls per session, until the answer is `done` or the session's 10
+     minutes pass, and no tap is needed (2026-12-02T12:58:36Z).** The operator
+     chose this. The call is the result call of decision 124. The operator
+     stated two assumptions with the choice. First, the numbers are the same as
+     A1's polling: every 5 seconds, and at most 120 calls per session over its
+     10 minutes. That is an assumption. No source states an interval
+     or a limit for N3, and the numbers are A1's. Second, only one enrollment
+     runs at a time. That is also an assumption. D8's rebuild
+     builds the polling on the page. No case holds its check: case 68 covers
+     the service's answer to the result call, and case 72 covers the approving
+     screen's refused calls. The plan adds no case here, and records no
+     interval or limit as tested or measured.
+
 ## How an administrator approves an operation
 
 In steady state the sandbox unseals itself, so approvals are rare: the monthly
@@ -1038,7 +1057,7 @@ and the total rises by one. At a later enrollment N1b reads "Step 2 of 4", N2
 | N1. Make the passkey | "Step 1 of 3. The next prompt asks for your screen lock to make a passkey for dmf-ab12.local." The name field holds the proposal, for example "iPad, Chrome". Under it: "If you already have a passkey for dmf-ab12.local in the password manager that the prompt offers, you can cancel the prompt." | Tap "Make passkey". Change the name first if wanted | "Making the passkey. Confirm with your screen lock when asked." | N2, or N1b | W3, W4 to W8, W17 |
 | N1b. One more confirmation (only if the registration returned no output) | "Step 2 of 4. This browser didn't return what the page needs when it made the passkey, so one more prompt asks for your screen lock." | Tap "Confirm" | "Confirm with your screen lock when asked." | N2 | W4, W8 |
 | N2. Confirm the passkey for this session | "Step 2 of 3. The next prompt asks for your screen lock to confirm the new passkey for this session." | Tap "Confirm" | "Confirming. Confirm with your screen lock when asked." | N3 | W3, W10 |
-| N3. Compare | "Step 3 of 3. Check that the approving device shows these 16 characters: ABCD EFGH JKLM NPQR." At the first enrollment: "that the installer shows" | Compare. Tap "Cancel" if they differ | "Approve on the other device. A session lasts 10 minutes." A "Cancel" button stays visible. The page asks the service for the result with its own credential ID (decision 124). The plan doesn't say whether it asks on its own or only after a tap on this screen | N4, once the page has the answer `done`. Until the route is built (D7c), or while the answer is "not yet", the page stays here. If the session's 10 minutes pass first, W2's text for the new device shows | W2, W9, W10 |
+| N3. Compare | "Step 3 of 3. Check that the approving device shows these 16 characters: ABCD EFGH JKLM NPQR." At the first enrollment: "that the installer shows" | Compare. Tap "Cancel" if they differ | "Approve on the other device. A session lasts 10 minutes." A "Cancel" button stays visible. The page asks the service for the result with its own credential ID (decision 124). It asks on its own, as decision 144 sets out | N4, once the page has the answer `done`. Until the route is built (D7c), or while the answer is "not yet", the page stays here. If the session's 10 minutes pass first, W2's text for the new device shows | W2, W9, W10 |
 | N4. Done (new device) | "This passkey is enrolled. It can approve from now on." | None. The screen holds this message and nothing else. It shows no second-passkey warning, which A3 shows at the same moment (the operator's answer of 2026-12-01T15:37Z) | None | None | None |
 
 N4's words rest on the answer `done`, which says only that the registry holds
