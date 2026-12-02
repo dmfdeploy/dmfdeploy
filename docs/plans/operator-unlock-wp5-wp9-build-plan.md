@@ -733,16 +733,19 @@ Numbering continues from decision 136.
 142. **The label keeps the plain character set in the first version
      (2026-12-02T07:45:37Z).** The operator chose this. The decision adds no
      character and removes none: the set stays as case 53 and the label check
-     of dmf-init hold it (1 to 40 characters from letters, digits, the space and
-     the marks `,'.-`, with a letter or digit first). Letters outside the plain
-     set aren't part of the first version.
+     of dmf-init hold it (1 to 40 characters from the ASCII letters `A` to `Z` and `a` to `z`,
+     the digits `0` to `9`, the space and the marks `,'.-`, with an ASCII letter
+     or digit first). Letters outside that ASCII set aren't part of the first
+     version.
 143. **The label goes into the passkey's visible name (open point 25,
-     2026-12-02T07:45:37Z).** The operator chose option 2. The passkey that the
-     page makes carries the label of decision 114 as its visible name, within
-     the limits of case 53, and nobody verifies the label (decision 114). D8's
-     rebuild builds it on the page, because the merged code sets no visible
-     name and the register step's answer holds no field for one. Case 77 holds
-     the check.
+     2026-12-02T07:45:37Z).** The operator chose option 2. When the page asks the browser to make a
+     passkey, its registration options carry the label of decision 114 as the
+     name to show for the passkey, within the limits of case 53, and nobody
+     verifies the label (decision 114). What a password manager or an
+     authenticator stores and shows is outside the page's control, and the
+     device tests record it. D8's rebuild builds it on the page, because the
+     merged code sets no name for display and the register step's answer holds
+     no field for one. Case 77 holds the check.
 
 ## How an administrator approves an operation
 
@@ -815,8 +818,8 @@ name the plan's source for each point. A point that the plan doesn't hold says
 leaves open. The result's retained time and who may ask for it are settled
 (decisions 135 and 136). The screen names in the link are decision 133's. The
 second half of open point 11, the page after a refusal that follows a lost
-answer, is open. Decision 143 settles open point 25: the label goes into the
-passkey's visible name. Each place where the section uses a working text
+answer, is open. Decision 143 settles open point 25: the page asks for the label
+as the passkey's visible name. Each place where the section uses a working text
 says so. Every other point in the section is the operator's answer. The page's rebuild (D8)
 builds the page's screens, D7c builds the route that screen N4 waits for, D7d builds the excluded list that N1 and W17 rest on, D9a
 builds the card, and D11 builds the installer's screens. None of them is built.
@@ -3695,11 +3698,12 @@ controller in the path. This record doesn't choose a number for the bound.
 doesn't delay a call on a connection that is already open. Under decision 132,
 it isn't one of G4's limits, which act inside the service on counted
 failures. Which clients a flood that fills the limit affects depends on which addresses
-the controller sees for them (case 61). If it sees one address for every LAN
-client, the limit per address acts as a total, and the administrator's new
-connections are among those it covers. If it sees each client's own address,
-one address that fills its count doesn't stop the others, and nothing bounds
-the total (decision 137). G4 already says that capacity is what
+the controller records for them (case 61). For example, if LAN clients share
+one address there, the limit per address acts as a total for them, and the
+administrator's new connections may be among those it covers. If a client has
+its own address there, its full count doesn't stop the others, and nothing
+bounds the total (decision 137). Groups of clients may also share different
+addresses. G4 already says that capacity is what
 no limit bounds ("The bound on a shared or translated address"), and under the
 reading this bound moves the point where capacity runs out from the service to
 the ingress. The session's lifetime limits how long a flood can hold one session
@@ -3741,10 +3745,9 @@ rule it proves:
   another address changes nothing. The recorded address must be an address of
   the ingress controller and not the LAN client's own address, and the case
   fails on the client's address. The case also checks the announced address
-  that case 60 renders. D12 also records the address that the controller sees
-  for a LAN client, which is a different record from the service's: the service
-  sees the controller, and the controller sees the client or a translated
-  address. It needs an environment, so only D12 can run it.
+  that case 60 renders. D12 also records the address that the controller records
+  for a LAN client, as a record apart from the service's, and claims it only
+  for the clients it observed. It needs an environment, so only D12 can run it.
 - **The render shows the policies, and the installer reaches a protected route**
   (cases 62 and 63). The render case checks which policies exist and what their
   selectors match, and that the console's policy selects only the service's pods
@@ -3900,7 +3903,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 58 | The signal is present and the service doesn't report its capability: the install pauses recoverably and doesn't stop for good. The signal check doesn't read the service's report (G8, row 41) | D11, D12 |
 | 59 | A launcher with the signal and a checkout without `approval-page`: D11's step skips with its notice, and the signal changes nothing in that install (G8) | D11 |
 | 60 | In every option of "Exposure record (G12)", no rendered object (a Service of type NodePort or LoadBalancer, a host port, or an ingress route) reaches the internal listener or the audit owner from outside the cluster, and the page's public listener is exposed on one port (G12). Decision 129 adds the check that the exposure uses the existing ingress controller with TCP passthrough, and the page is exposed on port 443 only. It also adds that the render shows the page's name announced with the address where the ingress controller listens, and the case fails on any other address. Decision 138 takes that address from the ingress mode, and the render fails for the mode that publishes only node ports in the LAN lane. D10's second part builds nothing before its first check, that the controller can route by the name in the TLS hello and pass the stream through. What follows a failed check isn't decided here | D10, second part (the page's Service, policy and ingress) for the part that is built, and D10a for decision 138's address and refusal |
-| 61 | From a LAN client over the deployed path, the test records the address that the service sees, and G4's per-source limit takes that address as the source (G12). Decision 130 adds the check that the service takes its source from the connection's peer address and from no header or PROXY protocol field, so a request that carries a header naming another address leaves the source unchanged. The recorded address must be an address of the ingress controller and not the LAN client's own address, and the case fails on the client's address. The case also checks, on the deployed path, that the address the announcement carries is the address where the ingress controller listens (case 60 renders it). The service sees the ingress controller, and the controller sees the client or a translated address, so the case keeps the two records apart. D12 also records the address that the controller sees for a LAN client. If the controller sees one address for every LAN client, the limit per address of decision 137 acts as a total. If it sees each client's own address, one address that fills its count doesn't stop the others, and nothing bounds the total. The case records which of the two holds and claims neither. It needs an environment, so only D12 can run it | D12 |
+| 61 | From a LAN client over the deployed path, the test records the address that the service sees, and G4's per-source limit takes that address as the source (G12). Decision 130 adds the check that the service takes its source from the connection's peer address and from no header or PROXY protocol field, so a request that carries a header naming another address leaves the source unchanged. The recorded address must be an address of the ingress controller and not the LAN client's own address, and the case fails on the client's address. The case also checks, on the deployed path, that the address the announcement carries is the address where the ingress controller listens (case 60 renders it). The case keeps two records apart: the address that the service records, and the address that the controller records for a LAN client. D12 records the addresses it observes, with the clients and the path each came from, and claims nothing for clients it didn't observe. For example, if LAN clients share one address at the controller, the limit per address of decision 137 acts as a total for them. If a client has its own address there, its full count doesn't stop clients with other addresses. Groups of clients may also share different addresses. It needs an environment, so only D12 can run it | D12 |
 | 62 | The render shows which policies exist and what their selectors match. The console's policy selects only the service's pods and admits the console. The render doesn't show whether a port-forward's traffic is admitted (G5, G12). Decision 131 adds the check that no policy for the installer exists | D10, second part (the page's Service, policy and ingress) |
 | 63 | The test requires that the installer, through its port-forward with its token, gets a success on a protected route of the internal listener, and the case fails if the installer's call doesn't reach the listener or doesn't succeed. A protected route is every route of the internal listener except `/healthz`. A caller without a valid token (no token, a bad token or another identity) gets `401` or `403` on a protected route where it reaches the port (case 17). `/healthz` may answer without a token, and that doesn't fail the case. Decision 131 gives the installer no policy, so this case claims no refusal by a policy: token review alone refuses the callers above where they reach the port (case 17). Whether the network plugin admits the port-forward's traffic is not established until this case runs, and the installer's success on a protected route would show it. It needs an environment, so only D12 can run it (G5, G12) | D12 |
 | 64 | The render holds a limit per client address in a rendered object of the ingress, on the page's route, and the service's own rendered configuration sets no connection limit (G12). Decision 137 amends decision 132: the limit is per client address, and the case doesn't ask for a single total | D10, second part (the page's Service, policy and ingress) for the part that is built, and D10a for the limit |
@@ -3915,8 +3918,8 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 73 | At a later enrollment, the register step's `begin` on a live `enroll` session that passes its checks answers with registration options whose excluded list holds exactly the credential IDs that the registry holds at the moment of the call, and nothing else from the registry: no label and no date. After the registry changes, the next call that passes its checks lists the new set. A first enrollment's `begin` that passes its checks answers with no excluded list. A `begin` that fails its checks gets the uniform refusal and no list. A removal's listing step (case 46) is another step and isn't changed (decision 134) | D7d |
 | 74 | When the browser's create call is rejected with the error that the browser's specification gives for an excluded credential, simulated, the page shows W17's text. The text doesn't tell the person to try again, and it doesn't say which device or store holds the passkey. A rejection with any other error, simulated, doesn't show W17's text. The page passes the options' excluded list to the browser's create call unchanged and shows none of it (decision 134) | D8 |
 | 75 | No text of the page says which device or store holds a passkey. N1's line and W17 name the password manager only inside a condition, and no text promises that a device can't get a second passkey or tells the person to make a passkey in another password manager (decision 134) | D8 |
-| 76 | Through the second ingress controller's node port, a connection for the page's name doesn't reach the service. The page's network policy admits only the main controller's pods, so the case fails if the connection reaches the service. The case records whether the network plugin enforces policies, and D12 also looks at the second controller's own class for the TCP route kind and records what it finds (decision 139). It needs an environment, so only D12 can run it | D12 |
-| 77 | The passkey that the page makes carries the label as its visible name, and the case fails if the name is another string. Case 53's limits apply to the label unchanged, and nobody verifies the label (decisions 114 and 143) | D8 |
+| 76 | Through the second ingress controller's node port, a connection for the page's name doesn't reach the service, and the case fails if it reaches the service. The page's network policy admits only the main controller's pods. The case records the result and doesn't name its cause: a connection that doesn't arrive may stop at the policy, at a missing route or elsewhere. D12 also looks at the second controller's own class for the TCP route kind and records what it finds (decision 139). It needs an environment, so only D12 can run it | D12 |
+| 77 | The registration options that the page passes to the browser carry the label as the name to show for the passkey, and the case fails if they carry another string. Case 53's limits apply to the label unchanged, and nobody verifies the label (decisions 114 and 143). What a password manager or an authenticator shows is a device test, which records the name it shows and claims nothing for other devices | D8 |
 
 Drift, injected-failure, scoped-token and executor-identity tests are slice E's.
 D leaves the `recipient` field, the empty executor-key field, the internal
