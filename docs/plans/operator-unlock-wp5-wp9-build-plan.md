@@ -766,8 +766,8 @@ Numbering continues from decision 143.
 144. **On N3, the page asks for the result on its own, every 5 seconds, at most
      120 calls per session, until the answer is `done` or the session's 10
      minutes pass, and no tap is needed (2026-12-02T12:58:36Z).** The operator
-     chose this. The call is the result call of decision 124. The operator
-     stated two assumptions with the choice. First, the numbers are the same as
+     chose this. The call is the result call of decision 124. Two assumptions
+     came with the choice. First, the numbers are the same as
      A1's polling: every 5 seconds, and at most 120 calls per session over its
      10 minutes. That is an assumption. No source states an interval
      or a limit for N3, and the numbers are A1's. Second, only one enrollment
@@ -975,6 +975,13 @@ after `#`, which only the page reads. Decision 133 fixes these four names:
 | `new` | N1, on the new device of a later enrollment |
 | `approve` | A1, on the approving device of a later enrollment |
 | `remove` | R1, on the approving device of a removal |
+
+D8's rebuild reads the link in one of two forms: `#<22-character session ID>`,
+or `#<22-character session ID>.<name>`, with a dot between the session ID and
+the name. The name is one of `first`, `new`, `approve` and `remove`. A link
+whose session ID is followed by an unknown name, or by no name, opens the start
+screen S. The console's card (row D9a) and the install's first enrollment (row
+D11) must build their links in this form. Neither is built yet.
 
 A link with a readable session ID and no readable name opens S. A named screen
 on a session of another kind gets the uniform refusal on a step that the kind
