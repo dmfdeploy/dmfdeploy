@@ -800,8 +800,7 @@ decision 144.
         shows nothing else. It never shows after a removal. It never blocks
         anything.
      3. **A failed check of the message at R2** shows one sentence, W18: "This
-        page didn't remove the passkey. Start again from the console." No cause
-        shows.
+        page didn't remove the passkey." No cause shows.
      4. **W6's wording stays** as in its row.
      5. **No screen shows a step counter.** The page builds none. The plan
         loses the counters.
@@ -1213,7 +1212,7 @@ change, and the table keeps it.
 | W15 | The device doesn't trust the address ("Trusting the certificate authority") | Nothing: the page doesn't load, and the browser shows its own warning. Screens T1 and T2 say what to do | Do the trust step |
 | W16 | The audit owner gives any answer other than `written` or `refused`, or none, so the outcome is unknown. The service keeps the change pending, sends it again, and starts no other passkey change until the owner answers `written` or `refused` ["Transaction protocol (G1)", "A definite refusal and an unknown outcome"] | "This change hasn't finished yet, and it may still finish. No other passkey can be added or removed until it does. Keep this screen open and tap 'Try again'. If it still hasn't finished, ask the person who runs the installation before you start anything new." | Try again on the same screen. Don't start a new session for the same change |
 | W17 | At a later enrollment, the browser's create call on N1 rejects with the error that the browser's specification gives when a credential in the excluded list matches (decision 134). The page knows only that the browser refused for the list, from that error. It doesn't know which device or store holds the passkey. Any other error gets the rows above ("Device test, 2026-12-01"; cases 73 to 75) | "The browser didn't make a second passkey for dmf-ab12.local. It does this when the password manager that the prompt used already holds an enrolled passkey for this address. Don't try again with the same password manager." | None on this screen. The page doesn't tell the person to try again |
-| W18 | The page's own check of the service's message fails on the confirm step of a removal, before any prompt (the check of purpose, entry, host, session and empty recipient). The page stopped before it asked for a passkey and sent nothing more. It can't tell whether another screen or device sent the change. "Open the link again" is no way out, because the service answers the listing step once for each session and a second listing gets W12 (G1, the listing step) | "This page didn't remove the passkey. Start again from the console." | Start again from the console |
+| W18 | The page's own check of the service's message fails on the confirm step of a removal, before any prompt (the check of purpose, entry, host, session and empty recipient). The page stopped before it asked for a passkey and sent nothing more | "This page didn't remove the passkey." | None. The page offers no action |
 
 After an unknown outcome, the text stays "ask the person who runs the
 installation" (W12, W16). The operator will revisit it once decision 124's route
@@ -4001,7 +4000,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 77 | The registration options that the page passes to the browser carry the label as the name to show for the passkey, and the case fails if they carry another string. Case 53's limits apply to the label unchanged, and nobody verifies the label (decisions 114 and 143). What a password manager or an authenticator shows is a device test, which records the name it shows and claims nothing for other devices | D8 |
 | 78 | At R2 the warning shows when the page's list held exactly two entries, never for one entry (W13 shows), never for three or more, and never after a removal. The sentence is the one of decision 145 | D8 |
 | 79 | A look-alike pair of entries both show their time of day, and an entry that reads differently from every other shows none. An entry with no label shows "No label". No ID, position or other value shows | D8 |
-| 80 | A failed check of the message at R2 shows W18, sends no `finish` and makes no credential call | D8 |
+| 80 | A failed check of the message at R2 shows W18 ("This page didn't remove the passkey.") and nothing more, sends no `finish` and makes no credential call | D8 |
 
 Drift, injected-failure, scoped-token and executor-identity tests are slice E's.
 D leaves the `recipient` field, the empty executor-key field, the internal
