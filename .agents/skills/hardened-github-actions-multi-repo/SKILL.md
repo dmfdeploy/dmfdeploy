@@ -67,13 +67,22 @@ Use `curl -fsSLo` + `sha256sum -c -` pattern in the workflow:
 ## Hardening rules (every workflow file)
 
 - **Trigger:** `on: pull_request: branches: [main]` + `push: branches: [main]` only. NEVER `pull_request_target` in a build or CI workflow, or any workflow that runs code from a pull request. NEVER `branches: ["**"]`.
-- **`pull_request_target` exception:** The umbrella uses it in four trusted gate workflows: `issue-link.yml`, `issue-link-rerun.yml` (it runs on `workflow_run` and names `pull_request_target` only in a condition on the triggering run), `automerge.yml`, and `pr-body-lint.yml`. Each one meets all of these conditions:
-  - It runs from the base branch, so a pull request cannot change it.
-  - It never checks out the pull request head and never runs code from it. Where it checks out, it takes the base branch (or `ref: main`) with `persist-credentials: false`.
-  - It treats the pull request text and labels as untrusted data. They reach a script through environment variables or a file, and no step expands them into a command.
+- **`pull_request_target` exception:** The umbrella uses it in these trusted gate workflows. Triggers are as they stand at `origin/main`:
+  - `issue-link.yml`: `pull_request_target` with `branches: [main]`.
+  - `pr-body-lint.yml`: `pull_request_target` with no `branches` filter, so it runs for a pull request into any base.
+  - `automerge.yml`: `pull_request_target` with no `branches` filter, so it runs for a pull request into any base. The job itself only arms auto-merge, and a branch ruleset on the default branch decides whether the merge happens.
+  - `issue-link-rerun.yml`: triggered by `workflow_run` of `issue-link`. It names `pull_request_target` only in a condition on the triggering run.
+
+  A `pull_request_target` workflow runs the workflow file from the pull request's base branch. That file is trusted only when all of these conditions hold:
+  - The base branch is protected, so a pull request cannot change the workflow file that runs for it. A trigger without a `branches` filter also fires for pull requests into unprotected branches, so protect every branch that can be a base, or add a `branches` filter.
+  - The workflow never checks out the pull request head and never runs code from it. Where it checks out, it takes the base branch (or `ref: main`) with `persist-credentials: false`.
+  - The workflow treats the pull request text and labels as untrusted data. They reach a script through environment variables or a file, and no step expands them into a command.
+  - Permissions are the least that the job needs. Prefer a top-level `permissions: {}` and grant scopes on the job. Don't use a token with write scope for a job that doesn't write.
+  - Every action is pinned to a full SHA, and every downloaded tool is pinned to a version and checked against a checksum.
+
   Add a new `pull_request_target` workflow only when it meets every condition.
 - **Permissions:** top-level `permissions: contents: read`. Add scoped extras only on specific jobs.
-- **No secrets** in any PR-triggered job. No `secrets.*` references.
+- **No secrets** in any PR-triggered job: no `secrets.<NAME>` references. The one allowed reference is `secrets.GITHUB_TOKEN`, the token that GitHub issues for each run, in the trusted gates above and in scheduled workflows, with scoped permissions. At `origin/main`, `automerge.yml`, `pr-body-lint.yml`, `backlog-hygiene.yml` and `issue-close-reconciler.yml` use it.
 - **SHA-pin every `uses:`** to 40-hex + `# vX.Y.Z` comment.
 - **`persist-credentials: false`** on every `actions/checkout`.
 - **`runs-on: ubuntu-24.04`** (or `ubuntu-24.04-arm` for native arm builds).
@@ -163,7 +172,8 @@ grep -rl 'pull_request_target' "$r"/.github/workflows/  # must be empty, or list
 #    For each match, confirm: no checkout of the PR head, no PR code run, untrusted text never expanded into a command
 
 # 4. No secrets.
-grep -rl 'secrets\.' "$r"/.github/workflows/  # must be empty
+grep -rn 'secrets\.' "$r"/.github/workflows/ | grep -v 'secrets\.GITHUB_TOKEN'  # must be empty
+#    A `secrets.GITHUB_TOKEN` match is allowed only in the trusted gates and scheduled workflows
 
 # 5. No banned composite actions
 grep -rnE 'aquasecurity/(trivy-action|setup-trivy)|gitleaks/gitleaks-action' "$r"/.github/workflows/
