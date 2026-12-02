@@ -17,8 +17,8 @@ verify ONE playbook** against an existing env without paying for a full
 
 - **Mode A — dmf-init Manage API (this skill's focus).** When the env's on-disk
   state is gone/stale, or you specifically want the sanctioned `dmf-init` path:
-  launch dmf-init, **restore from the dual-remote `/tmp` backup**, then drive
-  `rerun-playbook` over HTTP.
+  launch dmf-init, **restore from the dual-remote `/tmp` backup**, **fetch the
+  repositories**, then drive `rerun-playbook` over HTTP.
 - **Mode B — direct `run-playbook.sh`.** When the env was *just* bootstrapped and
   its state is live on disk under `$DATA_ROOT` (e.g. straight after an e2e run),
   you can skip the restore and call the wrapper directly (see §7). Same repo
@@ -66,7 +66,7 @@ the env id — read it.
 
 > **Commit before you run.** Fetched repos clone from **committed** `.git` only, and
 > the reposrc symlinks point at your working clone. An uncommitted fix is invisible
-> to every restore/bootstrap. Commit on `main` first (push is the operator's call).
+> to every fetch/bootstrap. Commit on `main` first (push is the operator's call).
 
 ---
 
@@ -118,17 +118,20 @@ It prints a new launch token to the log without a restart. Take the last
 
 Restore is a multipart upload of the backup artifact. The `file` field carries the
 artifact and the `passphrase` field carries the passphrase. Put the passphrase in a
-**file** (keeps it out of argv) and read it into the field with `<`:
+**private temporary file** (keeps it out of argv), read it into the field with `<`,
+and remove the file after the upload:
 
 ```bash
 ENV=<env-id>                          # from STATUS.local.md; never hard-code one
 ARTIFACT=dmf-backup-${ENV}-<stamp>.tar.age
-printf '%s' 'montest-test-pass' > /tmp/manage-restore.pass
+PASSFILE=$(mktemp)                    # mode 0600, unpredictable name
+printf '%s' 'montest-test-pass' > "$PASSFILE"
 
 curl -sS -b "$COOKIE" \
   -F "file=@/tmp/backups/a/backups/${ARTIFACT}" \
-  -F "passphrase=</tmp/manage-restore.pass" \
+  -F "passphrase=<${PASSFILE}" \
   http://127.0.0.1:8091/api/manage/restore | tee /tmp/restore.json
+rm -f "$PASSFILE"
 ```
 
 Success looks like `{"session_id":"…","env_id":"<env>","profile":"…","schema_version":…,
@@ -139,12 +142,14 @@ Success looks like `{"session_id":"…","env_id":"<env>","profile":"…","schema
 SID=$(python3 -c 'import json;print(json.load(open("/tmp/restore.json"))["session_id"])')
 ```
 
-> The restore re-materialises `envs/<env>/`, `runs/<env>/age/keys.txt`, the answers
-> file, and **checks out each repo at the backup's pinned SHA** (see §6 — you will
-> usually need to advance one).
+> The restore deletes and re-creates `envs/<env>/` and `runs/<env>/`, and writes
+> `runs/<env>/age/keys.txt` and the answers file. It does **not** clone or check
+> out any repository. The `repos` array in the response lists the repositories and
+> SHAs that the backup recorded; it is information only. Fetch the repositories
+> (§5) before you run `doctor` or an action.
 
-(Optional) prove the env is healthy without changing anything — `doctor` streams like
-any run:
+(Optional, after the repository fetch in §5) prove the env is healthy without changing
+anything. `doctor` streams like any run:
 
 ```bash
 RID=$(curl -sS -b "$COOKIE" -H 'content-type: application/json' -d "{\"session_id\":\"$SID\"}" \
@@ -154,19 +159,49 @@ curl -sS -N -b "$COOKIE" "http://127.0.0.1:8091/api/bootstrap/stream/$RID"
 
 ---
 
-## 5. Concurrent runs
+## 5. Fetch the repositories
+
+Restore leaves `$DATA_ROOT/repos` as it was. `doctor` stops with "repos must be
+fetched first" when `repos/dmf-env` is missing, and `rerun-playbook` and
+`upgrade-in-place` return `409` when the `dmf-infra` checkout lacks a capability that
+dmf-init needs. Fetch the repositories with the session cookie:
+
+```bash
+curl -sS -b "$COOKIE" -H 'content-type: application/json' \
+  -d '{"refs":{"dmf-infra":"main"}}' \
+  http://127.0.0.1:8091/api/repos/fetch
+```
+
+- The body fields `base_url`, `username`, `password` and `refs` are all optional.
+  Without `base_url`, dmf-init uses `DMF_REPO_BASE_URL`.
+- dmf-init clones `dmf-env`, `dmf-infra`, `dmf-runbooks`, `dmf-cms`, `dmf-media` and
+  `dmf-promsd` with `git clone --depth 1 --branch <ref>`. A ref is a branch or tag
+  name, `main` by default. A commit SHA does not work as a ref.
+- When all six checkouts already exist, dmf-init reuses them as they are and does
+  not fetch again. §6 covers moving them to your commit.
+- The fetch replaces the one checkout that every env shares. It returns `409` while
+  any run is active.
+
+### Concurrent runs
 
 There is no lock step. `POST /api/manage/action/start` (and `doctor`) returns `409`
 with "an operation is already in progress for this env" while another run is active
 for the env. Wait for that run to finish, then start yours.
 
+`POST /api/manage/restore` does **not** check for an active run. It deletes and
+replaces `envs/<env>/` and `runs/<env>/`, so a restore during a run for the same
+env can break that run. Before you restore, confirm that no run is active, and
+serialize restores and runs yourself.
+
 ---
 
 ## 6. ⚠️ Advance the repo checkout to YOUR commit (the #1 gotcha)
 
-Restore pins each repo at the **backup's** SHA — *not* your new work. `rerun-playbook`
-uses the checkout **as-is** (it does NOT re-pin), so point it at your commit. The
-reposrc symlinks to your working clone, so a committed change is fetchable:
+Restore doesn't touch the repositories, and §5 reuses checkouts that already exist, so
+the checkout can lag behind *your* work. `rerun-playbook` uses the checkout **as-is**,
+so point it at your commit. The reposrc symlinks to your working clone, so a committed
+change is fetchable. To start from a clean checkout, stop any active run, delete
+`$DATA_ROOT/repos`, and repeat §5. Otherwise advance the checkout by hand:
 
 ```bash
 REPO=dmf-infra                                   # the repo your playbook lives in
@@ -178,7 +213,8 @@ grep -n '<something unique to your change>' \
   /tmp/dmf-init-montest/repos/$REPO/k3s-lab-bootstrap/.../your-file
 ```
 
-If the checkout refuses due to a dirty tracked file, inspect the diff first; if it's a
+The checkouts are shallow (`--depth 1`). If the commit is not in the fetched history,
+use the delete-and-fetch route above. If the checkout refuses due to a dirty tracked file, inspect the diff first; if it's a
 redundant edit already present in your target commit, `git checkout -- <file>` then retry.
 
 ---
@@ -253,7 +289,8 @@ Leave the Lima env VM up; only stop the dmf-init process.
 ## Gotchas (all observed live)
 
 - **Commit-on-`main` or it's invisible.** Reposrc clones committed state only.
-- **Restore pins the backup SHA** → always do §6 before running your change.
+- **Restore does not check out repositories** → fetch them (§5), then do §6 so the
+  checkout holds your change.
 - **Authentik blueprints don't prune.** Removing a stage/binding from the YAML leaves
   the object in the DB; add `state: absent` tombstones to delete on existing envs
   (no-op on fresh).
