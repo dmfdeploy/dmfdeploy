@@ -1223,9 +1223,11 @@ for one passkey, for unknowns only, and for two passkeys in one claimed group, a
 it clears for two explicitly claimed groups. Its text states only what is true
 for the count. Decision 145 gives one sentence for any count: "Keep at least two
 passkeys, so a lost device or account doesn't lock you out." At A3 the text is:
-"Add a second passkey that lives in another account. Keep at least two passkeys,
+"Add a passkey that lives in another account. Keep at least two passkeys,
 so a lost device or account doesn't lock you out. The count of passkeys per
-account is reported by you and isn't verified." At R2 the text is the one
+account is reported by you and isn't verified." This text holds for each count
+that case 42 shows the warning for: one passkey, unknowns only, and two passkeys
+in one claimed group. At R2 the text is the one
 sentence alone, because the count there is the list's own count of passkeys.
 It shows one word, "Recommended" (or "Warning" in public mode), with an icon.
 
