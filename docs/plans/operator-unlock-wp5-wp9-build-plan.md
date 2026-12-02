@@ -832,8 +832,8 @@ decision 146.
         `finish` keeps its label key and refuses a label in use with the
         uniform refusal and stores nothing. A first enrollment never meets a
         label in use, because its registry is empty. A holder of a live
-        later-enrollment link can test names this way, one at a time, for as
-        long as the session lives ("Residual risks").
+        later-enrollment link can test names this way, one at a time, while
+        the session is live and in stage `new` ("Residual risks").
      3. **The page tells the person to choose another name.** At N1, an
         `in-use` answer shows W19, makes no create call, and leaves the name
         field and "Make passkey" working.
@@ -1460,7 +1460,7 @@ the sandbox is an unsafe, ephemeral learning environment (decision 75).
 | The excluded list at a later enrollment (decision 134) | The list holds credential IDs only, with no label and no date. It is in the register step's `begin` at a later enrollment alone, and a first enrollment's `begin` that passes its checks gets none. It reaches no log and no field of the audit record (cases 73 and 52) | Yes, the operator accepted it (2026-12-01T20:52Z), and was told before the sitting. Every holder of a later enrollment's link learns the IDs and their count before proving anything, but only from a `begin` that passes its checks on a live later-enrollment session. A later enrollment's register `begin` that fails its checks (expired, used, unknown or otherwise refused) gets the uniform refusal and no list, except a label in use (decision 147), which gets a `200` `in-use` and no list. Such a holder can already learn whether this session's credential is enrolled by the result call (decisions 124 and 136), but only if the holder knows the new passkey's credential ID and the result call passes its checks. That answer holds no count. A register `begin` that answers `in-use` (decision 147) holds no excluded list and no count |
 | No single total on connections to the page (decision 137) | The limit per client address on the page's route, and the service's own limits (G4) | Yes, as a known limit of the sandbox lane |
 | An authenticator that returns the PRF output without user verification (seen with Chrome on the Mac) | The server refuses an assertion whose user-verified flag is 0 and returns a copy only after a verified assertion (decisions 42 and 105). The output alone releases no copy. No device guarantee | Yes (decision 105) |
-| Names tested at a later enrollment's register `begin` (decision 147) | A holder of a live later-enrollment link can send names one at a time before proving anything. An `in-use` answer leaves the session as it was and counts as no failure, so the session's lifetime is the only bound. A name tells only that a passkey of that name is enrolled, and nothing else. No check relies on a name except the check that it is in use | Yes, as far as this: the operator chose on 2026-12-02 (decision 147) that the page says when a name is in use, knowing that a holder of the link can try names one at a time |
+| Names tested at a later enrollment's register `begin` (decision 147) | A holder of a live later-enrollment link can send names one at a time before proving anything. An `in-use` answer leaves the session as it was and counts as no failure, so the session's stage `new`, within its lifetime, is the only bound. A name tells only that a passkey of that name is enrolled, and nothing else. The service checks a name's shape and whether it is in use, and nothing else relies on a name | Yes, as far as this: the operator chose on 2026-12-02 (decision 147) that the page says when a name is in use, knowing that a holder of the link can try names one at a time |
 
 ## Device test, 2026-11-17
 
