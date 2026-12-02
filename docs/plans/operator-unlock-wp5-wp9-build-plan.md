@@ -715,9 +715,11 @@ Numbering continues from decision 136.
      policy (2026-12-02T07:45:37Z).** The operator chose this. The page's
      network policy admits only the main controller's pods. A connection
      through the second controller is refused by the page's policy if the
-     network plugin enforces policies, which only the live check shows. The
-     second controller's own class for the route kind that the page uses (a TCP
-     route) is looked at with the live check (D12). Case 76 holds the check.
+     network plugin enforces policies. The plan holds no check that shows
+     whether it does. Case 76 records whether such a connection reaches the
+     service, and doesn't show why it doesn't arrive. The second controller's
+     own class for the route kind that the page uses (a TCP route) is looked at
+     with the live check (D12).
 140. **The refusal text of W17 stays as merged (2026-12-02T07:45:37Z).** The
      operator kept the merged wording ("the password manager that the prompt
      used"). Row W17 doesn't change.
@@ -3687,7 +3689,8 @@ connection and the name in the hello, and it sees no request. The bound needs
 the rendered object to ask the controller for a limit on connections for each
 client address. The controller's documentation for its TCP connection limit
 says it counts by remote address. Nobody has checked on the cluster what the
-controller does with it, and cases 64 and 65 check it at D10a and D12. With TLS terminated in front of the service (option
+controller does with it. Case 64 checks the rendered limit at D10a, and
+case 65 checks a full limit for one address at D12. With TLS terminated in front of the service (option
 5), the same component sees requests as well, and it can bound either, at the
 cost of the change to the property above. With options 1 to 3 no ingress is in
 the path, so a bound "in the ingress" needs a component to be added in front of
@@ -4330,5 +4333,8 @@ Slice A is dmfdeploy/dmf-init#55.
        password manager would hold it. It follows the size and character rules of
        case 53.
 
-    Settled by decision 143: option 2. D8's rebuild builds it, and case 77
-    holds the check.
+    Settled by decision 143: option 2, in the form that the page asks for the
+    label as the name to show for the passkey. What a password manager holds
+    and shows, and whether its entries can be told apart, is outside the
+    page's control, and the device tests record it (decision 143). D8's rebuild
+    builds it, and case 77 holds the check of the registration options.
