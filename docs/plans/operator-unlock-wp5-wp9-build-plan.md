@@ -505,8 +505,8 @@ The operator answered the removal gap and the label of a passkey later on
 114. **Each enrolled passkey has a label and a date, and the label comes from
      the device (G1, G9).** The server records the time when an enrollment
      completes, and the administrator does nothing for it. The page proposes the
-     label from the device, for example "iPad, Chrome", in one field that the
-     administrator may change before confirming. If the field is left alone, the
+     label from the device, in the form of decision 147 item 6, in one field
+     that the administrator may change before confirming. If the field is left alone, the
      proposal is stored, so no typing is required. The label comes from the
      device and nobody verifies it. It only helps a person choose from a list,
      and no check relies on it. It follows the rules for every value the client
@@ -785,14 +785,10 @@ decision 144.
 145. **Five answers on the page's texts (2026-12-02T18:42:59Z).** The operator
      chose these. They change R1, R2, W14, W18, "The second-passkey warning",
      requirement 3 of "What the flow meets" and the step counters.
-     1. **The removal list tells entries apart.** R1 shows "No label" for an
-        entry with no label. The date shows as "12 Nov 2026". An entry whose
-        label (or "No label") and date read the same as another entry's also
-        shows its time of day, in UTC, as "12 Nov 2026, 14:05 UTC". Other
-        entries show no time. A position number or a part of an ID never shows
-        (case 52). Decision 146 says what R1 does with two entries that read
-        the same even with the time. R2 names the chosen entry with
-        the same strings as R1.
+     1. **The removal list tells entries apart.** R1 shows each entry's label
+        and date. The date shows as "12 Nov 2026". A position number or a part
+        of an ID never shows (case 52). R2 names the chosen entry with the
+        same strings as R1.
      2. **One second-passkey sentence for any count.** The sentence is "Keep at
         least two passkeys, so a lost device or account doesn't lock you out."
         It replaces "One passkey is a single point of loss". At R2 the warning
@@ -810,16 +806,57 @@ decision 144.
 This follows a review of the removal view. Numbering continues from decision
 145.
 
-146. **Entries that read the same can't be removed on this page
-     (2026-12-02T20:29Z).** On R1, an entry whose shown label (or "No label"),
-     date and, where R1 shows one, time of day read the same as another
-     entry's is plain text with no control, so it can't reach R2. R1 then shows
-     one sentence, once, under the list: "Some passkeys here read the same.
-     This page can't remove those, because it can't show which is which."
-     Every other entry keeps its control. A list where every entry reads the
-     same as another shows no control. W13 for a list of one stays as it is. A
-     position number or a part of an ID still never shows (case 52). This
-     amends decision 145 item 1.
+146. **Withdrawn. Decision 147 replaces it.**
+
+## Decisions of 2026-12-02, fifth set
+
+The operator answered on the evening of 2026-12-02. Numbering continues from
+decision 146.
+
+147. **A label is unique, and the page proposes a name with the date and time
+     (2026-12-02T21:07:25Z).** It has these items:
+     1. **A label is unique among the enrolled passkeys.** Two labels are the
+        same when they are equal after removing spaces at both ends, reducing
+        each run of spaces to one, and ignoring the case of ASCII letters (the
+        label's characters are ASCII, decision 142). A position number or part
+        of an ID still never shows (case 52).
+     2. **The service refuses a label in use before the browser makes a
+        passkey.** The register step's `begin` carries the label. After its
+        other checks pass, a label that is in use gets a `200` with the one
+        word `in-use`, no message and no excluded list, and the session stays
+        as it was. This is the one `200` that G4 adds. The register step's
+        `finish` keeps its label key and refuses a label in use with the
+        uniform refusal and stores nothing. A first enrollment never meets a
+        label in use, because its registry is empty.
+     3. **The page tells the person to choose another name.** At N1, an
+        `in-use` answer shows W19, makes no create call, and leaves the name
+        field and "Make passkey" working.
+     4. **An entry without a label or a date is invalid data.** No path of the
+        service writes one. The page treats a listing that holds one as a
+        misshapen answer (W12) and draws no entry. Nothing in the plan or the
+        page handles entries made before this change.
+     5. **What this replaces.** The second half of decision 145 item 1 (the
+        time of day), decision 146, R1's and R2's texts for "No label", the
+        time and the entries without a control, and cases 79 and 81.
+     6. **The proposed name holds the date and the time
+        (2026-12-02T22:05:26Z).** The operator left the form to the project.
+        The form is the device text that the page builds today, a comma and a
+        space, the day without a leading zero, the short English month, a
+        space, and the 24-hour time with a period between hours and minutes.
+        Examples: "iPad, Chrome, 2 Dec 21.45", "This device, 2 Dec 21.45".
+        There is no year, because R1 shows the service's full date next to the
+        name. A period replaces a colon, because a colon isn't in the label's
+        character set (decision 142), and the set stays as it is. The longest
+        device text that the page builds is 25 characters, so the longest name
+        is 39 and fits the limit of 40, and no code shortens a name. The
+        date and time come from the device's clock in its local time, so the
+        name's date can differ from the date that the service stores. The name
+        stays editable, and the refusal of this item and W19 stay as the
+        safety net.
+
+     The decision changes decision 114, decision 145 item 1, decision 146, G4
+     item 3, R1, R2, N1, W19, cases 79 and 81 to 84, and the sources table row
+     "N1 and N2".
 
 ## How an administrator approves an operation
 
@@ -924,7 +961,7 @@ The operator confirmed these seven requirements of the target flow on
 | 3 | One instruction per screen | P1, N1, N1b, N2, N3, A1, A2, R1 and R2 |
 | 4 | Both devices say that it is done | N4, A3 and I3 |
 | 5 | No accidental second enrollment | N1's line before the prompt (decision 125) |
-| 6 | The name is filled in (decision 114) | N1 |
+| 6 | The name is filled in (decision 114). A name that is in use gets W19 (decision 147) | N1 |
 | 7 | An own screen before each prompt that stays (decision 126) | N1, N1b, N2, A2 and R2 |
 
 ### The path in order
@@ -1092,7 +1129,7 @@ extra confirmation, N1b shows between N1 and N2.
 
 | Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
 |---|---|---|---|---|---|
-| N1. Make the passkey | "The next prompt asks for your screen lock to make a passkey for dmf-ab12.local." The name field holds the proposal, for example "iPad, Chrome". Under it: "If you already have a passkey for dmf-ab12.local in the password manager that the prompt offers, you can cancel the prompt." | Tap "Make passkey". Change the name first if wanted | "Making the passkey. Confirm with your screen lock when asked." | N2, or N1b | W3, W4 to W8, W17 |
+| N1. Make the passkey | "The next prompt asks for your screen lock to make a passkey for dmf-ab12.local." The name field holds the proposal, for example "iPad, Chrome, 2 Dec 21.45" (decision 147 item 6). Under it: "If you already have a passkey for dmf-ab12.local in the password manager that the prompt offers, you can cancel the prompt." | Tap "Make passkey". Change the name first if wanted | "Making the passkey. Confirm with your screen lock when asked." | N2, or N1b | W3, W4 to W8, W17, W19 |
 | N1b. One more confirmation (only if the registration returned no output) | "This browser didn't return what the page needs when it made the passkey, so one more prompt asks for your screen lock." | Tap "Confirm" | "Confirm with your screen lock when asked." | N2 | W4, W8 |
 | N2. Confirm the passkey for this session | "The next prompt asks for your screen lock to confirm the new passkey for this session." | Tap "Confirm" | "Confirming. Confirm with your screen lock when asked." | N3 | W3, W10 |
 | N3. Compare | "Check that the approving device shows these 16 characters: ABCD EFGH JKLM NPQR." At the first enrollment: "that the installer shows" | Compare. Tap "Cancel" if they differ | "Approve on the other device. A session lasts 10 minutes." A "Cancel" button stays visible. The page asks the service for the result with its own credential ID (decision 124). It asks on its own, as decision 144 sets out | N4, once the page has the answer `done`. Until the route is built (D7c), or while the answer is "not yet", the page stays here. If the session's 10 minutes pass first, W2's text for the new device shows | W2, W9, W10 |
@@ -1152,8 +1189,8 @@ The removal's list and its screens keep their cases (decision 113; cases 46 to
 
 | Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
 |---|---|---|---|---|---|
-| R1. The list | "These passkeys are enrolled. Choose the one to remove." Each entry shows its label, or "No label" if it has none, and its date. An entry that would read the same as another also shows its time of day in UTC, for example "12 Nov 2026, 14:05 UTC" (decision 145). An entry that still reads the same as another has no control, and the sentence of decision 146 shows once under the list. The list holds every enrolled passkey | Tap one entry | "Loading the passkeys." | R2 | W2, W13 |
-| R2. Remove | "Remove Anna's iPad, added 12 Nov 2026? If you remove it, it can no longer approve anything. If it has approved a new device or an operation, it has seen the recovery keys, and removing it doesn't change them. The next prompt asks for your screen lock." For an entry with no label the sentence names it "the passkey with no label" ("Remove the passkey with no label, added 12 Nov 2026?"), and for an entry with no label and no date it reads "Remove the passkey with no label?". An entry that R1 showed with its time shows the time here in the same form. If the list held exactly two passkeys, the second-passkey warning shows under this sentence, before the action. The list holds no approval history, so the screen doesn't say whether it has | Tap "Remove" | "Removing the passkey. Keep this page open." | "The passkey was removed." and nothing under it | W11, W12, W13, W16, W18 |
+| R1. The list | "These passkeys are enrolled. Choose the one to remove." Each entry shows its label and its date. The list holds every enrolled passkey. An entry without a label or a date doesn't draw (decision 147 item 4) | Tap one entry | "Loading the passkeys." | R2 | W2, W13 |
+| R2. Remove | "Remove Anna's iPad, added 12 Nov 2026? If you remove it, it can no longer approve anything. If it has approved a new device or an operation, it has seen the recovery keys, and removing it doesn't change them. The next prompt asks for your screen lock." If the list held exactly two passkeys, the second-passkey warning shows under this sentence, before the action. The list holds no approval history, so the screen doesn't say whether it has | Tap "Remove" | "Removing the passkey. Keep this page open." | "The passkey was removed." and nothing under it | W11, W12, W13, W16, W18 |
 
 R2's sentence about the recovery keys rests on decision 81, which says that a
 removed device has seen the recovery keys during earlier approvals. An approval
@@ -1229,6 +1266,7 @@ change, and the table keeps it.
 | W16 | The audit owner gives any answer other than `written` or `refused`, or none, so the outcome is unknown. The service keeps the change pending, sends it again, and starts no other passkey change until the owner answers `written` or `refused` ["Transaction protocol (G1)", "A definite refusal and an unknown outcome"] | "This change hasn't finished yet, and it may still finish. No other passkey can be added or removed until it does. Keep this screen open and tap 'Try again'. If it still hasn't finished, ask the person who runs the installation before you start anything new." | Try again on the same screen. Don't start a new session for the same change |
 | W17 | At a later enrollment, the browser's create call on N1 rejects with the error that the browser's specification gives when a credential in the excluded list matches (decision 134). The page knows only that the browser refused for the list, from that error. It doesn't know which device or store holds the passkey. Any other error gets the rows above ("Device test, 2026-12-01"; cases 73 to 75) | "The browser didn't make a second passkey for dmf-ab12.local. It does this when the password manager that the prompt used already holds an enrolled passkey for this address. Don't try again with the same password manager." | None on this screen. The page doesn't tell the person to try again |
 | W18 | The page's own check of the service's message fails on the confirm step of a removal, before any prompt (the check of purpose, entry, host, session and empty recipient). The page stopped before it asked for a passkey and sent nothing more | "This page didn't remove the passkey." | None. The page offers no action |
+| W19 | At N1, the register `begin` answered `in-use`, so the name is the same as an enrolled passkey's name (decision 147). The page stopped before it asked the browser for a passkey | "A passkey with this name is already enrolled. Capital letters and extra spaces don't make a name different. Choose another name and try again." | Change the name and tap "Make passkey" again |
 
 After an unknown outcome, the text stays "ask the person who runs the
 installation" (W12, W16). The operator will revisit it once decision 124's route
@@ -1259,7 +1297,7 @@ It shows one word, "Recommended" (or "Warning" in public mode), with an icon.
 | T4 | The page's own result: the browser's error "WebAuthn is not supported on sites with TLS certificate errors" (decision 76) |
 | I1 | The installer, from the answer that creates the bootstrap record: the session, the code and its time. D11 isn't built |
 | P1 | `begin` of the register step, with the code in the request |
-| N1 and N2 | `begin` and `finish` of the register step, then `begin` and `finish` of the bind step. At a later enrollment, `begin` of the register step also carries the excluded list of decision 134, which D7d builds and isn't built. The label proposal is from the device and needs nothing. The label's field in the request is no route today (decision 114, D7b) |
+| N1 and N2 | `begin` and `finish` of the register step, then `begin` and `finish` of the bind step. At a later enrollment, `begin` of the register step also carries the excluded list of decision 134, which D7d builds and isn't built. The label proposal is from the device and needs nothing. The register `begin` and `finish` both carry the label (decisions 114 and 147). `finish` takes it today |
 | N1b | The page's own result from the device: no output at registration ("The PRF output before bind") |
 | N3 | Nothing for the 16 characters, which the page works out from its own result and the session ID ("Bootstrap confidentiality (G9)"). For the wait: the result call of decision 124, which D7c builds and isn't built, so no route today. Decisions 135 and 136 fix its retained time and who may ask |
 | N4 | The result call of decision 124 (answer `done`). No route today, so the new device stays on N3 until D7c is built (open point 11) |
@@ -1413,7 +1451,7 @@ the sandbox is an unsafe, ephemeral learning environment (decision 75).
 | Loss of the IP or of the wildcard DNS service (public mode) | None beyond the requirement | Yes, "lose the IP, lose the sandbox" |
 | Someone who controls the IP or the wildcard DNS answer (public mode) | None for tap-through devices, which accept any certificate; the CA pins nothing against them | Yes (decisions 75 and 76) |
 | The QR option taken during an approval | The page's steering options and its refusal of a result that doesn't report `platform`. Both are advisory or client-reported, so a laptop can see the PRF output for one approval | Yes (decision 104). The investigation in open point 7 looks for a design that keeps the PRF output on the passkey device |
-| The excluded list at a later enrollment (decision 134) | The list holds credential IDs only, with no label and no date. It is in the register step's `begin` at a later enrollment alone, and a first enrollment's `begin` that passes its checks gets none. It reaches no log and no field of the audit record (cases 73 and 52) | Yes, the operator accepted it (2026-12-01T20:52Z), and was told before the sitting. Every holder of a later enrollment's link learns the IDs and their count before proving anything, but only from a `begin` that passes its checks on a live later-enrollment session. A later enrollment's register `begin` that fails its checks (expired, used, unknown or otherwise refused) gets the uniform refusal and no list. Such a holder can already learn whether this session's credential is enrolled by the result call (decisions 124 and 136), but only if the holder knows the new passkey's credential ID and the result call passes its checks. That answer holds no count |
+| The excluded list at a later enrollment (decision 134) | The list holds credential IDs only, with no label and no date. It is in the register step's `begin` at a later enrollment alone, and a first enrollment's `begin` that passes its checks gets none. It reaches no log and no field of the audit record (cases 73 and 52) | Yes, the operator accepted it (2026-12-01T20:52Z), and was told before the sitting. Every holder of a later enrollment's link learns the IDs and their count before proving anything, but only from a `begin` that passes its checks on a live later-enrollment session. A later enrollment's register `begin` that fails its checks (expired, used, unknown or otherwise refused) gets the uniform refusal and no list. Such a holder can already learn whether this session's credential is enrolled by the result call (decisions 124 and 136), but only if the holder knows the new passkey's credential ID and the result call passes its checks. That answer holds no count. A register `begin` that answers `in-use` (decision 147) holds no excluded list and no count |
 | No single total on connections to the page (decision 137) | The limit per client address on the page's route, and the service's own limits (G4) | Yes, as a known limit of the sandbox lane |
 | An authenticator that returns the PRF output without user verification (seen with Chrome on the Mac) | The server refuses an assertion whose user-verified flag is 0 and returns a copy only after a verified assertion (decisions 42 and 105). The output alone releases no copy. No device guarantee | Yes (decision 105) |
 
@@ -1837,10 +1875,10 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D6 | [G11](#purpose-semantics-g11), [G4](#limits-and-the-uniform-refusal-g4) | Rows that name D6, on both listeners | 4 and 2; 450 and 450 | The launcher's `create_app` isn't touched |
 | D7 | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), [G9](#bootstrap-confidentiality-g9), [G11](#purpose-semantics-g11) | Rows that name D7; the fingerprint at a later enrollment ([G3](#copy-design-g3), decision 109) | 3 and 3; 500 and 500 | None |
 | D7a | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), [G11](#purpose-semantics-g11) | Rows 44 and 45, with rows 24 and 28 | 2 and 2; 150 and 250 | None until D8's page calls it |
-| D7b | [G1](#transaction-protocol-g1), [G11](#purpose-semantics-g11) | Rows 46 to 54, with rows 4, 21, 22, 24 and 37 | 3 and 3; 200 and 300 | None until D8's page calls it |
+| D7b | [G1](#transaction-protocol-g1), [G11](#purpose-semantics-g11) | Rows 46 to 54 and 82, with rows 4, 21, 22, 24 and 37 | 3 and 3; 200 and 300 | None until D8's page calls it |
 | D7c | [G4](#limits-and-the-uniform-refusal-g4), [G1](#transaction-protocol-g1) | Row 68, with rows 2, 3 and 15 | Not estimated | None until D8's rebuild calls it |
 | D7d | [G1](#transaction-protocol-g1), [G4](#limits-and-the-uniform-refusal-g4) | Rows 73 and 52, with rows 46 and 68 | Not estimated | None until D8's rebuild passes the list to the browser |
-| D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows, including rows 66, 67, 69, 71, 72, 74 and 75; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); rows 52 and 53 for the label field; row 77; rows 78 to 81; the removal view, after D7b; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
+| D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows, including rows 66, 67, 69, 71, 72, 74 and 75; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); rows 52 and 53 for the label field; row 77; rows 78, 80, 83 and 84; the removal view, after D7b; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only; the console shows no recommendation | 4 and 3; 250 and 200 | None |
 | D9a | None | Rows 66, 70 and 71 | Not estimated | None |
 | D10 | [G5](#service-to-owner-channel-g5), [G12](#exposure-record-g12) | Rendered manifests (see "Deployment objects"); rows 60, 62 and 64, in D10's second part | 8; 380 and 230 | The record volume keeps one writer |
@@ -2338,7 +2376,10 @@ The public listener sends only three kinds of response:
    the session.
 3. **A successful session call,** with `200`: a call that names a live
    session, is valid for its state and passes every check. The result call on
-   a retained session is one too, when it passes its checks (decision 124).
+   a retained session is one too, when it passes its checks (decision 124). A
+   register `begin` whose label is in use is also answered `200`, with the one
+   word `in-use` and nothing else, and counts as no failure (decision 147). It
+   never happens at a first enrollment.
 
 So no `400`, `401`, `403`, `405`, `409`, `413` or `429` leaves the public
 listener. An expired, used, unknown or earlier-start session, a failed
@@ -4017,9 +4058,12 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 76 | Through the second ingress controller's node port, a connection for the page's name doesn't reach the service, and the case fails if it reaches the service. The page's network policy admits only the main controller's pods. The case records the result and doesn't name its cause: a connection that doesn't arrive may stop at the policy, at a missing route or elsewhere. D12 also looks at the second controller's own class for the TCP route kind and records what it finds (decision 139). It needs an environment, so only D12 can run it | D12 |
 | 77 | The registration options that the page passes to the browser carry the label as the name to show for the passkey, and the case fails if they carry another string. Case 53's limits apply to the label unchanged, and nobody verifies the label (decisions 114 and 143). What a password manager or an authenticator shows is a device test, which records the name it shows and claims nothing for other devices | D8 |
 | 78 | At R2 the warning shows when the page's list held exactly two entries, never for one entry (W13 shows), never for three or more, and never after a removal. The sentence is the one of decision 145 | D8 |
-| 79 | A look-alike pair of entries both show their time of day, and an entry that reads differently from every other shows none. An entry with no label shows "No label". No ID, position or other value shows. Entries that still read the same follow case 81 | D8 |
 | 80 | A failed check of the message at R2 shows W18 ("This page didn't remove the passkey.") and nothing more, sends no `finish` and makes no credential call | D8 |
-| 81 | On R1 an entry that reads the same as at least one other entry has no control and can't reach R2. An entry that reads differently from every other entry keeps its control, also when it has no label. A list in which every entry reads the same as at least one other shows no control. When any entry has no control, the sentence of decision 146 shows once under the list | D8 |
+| 82 | At the register `begin` of a later enrollment, a label that equals an enrolled label under decision 147's rule gets `200` with `in-use`, no message and no list, counts as no failure, and leaves the session as it was. A label that differs, also in punctuation, passes. A first enrollment's `begin` never answers `in-use`. At the register `finish`, a label in use gets the uniform refusal and nothing is stored. Two later enrollments that start from the same registry version with the same label: one commits and the other is refused (case 24) | D7b |
+| 83 | At N1, an `in-use` answer shows W19, sends no `finish` and makes no create call, and the name field and "Make passkey" work again. A changed name then passes | D8 |
+| 84 | A listing entry without a label or without a date draws nothing, and the page shows W12 | D8 |
+
+Rows 79 and 81 are withdrawn (decision 147).
 
 Drift, injected-failure, scoped-token and executor-identity tests are slice E's.
 D leaves the `recipient` field, the empty executor-key field, the internal
