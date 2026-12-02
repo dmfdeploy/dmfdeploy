@@ -660,6 +660,15 @@ Numbering continues from decision 133.
        about a device. A password manager that holds none of the listed passkeys
        isn't covered, and the page never says which device or store holds a
        passkey.
+     - **What the sittings showed.** Each line is an observation of one device
+       on one day ("Device test, 2026-12-01" and "Device test, 2026-12-02"). On
+       2026-12-01, with the list sent, Chrome on the Mac mini and Safari on the
+       iPad rejected the create call, and no passkey was created. On
+       2026-12-02, with the list sent (option 3b), Chrome on the Android phone
+       didn't reject the create call at a later enrollment: a passkey was
+       created twice, and one of the two was enrolled. These results are not a
+       rule about a browser or a system. The plan has no test of the Android
+       system browser, and the Android test is stopped for now.
      - **What it costs.** The list reaches every holder of a later enrollment's
        link before that holder proves anything. A holder whose `begin` passes
        its checks on a live later-enrollment session learns the IDs and how
@@ -1485,8 +1494,31 @@ address.
 - **Names:** every passkey that the test page made carried the same visible name,
   so several passkeys for the address in one password manager can't be told
   apart (open point 25, settled by decision 143).
-- **Not run:** Android, a full enrollment with an approving device that holds
-  several passkeys for the address, and a removal.
+- **Not run:** Android (see "Device test, 2026-12-02"), a full enrollment with
+  an approving device that holds several passkeys for the address, and a
+  removal.
+
+## Device test, 2026-12-02
+
+This section covers Chrome on one Android phone, on 2026-12-02. The test page
+was the same later enrollment as above, with decision 134's list switched on
+(option 3b): the register step's `begin` carried the excluded list, and the page
+passed it to the create call.
+
+- **What happened:** at a later enrollment, the browser on the phone created a
+  passkey twice. The first creation, at about 08:30Z, was left pending and ended
+  with its session, so it was never enrolled. The second became passkey 6,
+  committed at 2026-12-02T09:16:21Z. One of the two was enrolled.
+- **What the phone's password manager showed:** one passkey for the address
+  after the first creation, and two after the second. Both carry the name
+  "dmf-administrator" and are stored on the device only, with nothing that
+  tells them apart.
+- **Not known:** whether passkey 5, made earlier in Chrome on the same phone,
+  still signs in on the phone, and which two of the three passkeys made on the
+  phone the store holds.
+- **What it doesn't show:** nothing about another browser or another phone. The
+  plan has no test of the Android system browser, and the Android test is
+  stopped for now.
 
 ## Slices
 
@@ -4007,7 +4039,9 @@ only what is new:
    the browser says, in its words, and whether a passkey was created. A device
    can offer another password manager, so the list alone doesn't promise that
    the device refuses. The iPad and Mac part ran on 2026-12-01, and its result is in
-   "Device test, 2026-12-01".
+   "Device test, 2026-12-01". The Android part ran in part on 2026-12-02 (Chrome
+   on one phone: the create call wasn't rejected, "Device test, 2026-12-02"). It
+   is stopped for now, and the system browser on Android has no test.
 6. At the same sitting, what each screen-lock prompt on Android Chrome says, in
    its words, and how many there are (decision 126).
 7. At the same sitting, a full later enrollment with an approving device that
