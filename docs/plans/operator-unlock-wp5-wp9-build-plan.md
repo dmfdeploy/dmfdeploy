@@ -906,13 +906,13 @@ decision 148.
         (2026-12-03T09:02:07Z).** It comes after the round for the page's
         texts, with a facts step first. Open point 27 holds it.
      4. **The announcement reads the address of the ingress controller's
-        Service from the running cluster (2026-12-03T09:07:11Z).** Three
+        Service from the running cluster (2026-12-03T09:07:11Z).** Two
         facts must hold before D10a builds the read. The step that announces
         the name runs after the Service has its address, in every install
         order the playbooks allow. The announcing tool can announce a name
-        for an address that isn't the node's own. A later change of the load
-        balancer's address renews the announcement. This item amends decision
-        138.
+        for an address that isn't the node's own. Nothing renews the
+        announcement after a change of the load balancer's address (decision
+        151). This item amends decision 138.
      5. **The risk of names tested at register `begin` is accepted for now
         (2026-12-03T09:13:51Z).** A later hardening can revisit it.
      6. **The number of the limit per client address is chosen during the
@@ -986,6 +986,46 @@ from decision 149.
      changes one clause of "The rule for a restart message". It adds row D8a to "Pull requests" and "Gates, sizes and callers",
      changes the count of pull requests, and makes R1 wait for D8a. It settles
      open point 28.
+
+## Decisions of 2026-12-03, fourth set
+
+The operator answered where an administrator can look when a step fails.
+Numbering continues from decision 150.
+
+151. **A page's own stop shows a reference, the live check writes down how to
+     read the service's record, and nothing renews the announced address
+     (2026-12-03T11:38:16Z).** The operator chose this. It has these items:
+     1. **The page shows the name of its own check behind the info symbol
+        (2026-12-03T11:35:32Z).** A message that the page shows because one of
+        its own checks stopped it ends its detail with the line "Reference:"
+        and the message's own key, for example "Reference: binding". These are
+        W4, W5, W6, W7, W10, W18 and W20. A refusal or a lost answer shows no
+        reference, so the page still tells no cause of a refusal. The key isn't
+        translated.
+     2. **The console shows the service's recent refused steps
+        (2026-12-03T11:35:32Z).** It is its own issue, dmfdeploy/dmfdeploy#1091, built after
+        the passkey approval work reaches its live check, and a plan change
+        comes first. This decision builds none of it and fixes no route.
+     3. **The live check (D12) reads the service's record of refused steps on
+        the real cluster (2026-12-03T11:38:16Z).** The docs get a section "When
+        a step fails" with the command that reads the record and the meaning of
+        each reason word.
+     4. **The announcement reads the address when the installer runs, and
+        nothing renews it (2026-12-03T10:27:21Z).** The step waits until the
+        ingress controller's Service has an address, and it stops with a clear
+        message when none appears. After a change of the load balancer's
+        address, the docs say to run the step again. This amends item 4 of
+        decision 149, whose third fact, the renewal, no longer holds.
+     5. **"Ask the person who runs the installation" stays until the console
+        shows refused steps (2026-12-03T11:35:32Z).** Open point 29 holds it.
+
+     The decision changes item 4 of decision 149, the rule for a message's
+     form, the row of W-screens, and the paragraph "After an unknown outcome".
+     In "Exposure record (G12)" it changes the sentence and the bullet that
+     name decision 138's address, and it changes case 60's row. It changes rows
+     D8a, D10a and D12 of "Pull requests" and "Gates, sizes and callers", and
+     the paragraph before D12 that lists the device tests. It adds open point
+     29.
 
 ## How an administrator approves an operation
 
@@ -1367,8 +1407,17 @@ of it.
 **The rule for a message's form.** A message is one short line. A detail that a
 reader needs only sometimes goes behind an info symbol that opens on a tap or a
 key press (decision 150). Each message has a stable key, and English is its
-source text. A table cell holds the short line in quotes, and a detail follows
-it as `Behind the info symbol: "..."`.
+source text. A key that isn't in the table is an error at the lookup, so a
+wrong key fails a test and never shows. A table cell holds the short line in
+quotes, and a detail follows it as `Behind the info symbol: "..."`.
+
+**The rule for a reference.** A message that the page shows because one of its
+own checks stopped it ends its detail with the line "Reference:" and the
+message's own key, for example "Reference: binding" (decision 151). These are
+W4, W5, W6, W7, W10, W18 and W20, and their cells don't repeat the line. A row
+that has no other detail, W6, W7 and W18, shows the symbol with the reference
+alone. The key isn't translated. A refusal, a lost answer and the page's own
+clock show no reference, and no reference comes from an answer of the service.
 
 **The rule for a restart message.** A message tells the person to start again,
 or to cancel and start again, only where the page holds an answer from the
@@ -1421,8 +1470,9 @@ change, and the table keeps it.
 Row W1 is withdrawn (decision 149).
 
 After an unknown outcome, the text stays "ask the person who runs the
-installation" (W12, W16). The operator will revisit it once decision 124's route
-is built, and the second half of open point 11 stays open.
+installation" (W12, W16, W20) until the console shows the service's recent
+refused steps (open point 29). The operator will revisit it once decision 124's
+route is built, and the second half of open point 11 stays open.
 
 W14's rules stay as case 42 and "The second-passkey warning" have them: it shows
 for one passkey, for unknowns only, and for two passkeys in one claimed group, and
@@ -1465,7 +1515,9 @@ builds one (decision 149).
 | R1 | Decision 113's answer: the removal session's first `begin`, which names no credential |
 | R2 | `begin` of the remove-approve step, which names the credential. The words are the page's own. "The passkey was removed." comes from the answer of `finish` that says the change is written |
 | S | No route. A link names a session, and no answer says what kind it is until a step runs. The page asks the person |
-| W-screens | The page's own state and its own result from the device, except W19, which comes from the register `begin`'s `in-use` answer (decision 147). W20 comes from the page's own check of the service's values, or from an error in the page's own work that no other row names. W21 comes from a request that gets no answer. No refusal names a reason (G4). The `in-use` answer is a `200` and is no refusal. W12's pointer to the list is backed by R1 inside a removal session. W17 is fed by the page's own result from the browser, and no answer of the server feeds it. The removal's list of passkeys, with label and date, is shown only inside a removal session. Decision 134's excluded list holds IDs only and is for the browser, and the page shows none of it. A way to see the enrolled passkeys outside a removal session, or to learn an earlier try's result, is no route (open point 11). W16 is fed by the answer that says the change hasn't completed ("Transaction protocol (G1)", "Commit") |
+| W-screens | The page's own state and its own result from the device, except W19, which comes from the register `begin`'s `in-use` answer (decision 147). W20 comes from the page's own check of the service's values, or from an error in the page's own work that no other row names. W21 comes from a request that gets no answer. The reference of a row that
+shows one is the key of the page's own check, and no answer feeds it. No
+refusal names a reason (G4). The `in-use` answer is a `200` and is no refusal. W12's pointer to the list is backed by R1 inside a removal session. W17 is fed by the page's own result from the browser, and no answer of the server feeds it. The removal's list of passkeys, with label and date, is shown only inside a removal session. Decision 134's excluded list holds IDs only and is for the browser, and the page shows none of it. A way to see the enrolled passkeys outside a removal session, or to learn an earlier try's result, is no route (open point 11). W16 is fed by the answer that says the change hasn't completed ("Transaction protocol (G1)", "Commit") |
 
 ### Requirements from the sitting
 
@@ -1997,11 +2049,11 @@ explicit operator step, placed after the last code it must contain.
 | D7c | dmf-init | The result call (decision 124): the retained session and its one call, kept until the session's original expiry, with the page's static files served until then (decision 135), and open to any holder of the link who names the credential, when the call passes its checks (decision 136) | No caller until D8's rebuild | D7 |
 | D7d | dmf-init | The excluded list of a later enrollment (decision 134): the credential IDs of the registry, and nothing else from it, in the answer of the register step's `begin` that passes its checks. A first enrollment's answer to such a call holds none | No caller until D8's rebuild passes the list to the browser | D7, D7b |
 | D8 | dmf-init | The copy format and the page. The label field and the removal view come after D7b | Operation approvals stay unreachable | D4, D6, D7, D7a. The label field and the removal view also D7b. The page's rebuild reads the screen names of decision 133. Its part of the excluded list (decision 134) and W17 also D7d |
-| D8a | dmf-init | The page's texts (decision 150): the keyed table of English texts, the info symbol, the final texts, the texts that depend on the screen, the lost answer's own case and "Type the code again". It takes four pull requests | No new screen. The unknown outcome at A2 (open point 27) stays unbuilt | D8 |
+| D8a | dmf-init | The page's texts (decision 150): the keyed table of English texts, the info symbol, the final texts, the texts that depend on the screen, the lost answer's own case, the reference of a page's own stop and "Type the code again". It takes four pull requests | No new screen. The unknown outcome at A2 (open point 27) stays unbuilt | D8 |
 | D9 | dmf-cms | Session start for a second enrollment and a removal | Hidden until a value says the service exists | D6 |
 | D9a | dmf-cms | The card's second QR code for an approving device, the "Continue on this device" control and the link builder's screen name (decisions 123 and 127) | Hidden until a value says the service exists, as D9 | D9 and decisions 123 and 133 |
 | D10 | dmf-infra | The deployment at zero replicas. Its second part builds nothing before its first check, that the cluster's ingress controller can route by the name in the TLS hello and pass the stream through ("Exposure record (G12)") | Zero replicas, no capability line | R1 |
-| D10a | dmf-infra | A limit per client address on the page's route (decision 137), and the announcement's address in every ingress mode, with the refusal of the mode that publishes only node ports in the LAN lane (decision 138) | Zero replicas and no switch, as D10 leaves them | D10, whose second part is merged |
+| D10a | dmf-infra | A limit per client address on the page's route (decision 137), and the announcement's address in every ingress mode, read when the installer runs, with a wait for the Service's address and a stop with a clear message when none appears, and with the refusal of the mode that publishes only node ports in the LAN lane (decisions 138 and 151) | Zero replicas and no switch, as D10 leaves them | D10, whose second part is merged |
 | D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability, in three parts. Part 1a is the seal of the first copy in Python. Part 1b is the encrypting side's checks, the installer's client for the three routes of D7 and the link builder. Part 2 is the screens I1 to I3 with the step, the skip, the signal and the pause (decision 148) | Skips with a notice while the checkout lacks `approval-page` | D7 and D8. The installer's link carries the screen name of decisions 123 and 133 |
 | D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, D10a, D7a, D7c, D7d, D8's rebuild that calls the result route and passes the excluded list, D9a, R1, R2, C1 |
 
@@ -2044,7 +2096,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D10 | [G5](#service-to-owner-channel-g5), [G12](#exposure-record-g12) | Rendered manifests (see "Deployment objects"); rows 60, 62 and 64, in D10's second part | 8; 380 and 230 | The record volume keeps one writer |
 | D10a | [G12](#exposure-record-g12) | Rows 60 and 64 as changed, with case 60's refusal of the mode that publishes only node ports | 3; 60 and 100 | None until D12 activates the page |
 | D11 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59; row 71 | 11; 1,070 and 1,185. Part 1a: 80 and 170. Part 1b: 250 and 355. Part 2: 740 and 660 (decision 148) | Merges and ships in R2 before D12 |
-| D12 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58; rows 61, 63, 65 and 76, which need an environment | 3; 40 and 120 | See "Releases and launchers" |
+| D12 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58; rows 61, 63, 65 and 76, which need an environment; a read of the service's record of refused steps on the real cluster, and the docs section "When a step fails" with the command and the meaning of each reason word (decision 151) | 3; 40 and 120 | See "Releases and launchers" |
 
 ### Releases and launchers
 
@@ -3797,8 +3849,10 @@ that part builds nothing before it. If the controller can't, the part reports
 before it builds. What follows a failed check isn't decided here.
 Under option 4 the announcement must carry the address where the controller
 listens. Decision 138 takes the mode's address from the ingress controller's
-Service in the running cluster (decision 149), and the render
-refuses the mode that publishes only node ports in the LAN lane. Case 60
+Service in the running cluster, when the installer runs and after a wait for it
+(decisions 149 and 151), and the render
+refuses the mode that publishes only node ports in the LAN lane. Nothing renews
+the announcement later. Case 60
 (D10 and D10a) and case 61 (D12) check that address, and the plan doesn't assume it.
 
 **What exists today.** The first part of D10 is merged in dmf-infra. It holds
@@ -4045,8 +4099,9 @@ rule it proves:
   existing ingress controller with TCP passthrough on port 443, and that the
   render shows the page's name announced with the address where the controller
   listens, and fails on any other address. Decision 138 takes the mode's
-  address from the ingress controller's Service in the running cluster
-  (decision 149), and the render fails for the mode that publishes only
+  address from the ingress controller's Service in the running cluster, when
+  the installer runs and after a wait for it (decisions 149 and 151), and the
+  render fails for the mode that publishes only
   node ports in the LAN lane. D10's second part holds the first checks, after
   its first check of the precondition, and D10a holds decision 138's.
 - **The service sees a recorded address, and G4's limit takes it** (case 61).
@@ -4214,7 +4269,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 57 | A D12 checkout and a malformed signal, which is a value that isn't the fixed token: the role stops as in row 56 (decision 122) | D12 |
 | 58 | The signal is present and the service doesn't report its capability: the install pauses recoverably and doesn't stop for good. The signal check doesn't read the service's report (G8, row 41) | D11, D12 |
 | 59 | A launcher with the signal and a checkout without `approval-page`: D11's step skips with its notice, and the signal changes nothing in that install (G8) | D11 |
-| 60 | In every option of "Exposure record (G12)", no rendered object (a Service of type NodePort or LoadBalancer, a host port, or an ingress route) reaches the internal listener or the audit owner from outside the cluster, and the page's public listener is exposed on one port (G12). Decision 129 adds the check that the exposure uses the existing ingress controller with TCP passthrough, and the page is exposed on port 443 only. It also adds that the render shows the page's name announced with the address where the ingress controller listens, and the case fails on any other address. Decision 138 takes the mode's address from the ingress controller's Service in the running cluster (decision 149), and the render fails for the mode that publishes only node ports in the LAN lane. D10's second part builds nothing before its first check, that the controller can route by the name in the TLS hello and pass the stream through. What follows a failed check isn't decided here | D10, second part (the page's Service, policy and ingress) for the part that is built, and D10a for decision 138's address and refusal |
+| 60 | In every option of "Exposure record (G12)", no rendered object (a Service of type NodePort or LoadBalancer, a host port, or an ingress route) reaches the internal listener or the audit owner from outside the cluster, and the page's public listener is exposed on one port (G12). Decision 129 adds the check that the exposure uses the existing ingress controller with TCP passthrough, and the page is exposed on port 443 only. It also adds that the render shows the page's name announced with the address where the ingress controller listens, and the case fails on any other address. Decision 138 takes the mode's address from the ingress controller's Service in the running cluster, when the installer runs and after a wait for it (decisions 149 and 151), and the render fails for the mode that publishes only node ports in the LAN lane. D10's second part builds nothing before its first check, that the controller can route by the name in the TLS hello and pass the stream through. What follows a failed check isn't decided here | D10, second part (the page's Service, policy and ingress) for the part that is built, and D10a for decision 138's address and refusal |
 | 61 | From a LAN client over the deployed path, the test records the address that the service sees, and G4's per-source limit takes that address as the source (G12). Decision 130 adds the check that the service takes its source from the connection's peer address and from no header or PROXY protocol field, so a request that carries a header naming another address leaves the source unchanged. The recorded address must be an address of the ingress controller and not the LAN client's own address, and the case fails on the client's address. The case also checks, on the deployed path, that the address the announcement carries is the address where the ingress controller listens (case 60 renders it). The case keeps two records apart: the address that the service records, and the address that the controller records for a LAN client. D12 records the addresses it observes, with the clients and the path each came from, and claims nothing for clients it didn't observe. For example, if LAN clients share one address at the controller, the limit per address of decision 137 acts as a total for them. If a client has its own address there, its full count doesn't stop clients with other addresses. Groups of clients may also share different addresses. It needs an environment, so only D12 can run it | D12 |
 | 62 | The render shows which policies exist and what their selectors match. The console's policy selects only the service's pods and admits the console. The render doesn't show whether a port-forward's traffic is admitted (G5, G12). Decision 131 adds the check that no policy for the installer exists | D10, second part (the page's Service, policy and ingress) |
 | 63 | The test requires that the installer, through its port-forward with its token, gets a success on a protected route of the internal listener, and the case fails if the installer's call doesn't reach the listener or doesn't succeed. A protected route is every route of the internal listener except `/healthz`. A caller without a valid token (no token, a bad token or another identity) gets `401` or `403` on a protected route where it reaches the port (case 17). `/healthz` may answer without a token, and that doesn't fail the case. Decision 131 gives the installer no policy, so this case claims no refusal by a policy: token review alone refuses the callers above where they reach the port (case 17). Whether the network plugin admits the port-forward's traffic is not established until this case runs, and the installer's success on a protected route would show it. It needs an environment, so only D12 can run it (G5, G12) | D12 |
@@ -4340,7 +4395,9 @@ Before D12, from the D11 and D12 branches together: the cross-device check on
 the final page and the algorithm of each device's first enrollment (decision
 106). Also a fresh install in each mode, a second enrollment, a
 removal, a restart, an interrupted enrollment and a takeover race on a real LAN
-(cases 29 to 33).
+(cases 29 to 33). The same sitting reads the service's record of refused steps
+on the real cluster, and the docs section "When a step fails" gets the command
+and the meaning of each reason word (decision 151).
 
 ## Audit record design
 
@@ -4714,3 +4771,12 @@ Slice A is dmfdeploy/dmf-init#55.
     a new name. The tenth wrong code burns the record. Settled by decision 150:
     the page shows W3 with the button "Type the code again". The button opens P1,
     and the name that the person typed stays and shows again on N1.
+
+29. **Where "ask the person who runs the installation" points** (2026-12-03).
+    The operator runs the installation, so the phrase may address the person who
+    reads it. It stays in W12, W16 and W20, and in "After an unknown outcome",
+    until the console shows the service's recent refused steps
+    (dmfdeploy/dmfdeploy#1091). Then every row that holds the phrase points to that place, and
+    the phrase goes. Decision 151 records the wait. The place isn't designed:
+    the issue's first questions are the cheapest true place and whether the
+    finer reasons of the passkey checks reach the service's record. Open.
