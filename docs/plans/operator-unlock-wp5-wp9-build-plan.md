@@ -1105,6 +1105,46 @@ The operator answered four open items. Numbering continues from decision 151.
      pull requests. It settles open points 26 and 27, and it adds open points
      30 and 31.
 
+## Decisions of 2026-12-03, sixth set
+
+Part 2 of row D11 is split, as item 3 of decision 148 allows. Numbering
+continues from decision 152.
+
+153. **Part 2 of row D11 goes in three pull requests, the installer's screen
+     texts wait for the operator's review, and the plan records three rows as
+     built (2026-12-03T19:40:17Z).** Item 3 of decision 148 allows the split,
+     because open point 26 is answered (decision 152). The operator hasn't
+     ruled on the form of the split and can change it. It has these items:
+     1. **Part 2 has three pull requests, in this order.** This carries out
+        item 3 of decision 148. Part 2a is a test runner for the installer's
+        frontend and an info symbol component. Part 2b is the install step
+        with its skip, its pause, the route for the code, the port-forward and
+        the shared place for the signal's token and its variable's name. Part
+        2c is the screens I1 to I3 with their keyed texts and the warning of
+        case 42. Part 2a waits for no other part. Part 2b waits for D7e. Part
+        2c waits for part 2a and for the route of part 2b.
+     2. **The keyed texts of the installer's screens come with part 2c,**
+        after the operator's review of the texts. Part 2a builds no text of the
+        first-passkey screens.
+     3. **The runner is the console's test stack.** Part 2a uses the same
+        test runner, browser stand-in and component test library as the
+        console's frontend. The installer's screens and the console converge
+        in v0.3 and share code. CI fails when a test fails.
+     4. **Open point 32 asks** whether the installer's older pause "Establish
+        your first passkey" stays, and what each passkey is called. The
+        operator answers it with the texts.
+     5. **The plan records D7c, D7d and the second part of D10 as built.** They
+        are merged: D7c as dmf-init#103, D7d as dmf-init#102 and D10's second
+        part as dmf-infra#239. The sentences that said they were not built now
+        say they are.
+
+     The decision changes row D11 of "Pull requests" and the count of pull
+     requests below that table. It changes the sentences that say D7c, D7d or
+     the second part of D10 isn't built: the introduction to "The
+     administrator's path", rows N1 and N2, N3 and N4 of "What feeds each
+     screen", "What exists today" in "Exposure record (G12)", and open point 11.
+     It adds open point 32.
+
 ## How an administrator approves an operation
 
 In steady state the sandbox unseals itself, so approvals are rare: the monthly
@@ -1180,7 +1220,7 @@ answer, is open. Decision 143 settles open point 25: the page asks for the label
 as the passkey's visible name. Each place where the section uses a working text
 says so. Every other point in the section is the operator's answer. The page's rebuild (D8)
 builds the page's screens, D7c builds the route that screen N4 waits for, D7d builds the excluded list that N1 and W17 rest on, D9a
-builds the card, and D11 builds the installer's screens. None of them is built.
+builds the card, and D11 builds the installer's screens. Only D11 is not built.
 
 **A screen says only what the page can know.** A screen states a cause, a
 result or a time only where the page has evidence of its own: its own state, its
@@ -1586,10 +1626,10 @@ builds one (decision 149).
 | T4 | The page's own result: the browser's error "WebAuthn is not supported on sites with TLS certificate errors" (decision 76) |
 | I1 | The installer, from the answer that creates the bootstrap record: the session, the code and its time. D11 isn't built |
 | P1 | Nothing. The page keeps the code and sends it in `begin` of the register step on N1 |
-| N1 and N2 | `begin` and `finish` of the register step, then `begin` and `finish` of the bind step. At a later enrollment, `begin` of the register step also carries the excluded list of decision 134, which D7d builds and isn't built. The label proposal is from the device and needs nothing. The register `begin` and `finish` both carry the label (decisions 114 and 147). `finish` takes it today |
+| N1 and N2 | `begin` and `finish` of the register step, then `begin` and `finish` of the bind step. At a later enrollment, `begin` of the register step also carries the excluded list of decision 134, which D7d builds. The label proposal is from the device and needs nothing. The register `begin` and `finish` both carry the label (decisions 114 and 147). `finish` takes it today |
 | N1b | The page's own result from the device: no output at registration ("The PRF output before bind") |
-| N3 | Nothing for the 16 characters, which the page works out from its own result and the session ID ("Bootstrap confidentiality (G9)"). For the wait: the result call of decision 124, which D7c builds and isn't built, so no route today. Decisions 135 and 136 fix its retained time and who may ask |
-| N4 | The result call of decision 124 (answer `done`). No route today, so the new device stays on N3 until D7c is built (open point 11) |
+| N3 | Nothing for the 16 characters, which the page works out from its own result and the session ID ("Bootstrap confidentiality (G9)"). For the wait: the result call of decision 124, which D7c builds. Decisions 135 and 136 fix its retained time and who may ask |
+| N4 | The result call of decision 124 (answer `done`), which D7c builds (open point 11) |
 | I2 | The installer, from its own calls to the internal listener |
 | I3 | The answer that confirms the record |
 | A1 | `credential`, which returns the new passkey's stored values once the new device's confirm step has passed. Before then it gets the uniform refusal |
@@ -2136,11 +2176,11 @@ explicit operator step, placed after the last code it must contain.
 | D9a | dmf-cms | The card's second QR code for an approving device, the "Continue on this device" control and the link builder's screen name (decisions 123 and 127) | Hidden until a value says the service exists, as D9 | D9 and decisions 123 and 133 |
 | D10 | dmf-infra | The deployment at zero replicas. Its second part builds nothing before its first check, that the cluster's ingress controller can route by the name in the TLS hello and pass the stream through ("Exposure record (G12)") | Zero replicas, no capability line | R1 |
 | D10a | dmf-infra | A limit per client address on the page's route (decision 137), and the announcement's address in every ingress mode, read when the installer runs, with a wait for the Service's address and a stop with a clear message when none appears, and with the refusal of the mode that publishes only node ports in the LAN lane (decisions 138 and 151) | Zero replicas and no switch, as D10 leaves them | D10, whose second part is merged |
-| D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability, in three parts. Part 1a is the seal of the first copy in Python. Part 1b is the encrypting side's checks, the installer's client for the three routes of D7 and the link builder. Part 2 is the screens I1 to I3 with the step, the skip, the signal and the pause, and a test runner for the screens (decisions 148 and 152) | Skips with a notice while the checkout lacks `approval-page` | D7, D7e and D8. The installer's link carries the screen name of decisions 123 and 133 |
+| D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability, in three parts. Part 1a is the seal of the first copy in Python. Part 1b is the encrypting side's checks, the installer's client for the three routes of D7 and the link builder. Part 2 is the screens I1 to I3 with the step, the skip, the signal and the pause, and a test runner for the screens, in three pull requests (decisions 148, 152 and 153). Part 2a is the test runner and the info symbol. Part 2b is the step with its skip and its pause, the route for the code, the port-forward and the shared place for the signal's token and its variable's name. Part 2c is the screens I1 to I3 with their keyed texts and the warning of case 42. Part 2c waits for part 2a and for the route of part 2b | Skips with a notice while the checkout lacks `approval-page` | D7, D7e and D8. The installer's link carries the screen name of decisions 123 and 133 |
 | D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, D10a, D7a, D7c, D7d, D7e, D8's rebuild that calls the result route and passes the excluded list, D9a, R1, R2, C1 |
 
-Twenty-six pull requests: twenty-one in dmf-init, two in dmf-cms and three in dmf-infra.
-D11 takes three of them (decision 148). D8a takes five of them (decisions 150 and 152).
+Twenty-eight pull requests: twenty-three in dmf-init, two in dmf-cms and three in dmf-infra.
+D11 takes five of them (decisions 148 and 153). D8a takes five of them (decisions 150 and 152).
 D2 stands alone because it waits for its own contract (G7). D4 and D7 stay
 apart because a reviewer reads the verifier and the takeover and transaction
 work line by line. D7a stays apart because it amends D7's finish of a later enrollment, and D8's
@@ -3944,13 +3984,12 @@ refuses the mode that publishes only node ports in the LAN lane. Nothing renews
 the announcement later. Case 60
 (D10 and D10a) and case 61 (D12) check that address, and the plan doesn't assume it.
 
-**What exists today.** The first part of D10 is merged in dmf-infra. It holds
+**What exists today.** Both parts of D10 are merged in dmf-infra. The first part holds
 the Services for the internal listener and for the audit owner, and the
-NetworkPolicy that admits the service to the owner. No object exposes the page,
-and no policy admits the console to the internal listener. The rest of the
-objects that "Deployment objects (D10)" lists for the exposure is D10's second
-part, which isn't merged: the page's Service, the policies for the console and
-the page, and what routes the page's name through the ingress controller.
+NetworkPolicy that admits the service to the owner. The second part holds the
+objects that "Deployment objects (D10)" lists for the exposure: the page's Service,
+the policies for the console and the page, and what routes the page's name
+through the ingress controller.
 Decision 131 gives the
 installer no policy. Each case row below says which part it needs.
 
@@ -4646,8 +4685,8 @@ Slice A is dmfdeploy/dmf-init#55.
     an existing route, or the screens of the installer and the approving device
     alone. First half settled by decision 115: the new device learns the result,
     and by decision 124: the route is a call that reads the registry. Decisions
-    135 and 136 fix the route's retained time and who may ask. D7c builds it,
-    and it isn't built. Second half open: the page
+    135 and 136 fix the route's retained time and who may ask. D7c builds it.
+    Second half open: the page
     after a refusal that follows a lost answer.
 12. **When the server takes an enrollment's date** (2026-11-30). Decision 114
     says that the server records the time when an enrollment completes.
@@ -4883,3 +4922,12 @@ Slice A is dmfdeploy/dmf-init#55.
     `begin`, of the second read of `credential` or of the first request still
     shows W21 with no button. Whether the page can say more there, or offer a
     way on, is open. The plan adds no decision and no case row here. Open.
+
+32. **Whether the installer's older pause stays, and what each passkey is
+    called** (2026-12-03). The installer pauses today at "Establish your first
+    passkey", and shows an enrollment link that a script on the host returns.
+    The plan doesn't say whether that pause stays once part 2b adds the step
+    for the first approving passkey. The same question has a second half: with
+    both pauses, the installer speaks of two kinds of passkey, and no row says
+    what a person calls each. The operator answers both with the texts of the
+    installer's screens (decision 153). Open.
