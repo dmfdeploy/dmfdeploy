@@ -885,6 +885,40 @@ decision 147.
      The decision changes row D11 of "Pull requests" and of "Gates, sizes and
      callers", and the count of pull requests.
 
+## Decisions of 2026-12-03, second set
+
+The operator answered the rest of the morning list. Numbering continues from
+decision 148.
+
+149. **Six answers on rows, risks and the announcement
+     (2026-12-03T09:13:51Z).** The operator chose this. It has these items:
+     1. **P1 sends nothing, and the code goes with the first request of the
+        register step (2026-12-03T08:49:18Z).** The page keeps the code and
+        sends it in `begin` of the register step on N1.
+     2. **"Recommended" stays in every mode, and "Warning" waits for a signal
+        of the public mode (2026-12-03T09:00:46Z).**
+     3. **A later round builds the unknown-outcome message at A2
+        (2026-12-03T09:02:07Z).** It comes after the round for the page's
+        texts, with a facts step first. Open point 27 holds it.
+     4. **The announcement reads the address of the ingress controller's
+        Service from the running cluster (2026-12-03T09:07:11Z).** The page's
+        name then points at the load balancer's address as soon as that
+        address exists. Three facts must hold before D10a builds the read. The
+        step that announces the name runs after the Service has its address,
+        in every install order the playbooks allow. The announcing tool can
+        announce a name for an address that isn't the node's own. A later
+        change of the load balancer's address renews the announcement. This
+        item amends decision 138.
+     5. **The risk of names tested at register `begin` is accepted for now
+        (2026-12-03T09:13:51Z).** A later hardening can revisit it.
+     6. **The number of the limit per client address is chosen during the
+        live check (D12) (2026-12-03T09:13:51Z).** The plan sets no default.
+
+     The decision changes rows P1 and W1 of "The administrator's path", row
+     P1 of "What feeds each screen", the rules of W14, case 60, the row on
+     names tested at register `begin` in "Residual risks" and the sentence on
+     the bound's number in "Exposure record (G12)". It adds open point 27.
+
 ## How an administrator approves an operation
 
 In steady state the sandbox unseals itself, so approvals are rare: the monthly
@@ -1145,7 +1179,7 @@ installer's screens, isn't built.
 | Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
 |---|---|---|---|---|---|
 | I1. The installer shows the first enrollment | "Scan this code with your device, then enter the code shown here. The code appears only here." The QR code, the page's address and the 8-character code | Scan with the new device | "Waiting for a passkey on your device. This session ends in 10 minutes." | P1 on the device. I2 once the device is ready | W1, W2 |
-| P1. Enter the code (page, new device) | "Enter the code that the installer shows." | Type the 8 characters and tap "Continue" | "Checking the code." | N1 | W1 |
+| P1. Enter the code (page, new device) | "Enter the code that the installer shows." | Type the 8 characters and tap "Continue" | None. The page sends nothing at "Continue" | N1 | None |
 | I2. Compare and confirm (installer) | "Does your device show these 16 characters?" | Answer "Yes, they match" or "No, cancel" | "Confirming." | I3 | W9, W12, W16 |
 | I3. Done (installer) | "The first passkey is enrolled." | None | None | None | None |
 
@@ -1273,7 +1307,7 @@ change, and the table keeps it.
 
 | # | What happened [source] | What the page says | What the administrator does |
 |---|---|---|---|
-| W1 | The code step is refused. The cause may be a wrong, used or burned code or an ended session, and the page can't tell which [cases 29 and 33, "First enrollment (decision 98)", "Limits and the uniform refusal (G4)"] | "That code didn't work. It may be wrong or already used, or the session may have ended. Check it and try again. If it keeps failing, look at the installer. If the installer says the first passkey is enrolled, you are done. This page can't tell whether the change was made, so don't run the installer again for the same change while its outcome may be unknown." | Retype, or look at the installer. Don't run the installer again for the same change while its outcome may be unknown |
+| W1 | The first request of the register step is refused at a first enrollment. That request carries the code and the name, and the person sends it with "Make passkey" on N1. The cause may be a wrong, used or burned code or an ended session, and the page can't tell which [cases 29 and 33, "First enrollment (decision 98)", "Limits and the uniform refusal (G4)"] | "That code didn't work. It may be wrong or already used, or the session may have ended. Check it and try again. If it keeps failing, look at the installer. If the installer says the first passkey is enrolled, you are done. This page can't tell whether the change was made, so don't run the installer again for the same change while its outcome may be unknown." | Retype, or look at the installer. Don't run the installer again for the same change while its outcome may be unknown |
 | W2, new device | The page's own clock shows that more than 10 minutes have passed since it opened the link, on N3 or after it. The new device can't tell an ended session without a change from a change that is done or whose outcome is unknown (W16) [decision 100, case 3] | "This session has ended, and this page can't tell whether the passkey was added. Look at the approving device, or at the installer at a first enrollment. If it says the passkey was added, you are done. If it says the change hasn't finished, follow its text and don't start a new session." | Look at the other screen. Don't start a new session for the same change while its outcome may be unknown |
 | W2, other screens | The page's own clock shows that more than 10 minutes have passed since it opened the link. Another tab or device may have sent a change whose outcome is unknown (W16), and no answer says it didn't [decision 100, case 3]. A refusal without that evidence gets W12 | "This page's 10 minutes for this session have passed. A change sent from another screen or device may have been made or may still finish, and this page can't tell. Don't start a new session for the same change while its outcome may be unknown. If another screen says the change hasn't finished, follow its text." On I1, "this screen" replaces "this page" | Don't start a new session for the same change while its outcome may be unknown |
 | W3, first enrollment | The register step is refused. Another device may have registered first, or the session may have ended, and the page can't tell which [cases 30 and 31, "Limits and the uniform refusal (G4)"] | "This didn't work, and the page can't tell why. Someone else may have used this code first, or the session may have ended. If the installer doesn't show your 16 characters, this page can't tell whether the change may still finish. Follow the installer's text, and don't start a new session for the same change while its outcome may be unknown." | Follow the installer's text |
@@ -1311,6 +1345,9 @@ that case 42 shows the warning for: one passkey, unknowns only, and two passkeys
 in one claimed group. At R2 the text is the one
 sentence alone, because the count there is the list's own count of passkeys.
 It shows one word, "Recommended" (or "Warning" in public mode), with an icon.
+The page has no signal of the public mode, so it shows "Recommended" in every
+mode today. "Warning" waits for such a signal, and no row of "Pull requests"
+builds one (decision 149).
 
 ### What feeds each screen
 
@@ -1323,7 +1360,7 @@ It shows one word, "Recommended" (or "Warning" in public mode), with an icon.
 | T3 | Nothing on the page's side. The device's own settings |
 | T4 | The page's own result: the browser's error "WebAuthn is not supported on sites with TLS certificate errors" (decision 76) |
 | I1 | The installer, from the answer that creates the bootstrap record: the session, the code and its time. D11 isn't built |
-| P1 | `begin` of the register step, with the code in the request |
+| P1 | Nothing. The page keeps the code and sends it in `begin` of the register step on N1 |
 | N1 and N2 | `begin` and `finish` of the register step, then `begin` and `finish` of the bind step. At a later enrollment, `begin` of the register step also carries the excluded list of decision 134, which D7d builds and isn't built. The label proposal is from the device and needs nothing. The register `begin` and `finish` both carry the label (decisions 114 and 147). `finish` takes it today |
 | N1b | The page's own result from the device: no output at registration ("The PRF output before bind") |
 | N3 | Nothing for the 16 characters, which the page works out from its own result and the session ID ("Bootstrap confidentiality (G9)"). For the wait: the result call of decision 124, which D7c builds and isn't built, so no route today. Decisions 135 and 136 fix its retained time and who may ask |
@@ -1481,7 +1518,7 @@ the sandbox is an unsafe, ephemeral learning environment (decision 75).
 | The excluded list at a later enrollment (decision 134) | The list holds credential IDs only, with no label and no date. It is in the register step's `begin` at a later enrollment alone, and a first enrollment's `begin` that passes its checks gets none. It reaches no log and no field of the audit record (cases 73 and 52) | Yes, the operator accepted it (2026-12-01T20:52Z), and was told before the sitting. Every holder of a later enrollment's link learns the IDs and their count before proving anything, but only from a `begin` that passes its checks on a live later-enrollment session. A later enrollment's register `begin` that fails its checks (expired, used, unknown or otherwise refused) gets the uniform refusal and no list, except a label in use (decision 147), which gets a `200` `in-use` and no list. Such a holder can already learn whether this session's credential is enrolled by the result call (decisions 124 and 136), but only if the holder knows the new passkey's credential ID and the result call passes its checks. That answer holds no count. A register `begin` that answers `in-use` (decision 147) holds no excluded list and no count |
 | No single total on connections to the page (decision 137) | The limit per client address on the page's route, and the service's own limits (G4) | Yes, as a known limit of the sandbox lane |
 | An authenticator that returns the PRF output without user verification (seen with Chrome on the Mac) | The server refuses an assertion whose user-verified flag is 0 and returns a copy only after a verified assertion (decisions 42 and 105). The output alone releases no copy. No device guarantee | Yes (decision 105) |
-| Names tested at a later enrollment's register `begin` (decision 147) | A holder of a live later-enrollment link can send names one at a time before proving anything. An `in-use` answer leaves the session as it was and counts as no failure, so the session's stage `new`, within its lifetime, is the only bound. A name tells only that a passkey of that name is enrolled, and nothing else. The service checks a name's shape and whether it is in use, and nothing else relies on a name | Yes, as far as this: the operator chose on 2026-12-02 (decision 147) that the page says when a name is in use, knowing that a holder of the link can try names one at a time |
+| Names tested at a later enrollment's register `begin` (decision 147) | A holder of a live later-enrollment link can send names one at a time before proving anything. An `in-use` answer leaves the session as it was and counts as no failure, so the session's stage `new`, within its lifetime, is the only bound. A name tells only that a passkey of that name is enrolled, and nothing else. The service checks a name's shape and whether it is in use, and nothing else relies on a name | Yes, as far as this: the operator chose on 2026-12-02 (decision 147) that the page says when a name is in use, knowing that a holder of the link can try names one at a time. The operator accepted the risk for now on 2026-12-03 (decision 149). A later hardening can revisit it. The known fix is to count an `in-use` answer as a failed attempt, which would amend decision 147 item 2 |
 
 ## Device test, 2026-11-17
 
@@ -3864,6 +3901,8 @@ cost of the change to the property above. With options 1 to 3 no ingress is in
 the path, so a bound "in the ingress" needs a component to be added in front of
 the service, or the reading means something else. Decision 129 puts the ingress
 controller in the path. This record doesn't choose a number for the bound.
+The number is chosen during the live check (D12), and the plan sets no default
+(decision 149).
 
 **G4's property holds.** A bound refuses a new connection when it is full. It
 doesn't delay a call on a connection that is already open. Under decision 132,
@@ -4073,7 +4112,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 57 | A D12 checkout and a malformed signal, which is a value that isn't the fixed token: the role stops as in row 56 (decision 122) | D12 |
 | 58 | The signal is present and the service doesn't report its capability: the install pauses recoverably and doesn't stop for good. The signal check doesn't read the service's report (G8, row 41) | D11, D12 |
 | 59 | A launcher with the signal and a checkout without `approval-page`: D11's step skips with its notice, and the signal changes nothing in that install (G8) | D11 |
-| 60 | In every option of "Exposure record (G12)", no rendered object (a Service of type NodePort or LoadBalancer, a host port, or an ingress route) reaches the internal listener or the audit owner from outside the cluster, and the page's public listener is exposed on one port (G12). Decision 129 adds the check that the exposure uses the existing ingress controller with TCP passthrough, and the page is exposed on port 443 only. It also adds that the render shows the page's name announced with the address where the ingress controller listens, and the case fails on any other address. Decision 138 takes that address from the ingress mode, and the render fails for the mode that publishes only node ports in the LAN lane. D10's second part builds nothing before its first check, that the controller can route by the name in the TLS hello and pass the stream through. What follows a failed check isn't decided here | D10, second part (the page's Service, policy and ingress) for the part that is built, and D10a for decision 138's address and refusal |
+| 60 | In every option of "Exposure record (G12)", no rendered object (a Service of type NodePort or LoadBalancer, a host port, or an ingress route) reaches the internal listener or the audit owner from outside the cluster, and the page's public listener is exposed on one port (G12). Decision 129 adds the check that the exposure uses the existing ingress controller with TCP passthrough, and the page is exposed on port 443 only. It also adds that the render shows the page's name announced with the address where the ingress controller listens, and the case fails on any other address. Decision 138 takes the mode's address from the ingress controller's Service in the running cluster (decision 149), and the render fails for the mode that publishes only node ports in the LAN lane. D10's second part builds nothing before its first check, that the controller can route by the name in the TLS hello and pass the stream through. What follows a failed check isn't decided here | D10, second part (the page's Service, policy and ingress) for the part that is built, and D10a for decision 138's address and refusal |
 | 61 | From a LAN client over the deployed path, the test records the address that the service sees, and G4's per-source limit takes that address as the source (G12). Decision 130 adds the check that the service takes its source from the connection's peer address and from no header or PROXY protocol field, so a request that carries a header naming another address leaves the source unchanged. The recorded address must be an address of the ingress controller and not the LAN client's own address, and the case fails on the client's address. The case also checks, on the deployed path, that the address the announcement carries is the address where the ingress controller listens (case 60 renders it). The case keeps two records apart: the address that the service records, and the address that the controller records for a LAN client. D12 records the addresses it observes, with the clients and the path each came from, and claims nothing for clients it didn't observe. For example, if LAN clients share one address at the controller, the limit per address of decision 137 acts as a total for them. If a client has its own address there, its full count doesn't stop clients with other addresses. Groups of clients may also share different addresses. It needs an environment, so only D12 can run it | D12 |
 | 62 | The render shows which policies exist and what their selectors match. The console's policy selects only the service's pods and admits the console. The render doesn't show whether a port-forward's traffic is admitted (G5, G12). Decision 131 adds the check that no policy for the installer exists | D10, second part (the page's Service, policy and ingress) |
 | 63 | The test requires that the installer, through its port-forward with its token, gets a success on a protected route of the internal listener, and the case fails if the installer's call doesn't reach the listener or doesn't succeed. A protected route is every route of the internal listener except `/healthz`. A caller without a valid token (no token, a bad token or another identity) gets `401` or `403` on a protected route where it reaches the port (case 17). `/healthz` may answer without a token, and that doesn't fail the case. Decision 131 gives the installer no policy, so this case claims no refusal by a policy: token review alone refuses the callers above where they reach the port (case 17). Whether the network plugin admits the port-forward's traffic is not established until this case runs, and the installer's success on a protected route would show it. It needs an environment, so only D12 can run it (G5, G12) | D12 |
@@ -4559,3 +4598,9 @@ Slice A is dmfdeploy/dmf-init#55.
        carries it to the screen.
 
     The plan adds no decision and no case row here. Open.
+
+27. **The unknown outcome on the approving device's approval screen**
+    (2026-12-03). The plan lists W16 in A2's "Wrong" cell, and the page has no
+    step that shows it. Settled by decision 149: a later round builds it, after
+    the round for the page's texts, with a facts step first. It isn't built,
+    and no row of "Pull requests" holds it.
