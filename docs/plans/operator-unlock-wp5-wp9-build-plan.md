@@ -1093,7 +1093,8 @@ The operator answered four open items. Numbering continues from decision 151.
      "When something goes wrong" and adds the row W25. It changes the rows A2,
      A3 and W-screens of "What feeds each screen". It changes the sentence about
      the secret in "Copy design (G3)" and the test beside it, and the sentence
-     about the token in "Launcher capability signal (G8)". It changes the bullet
+     about the token in "Launcher capability signal (G8)", and the sentence on
+     the result call in "Limits and the uniform refusal (G4)". It changes the bullet
      on the service's report in "Releases and launchers", case 45, and the row
      of slice E in "Slices". It changes rows D8a, D11 and D12 of "Pull
      requests" and it adds the row D7e to both tables. It changes the count of
@@ -1508,8 +1509,10 @@ the server. A refusal is the
 uniform refusal and says nothing about a change. The only definite answer in
 the merged code, `refused` from the audit owner, never reaches the page
 ("Transaction protocol (G1)", "A definite refusal and an unknown outcome"). No
-page holds an answer that nothing changed, so no screen says "start again". A
-text that says "try again" for the same step on the same screen, after the
+page holds an answer that nothing changed, so no screen says "start again".
+W25 says to open the link again, because only a read and a `begin` were sent
+there (the rule for a restart message). A text that says "try again" for the
+same step on the same screen, after the
 page's own cancel or the page's own failed prompt, isn't a restart of the
 change, and the table keeps it.
 
@@ -2124,7 +2127,7 @@ explicit operator step, placed after the last code it must contain.
 | D7d | dmf-init | The excluded list of a later enrollment (decision 134): the credential IDs of the registry, and nothing else from it, in the answer of the register step's `begin` that passes its checks. A first enrollment's answer to such a call holds none | No caller until D8's rebuild passes the list to the browser | D7, D7b |
 | D7e | dmf-init | The service's capability report: a version and a capability list on a protected route of the internal listener (decision 152) | No caller until D11's part 2 and D12 | D6 |
 | D8 | dmf-init | The copy format and the page. The label field and the removal view come after D7b | Operation approvals stay unreachable | D4, D6, D7, D7a. The label field and the removal view also D7b. The page's rebuild reads the screen names of decision 133. Its part of the excluded list (decision 134) and W17 also D7d |
-| D8a | dmf-init | The page's texts (decision 150): the keyed table of English texts, the info symbol, the final texts, the texts that depend on the screen, the lost answer's own case, the reference of a page's own stop, "Type the code again", "Try again" at A2 after a lost answer, and the removal's own text for a lost answer at its list or choice (decision 152). It takes five pull requests | No new screen | D8 |
+| D8a | dmf-init | The page's texts (decision 150): the keyed table of English texts, the info symbol, the final texts, the texts that depend on the screen, the lost answer's own case, the reference of a page's own stop and "Type the code again". Decision 152 adds "Try again" at A2 after a lost answer and the removal's own text for a lost answer at its list or choice. It takes five pull requests | No new screen | D8 |
 | D9 | dmf-cms | Session start for a second enrollment and a removal | Hidden until a value says the service exists | D6 |
 | D9a | dmf-cms | The card's second QR code for an approving device, the "Continue on this device" control and the link builder's screen name (decisions 123 and 127) | Hidden until a value says the service exists, as D9 | D9 and decisions 123 and 133 |
 | D10 | dmf-infra | The deployment at zero replicas. Its second part builds nothing before its first check, that the cluster's ingress controller can route by the name in the TLS hello and pass the stream through ("Exposure record (G12)") | Zero replicas, no capability line | R1 |
@@ -2792,7 +2795,8 @@ and succeed when their checks pass (decision 111). A result call that passes its
 checks answers "not yet" only while the registry doesn't hold the credential.
 
 **The result call (decision 124).** The new device asks whether its passkey is
-enrolled. Decisions 124, 135 and 136 fix it. It is this:
+enrolled, and so does the approving device after "Try again" (decision 152).
+Decisions 124, 135 and 136 fix it. It is this:
 
 - The request names the credential ID that the session enrolled. The call
   answers `done` only if the registry holds that credential at the moment of
