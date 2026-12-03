@@ -894,7 +894,12 @@ decision 148.
      (2026-12-03T09:13:51Z).** The operator chose this. It has these items:
      1. **P1 sends nothing, and the code goes with the first request of the
         register step (2026-12-03T08:49:18Z).** The page keeps the code and
-        sends it in `begin` of the register step on N1.
+        sends it in `begin` of the register step on N1. Row W1 is withdrawn
+        (table review, 2026-12-03): the service refuses a wrong, used or
+        burned code and an ended session the same way, the page can't tell
+        them apart, and no screen shows W1. W3's first-enrollment row takes
+        its causes. Open point 28 holds what the page offers after that
+        refusal.
      2. **"Recommended" stays in every mode, and "Warning" waits for a signal
         of the public mode (2026-12-03T09:00:46Z).**
      3. **A later round builds the unknown-outcome message at A2
@@ -913,11 +918,12 @@ decision 148.
      6. **The number of the limit per client address is chosen during the
         live check (D12) (2026-12-03T09:13:51Z).** The plan sets no default.
 
-     The decision changes rows P1 and W1 of "The administrator's path", row
-     P1 of "What feeds each screen", the rules of W14, case 60 and the row on
-     names tested at register `begin` in "Residual risks". In "Exposure record
-     (G12)" it changes the sentence on the bound's number and the two
-     sentences on decision 138's address. It adds open point 27.
+     The decision changes rows P1, I1 and W3 of "The administrator's path"
+     and withdraws its row W1. It changes row P1 of "What feeds each screen",
+     the rules of W14, case 60 and the row on names tested at register `begin`
+     in "Residual risks". In "Exposure record (G12)" it changes the sentence
+     on the bound's number and the two sentences on decision 138's address.
+     It adds open points 27 and 28.
 
 ## How an administrator approves an operation
 
@@ -1178,7 +1184,7 @@ installer's screens, isn't built.
 
 | Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
 |---|---|---|---|---|---|
-| I1. The installer shows the first enrollment | "Scan this code with your device, then enter the code shown here. The code appears only here." The QR code, the page's address and the 8-character code | Scan with the new device | "Waiting for a passkey on your device. This session ends in 10 minutes." | P1 on the device. I2 once the device is ready | W1, W2 |
+| I1. The installer shows the first enrollment | "Scan this code with your device, then enter the code shown here. The code appears only here." The QR code, the page's address and the 8-character code | Scan with the new device | "Waiting for a passkey on your device. This session ends in 10 minutes." | P1 on the device. I2 once the device is ready | W2 |
 | P1. Enter the code (page, new device) | "Enter the code that the installer shows." | Type the 8 characters and tap "Continue" | None. The page sends nothing at "Continue" | N1 | None |
 | I2. Compare and confirm (installer) | "Does your device show these 16 characters?" | Answer "Yes, they match" or "No, cancel" | "Confirming." | I3 | W9, W12, W16 |
 | I3. Done (installer) | "The first passkey is enrolled." | None | None | None | None |
@@ -1307,11 +1313,10 @@ change, and the table keeps it.
 
 | # | What happened [source] | What the page says | What the administrator does |
 |---|---|---|---|
-| W1 | The first request of the register step is refused at a first enrollment. That request carries the code and the name, and the person sends it with "Make passkey" on N1. The cause may be a wrong, used or burned code or an ended session, and the page can't tell which [cases 29 and 33, "First enrollment (decision 98)", "Limits and the uniform refusal (G4)"] | "That code didn't work. It may be wrong or already used, or the session may have ended. Check it and try again. If it keeps failing, look at the installer. If the installer says the first passkey is enrolled, you are done. This page can't tell whether the change was made, so don't run the installer again for the same change while its outcome may be unknown." | Retype, or look at the installer. Don't run the installer again for the same change while its outcome may be unknown |
 | W2, new device | The page's own clock shows that more than 10 minutes have passed since it opened the link, on N3 or after it. The new device can't tell an ended session without a change from a change that is done or whose outcome is unknown (W16) [decision 100, case 3] | "This session has ended, and this page can't tell whether the passkey was added. Look at the approving device, or at the installer at a first enrollment. If it says the passkey was added, you are done. If it says the change hasn't finished, follow its text and don't start a new session." | Look at the other screen. Don't start a new session for the same change while its outcome may be unknown |
 | W2, other screens | The page's own clock shows that more than 10 minutes have passed since it opened the link. Another tab or device may have sent a change whose outcome is unknown (W16), and no answer says it didn't [decision 100, case 3]. A refusal without that evidence gets W12 | "This page's 10 minutes for this session have passed. A change sent from another screen or device may have been made or may still finish, and this page can't tell. Don't start a new session for the same change while its outcome may be unknown. If another screen says the change hasn't finished, follow its text." On I1, "this screen" replaces "this page" | Don't start a new session for the same change while its outcome may be unknown |
-| W3, first enrollment | The register step is refused. Another device may have registered first, or the session may have ended, and the page can't tell which [cases 30 and 31, "Limits and the uniform refusal (G4)"] | "This didn't work, and the page can't tell why. Someone else may have used this code first, or the session may have ended. If the installer doesn't show your 16 characters, this page can't tell whether the change may still finish. Follow the installer's text, and don't start a new session for the same change while its outcome may be unknown." | Follow the installer's text |
-| W3, later enrollment | As W3 at a first enrollment | "This didn't work, and the page can't tell why. Someone else may have started this session first, or the session may have ended. If the approving device doesn't show your 16 characters, this page can't tell whether the change may still finish. Follow its text, and don't start a new session for the same change while its outcome may be unknown." | Follow the approving device's text |
+| W3, first enrollment | The register step is refused. The code may be wrong, used or burned, another device may have registered first, or the session may have ended, and the page can't tell which [cases 29, 30, 31 and 33, "First enrollment (decision 98)", "Limits and the uniform refusal (G4)"] | "This didn't work, and the page can't tell why. Someone else may have used this code first, or the session may have ended. If the installer doesn't show your 16 characters, this page can't tell whether the change may still finish. Follow the installer's text, and don't start a new session for the same change while its outcome may be unknown." | Follow the installer's text |
+| W3, later enrollment | The register step is refused. Another device may have registered first, or the session may have ended, and the page can't tell which [cases 30 and 31, "Limits and the uniform refusal (G4)"] | "This didn't work, and the page can't tell why. Someone else may have started this session first, or the session may have ended. If the approving device doesn't show your 16 characters, this page can't tell whether the change may still finish. Follow its text, and don't start a new session for the same change while its outcome may be unknown." | Follow the approving device's text |
 | W4 | No output for the passkey's key, in the page's own result from the device [case 35] | "This passkey can't protect the recovery keys, so the page stopped before enrolling it. Try another device or browser." | Use another device |
 | W5 | The page's own result reports that it isn't a passkey on this device [case 36, decision 104] | "Use a passkey on this device. Security keys and a phone nearby aren't accepted here." | Create the passkey on this device |
 | W6 | The page's own result names an algorithm other than ES256 [decision 106]. A refusal by the verifier alone gets W12 | "This device made a passkey of a type that isn't accepted. Try another device or browser." | Use another device |
@@ -1328,6 +1333,8 @@ change, and the table keeps it.
 | W17 | At a later enrollment, the browser's create call on N1 rejects with the error that the browser's specification gives when a credential in the excluded list matches (decision 134). The page knows only that the browser refused for the list, from that error. It doesn't know which device or store holds the passkey. Any other error gets the rows above ("Device test, 2026-12-01"; cases 73 to 75) | "The browser didn't make a second passkey for dmf-ab12.local. It does this when the password manager that the prompt used already holds an enrolled passkey for this address. Don't try again with the same password manager." | None on this screen. The page doesn't tell the person to try again |
 | W18 | The page's own check of the service's message fails on the confirm step of a removal, before any prompt (the check of purpose, entry, host, session and empty recipient). The page stopped before it asked for a passkey and sent nothing more | "This page didn't remove the passkey." | None. The page offers no action |
 | W19 | At N1, the register `begin` answered `in-use`, so the name is the same as an enrolled passkey's name (decision 147). The page stopped before it asked the browser for a passkey | "A passkey with this name is already enrolled. Capital letters and extra spaces don't make a name different. Choose another name and try again." | Change the name and tap "Make passkey" again |
+
+Row W1 is withdrawn (decision 149).
 
 After an unknown outcome, the text stays "ask the person who runs the
 installation" (W12, W16). The operator will revisit it once decision 124's route
@@ -4606,3 +4613,10 @@ Slice A is dmfdeploy/dmf-init#55.
     step that shows it. Settled by decision 149: a later round builds it, after
     the round for the page's texts, with a facts step first. It isn't built,
     and no row of "Pull requests" holds it.
+
+28. **What the page offers after a refused first request at a first
+    enrollment** (2026-12-03). The page stays on N1 and shows W3, and the
+    typed name stays in its field. "Make passkey" sends the same code again.
+    A different code needs a reload of the link, which opens P1 and proposes
+    a new name. The tenth wrong code burns the record. The round for the
+    page's texts settles it. Open.
