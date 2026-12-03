@@ -470,7 +470,8 @@ decision 110.
      (G1), which still checks the registry version under the state lock (case 24).
      The service compares the secret in constant time and accepts it once, so
      another holder of the session link can't post a copy of its own between the
-     two requests. The secret follows the page's rules for every secret: it never
+     two requests. The retry of an unknown commit is the one exception (decision
+     152). The secret follows the page's rules for every secret: it never
      reaches a URL, a log or storage. The operator chose it over a second
      assertion, which adds a prompt. The
      operator rejected releasing the copies at `begin`, because that breaks
@@ -573,7 +574,9 @@ from decision 122.
      (2026-12-01T14:12Z).** The operator chose this. The server reads the registry
      at the moment of the call, and the answer isn't sealed to a key. This
      settles the route that decision 115 left open. "Limits and the uniform
-     refusal (G4)" holds the call.
+     refusal (G4)" holds the call. The approving device asks too, after a lost
+     answer of its last request, with the new passkey's credential ID
+     (decision 152).
 125. **The page shows words before the prompt that creates a passkey
      (2026-12-01T14:12Z).** The operator chose this for now. The words before
      the prompt stay. Decision 134 amends the last two sentences of this
@@ -776,7 +779,9 @@ Numbering continues from decision 143.
      builds the polling on the page. No case holds its check: case 68 covers
      the service's answer to the result call, and case 72 covers the approving
      screen's refused calls. The plan adds no case here, and records no
-     interval or limit as tested or measured.
+     interval or limit as tested or measured. The approving device's calls
+     after "Try again" are not polled: each tap makes at most two, and the 10
+     minutes bound them (decision 152).
 
 ## Decisions of 2026-12-02, third set
 
@@ -952,7 +957,8 @@ from decision 149.
         the removal list keeps its form "12 Nov 2026" (2026-12-03T10:01:42Z).
      4. **Seven rows change in meaning as well as in words.** A lost answer shows
         its own text and no longer "Nothing was added" (2026-12-03T08:44:31Z),
-        and it has no button (2026-12-03T08:46:38Z). The four checks of the
+        and it has no button, except at A2 after the last request (decision 152)
+        (2026-12-03T08:46:38Z). The four checks of the
         service's values that showed one text share one short text
         (2026-12-03T08:59:54Z). A refusal drops the aside "and the service
         doesn't say why" and, at the second "Confirm" of the new device, shows
@@ -1026,6 +1032,73 @@ Numbering continues from decision 150.
      D8a and D10a of "Pull requests", row D12 of "Gates, sizes and callers",
      and the paragraph before D12 that lists the device tests. It adds the
      rule for a reference and open point 29.
+
+## Decisions of 2026-12-03, fifth set
+
+The operator answered four open items. Numbering continues from decision 151.
+
+152. **"Try again" at A2, a text for a lost connection at a removal's list, and
+     the answers to open point 26 (2026-12-03T15:09:21Z).** The operator chose
+     this. It has these items:
+     1. **A2 offers "Try again" after a lost answer of its last request
+        (2026-12-03T14:59:24Z).** A tap on "Try again" has three steps. First,
+        the page asks the service whether the approval arrived. It uses the
+        result call of decision 124 with the new passkey's credential ID. If
+        the answer is `done`, the page shows A3's text. Second, if the answer
+        is "not yet", the page sends the same second request again, with the
+        same new copy and the same secret. Third, if the service refuses that
+        second send, the page asks the result call once more. If the answer is
+        `done`, the page shows A3's text. Any other answer shows W12's text for
+        the last request, because "not yet" is also what the service answers
+        while a change is unknown, so the page doesn't claim that the passkey
+        wasn't added. The page keeps the secret and the sealed new copy in
+        memory only, until the result is known, and at most for the session's
+        10 minutes by its own clock. The result is known at `done`, at a
+        refused second send, and at the 10 minutes. The page wipes the opened
+        keys as soon as it has sealed the new copy. The button shows only after
+        a lost answer of the second request (W21), after its answer that
+        says the change hasn't finished (W16), and after a lost answer of the
+        result call that "Try again" makes. A lost answer of the `begin`, of
+        the second read of `credential` or of the first request shows W21 with
+        no button. Each tap makes at most two result calls, and the calls are
+        not polled. No text is new: each state shows a text that the plan
+        already holds, and the button's label is "Try again".
+     2. **A lost answer at a removal's list or choice has its own text
+        (2026-12-03T15:00:30Z).** It is new row W25: no request that makes a
+        change was sent there, so the text carries no warning. A refusal at
+        these two steps still shows W12. The text is "The service didn't
+        answer. Check your connection and open the link again.", and it has no
+        detail behind the info symbol.
+     3. **Four points of open point 26, for now (2026-12-03T15:09:21Z).**
+        (a) What the first copy holds is fixed by slice E. Until then the
+        installer's step seals test content, bytes that hold no key material,
+        and never the install's key file. (b) The service's capability report
+        is its own pull request, row D7e, on a protected route of the internal
+        listener. (c) The installer's step sits right after the step that
+        deploys the page. (d) "No, cancel" at I2 ends the enrollment with a
+        clear message, and the person runs the step again.
+     4. **Five details of open point 26, by the stricter option
+        (2026-12-03T15:09:21Z).** The signal's token and its variable's name
+        sit in one shared place that D11 and D12 both read. The installer
+        reaches the cluster through a port-forward on the local address, which
+        one step opens and closes. Case 42's warning shows once on the final
+        screen and never blocks. The installer's screens get a test runner. The
+        one-time code reaches I1 through its own route, never the run's event
+        stream.
+
+     The decision changes item 4 of decision 150, decisions 111, 124 and 144,
+     and the rule for a restart message. It changes the rows A2, R1, I2 and I3
+     of "The administrator's path" and the introduction to its first enrollment.
+     It changes the rows W12, W16 and W21 of
+     "When something goes wrong" and adds the row W25. It changes the rows A2,
+     A3 and W-screens of "What feeds each screen". It changes the sentence about
+     the secret in "Copy design (G3)" and the test beside it, and the sentence
+     about the token in "Launcher capability signal (G8)". It changes the bullet
+     on the service's report in "Releases and launchers", case 45, and the row
+     of slice E in "Slices". It changes rows D8a, D11 and D12 of "Pull
+     requests", and it adds the row D7e to both tables. It changes the count of
+     pull requests. It settles open points 26 and 27, and it adds open points
+     30 and 31.
 
 ## How an administrator approves an operation
 
@@ -1282,14 +1355,15 @@ fingerprints differ (decision 118).
 The first passkey is made at install, with the installer's screen and an
 8-character code ("First enrollment (decision 98)"). The installer's web
 interface shows the QR code of the link (decision 128). D11, which builds the
-installer's screens, isn't built.
+installer's screens, isn't built. Its step runs right after the step that
+deploys the page (decision 152).
 
 | Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
 |---|---|---|---|---|---|
 | I1. The installer shows the first enrollment | "Scan this code with your device, then enter the code shown here. The code appears only here." The QR code, the page's address and the 8-character code | Scan with the new device | "Waiting for a passkey on your device. This session ends in 10 minutes." | P1 on the device. I2 once the device is ready | W2 |
 | P1. Enter the code (page, new device) | "Enter the code that the installer shows." | Type the 8 characters and tap "Continue" | None. The page sends nothing at "Continue" | N1 | None |
-| I2. Compare and confirm (installer) | "Does your device show these 16 characters?" | Answer "Yes, they match" or "No, cancel" | "Confirming." | I3 | W9, W12, W16 |
-| I3. Done (installer) | "The first passkey is enrolled." | None | None | None | None |
+| I2. Compare and confirm (installer) | "Does your device show these 16 characters?" | Answer "Yes, they match" or "No, cancel". "No, cancel" ends the enrollment with a clear message, and the person runs the step again (decision 152) | "Confirming." | I3 | W9, W12, W16 |
+| I3. Done (installer) | "The first passkey is enrolled." The second-passkey warning of case 42 shows here once, if it applies, and never blocks (decision 152) | None | None | None | None |
 
 After a refused first request, W3 shows with a button, "Type the code again"
 (decision 150). The button opens P1, and the name that the person typed stays and
@@ -1336,7 +1410,7 @@ when the call passes its checks and the registry holds the credential.
 | Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
 |---|---|---|---|---|---|
 | A1. Wait and compare | "Check that the new device shows these 16 characters: ABCD EFGH JKLM NPQR." Before the 16 characters show: "Waiting for the new passkey's details. Keep this page open." Behind the info symbol: "They appear after the new device finishes its steps." After 60 seconds without them: "Still waiting. Keep this page open, or open the link again from the console." Behind the info symbol: "The new device may not have finished, this link may be for a different step, or the session may have ended." | Tap "They match" or "They differ, cancel" | The page asks for the details again every 5 seconds until it has them, and keeps them once it has them ("Copy design (G3)", "The fingerprint at a later enrollment") | A2 | W2, W9, W10, W11, W12, W20 |
-| A2. Approve | "The next prompt asks for your fingerprint, face, or PIN to approve the new passkey." | Tap "Approve" | "Adding the new passkey. Keep this page open." | A3 | W11, W12, W16, W20, W21, W23 |
+| A2. Approve | "The next prompt asks for your fingerprint, face, or PIN to approve the new passkey." | Tap "Approve" | "Adding the new passkey. Keep this page open." After a lost answer of the last request, W21 shows with the button "Try again" (decision 152) | A3 | W2, W11, W12, W16, W20, W21, W23 |
 | A3. Done | "The new passkey was added. It can approve from now on." The second-passkey warning if it applies, and nothing else | None | None | None | None |
 
 **A refusal at A1 can't be told apart.** The merged service refuses the approving
@@ -1362,7 +1436,7 @@ The removal's list and its screens keep their cases (decision 113; cases 46 to
 
 | Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
 |---|---|---|---|---|---|
-| R1. The list | "These passkeys are enrolled. Choose the one to remove." Each entry shows its label and its date. The list holds every enrolled passkey. An entry without a label or a date doesn't draw (decision 147 item 4) | Tap one entry | "Loading the passkeys." | R2 | W2, W13 |
+| R1. The list | "These passkeys are enrolled. Choose the one to remove." Each entry shows its label and its date. The list holds every enrolled passkey. An entry without a label or a date doesn't draw (decision 147 item 4) | Tap one entry | "Loading the passkeys." | R2 | W2, W12, W13, W25 |
 | R2. Remove | "Remove Anna's iPad, added 12 Nov 2026? It can no longer approve anything. Removing it doesn't change the recovery keys, and the next prompt asks for your fingerprint, face, or PIN." Behind the info symbol: "If it approved a new device or an operation, it has seen the recovery keys, and removing it doesn't change them." If the list held exactly two passkeys, the second-passkey warning shows under this sentence, before the action. The list holds no approval history, so the screen doesn't say whether it has | Tap "Remove" | "Removing the passkey. Keep this page open." | "The passkey was removed." and nothing under it | W11, W12, W13, W16, W18 |
 
 R2's sentence about the recovery keys rests on decision 81, which says that a
@@ -1421,7 +1495,8 @@ clock show no reference, and no reference comes from an answer of the service.
 
 **The rule for a restart message.** A message tells the person to start again,
 or to cancel and start again, only where the page holds an answer from the
-server that nothing was changed. Some texts show after
+server that nothing was changed, or where the only requests sent were a read
+and a `begin`, which change nothing (W25). Some texts show after
 a request that makes a change was sent, by this page or by another screen or
 device, while the page holds no answer about that change's outcome. Such a text
 tells the person in its visible line not to start a new session until the
@@ -1453,19 +1528,20 @@ change, and the table keeps it.
 | W9 | The 16 characters differ [decision 109, case 32] | "Cancel on the other device too, and don't confirm there. Don't start a new session until you know the result." Behind the info symbol: "Someone else may have made a passkey." | Cancel on every screen |
 | W10 | The page's own check finds a binding that doesn't match [case 34]. The check stopped the page before it sent anything, and no answer says that no other screen or device sent the change | "The details from the service don't match what the new device made. Cancel here, and don't start a new session until you know the result." Behind the info symbol: "Another screen or device may already have sent the change." | Cancel here. Don't start a new session for the same change while its outcome may be unknown |
 | W11 | The device returned no passkey. The device gives the same result when it has no passkey for the address and when the administrator cancels, so the page can't tell which ["How an administrator approves an operation"]. "Try again" is the same step on the same screen | In a removal: "The prompt returned no passkey. Try again, or use a device that has a passkey for dmf-ab12.local." Behind the info symbol: "Using a device that has one keeps you from enrolling again by mistake." On the approving device at a later enrollment: "The prompt returned no passkey. Try again, or use a device that has a passkey for dmf-ab12.local." Behind the info symbol: "Using a device that has one keeps you from enrolling again by mistake. On the console, 'Use another device to approve' shows a code for such a device." (decision 127) | Try again, or use a device that has a passkey |
-| W12 | A step of a change is refused, and the page has no evidence of its own for the cause. The cause may be an ended session or a link meant for a different step. It may also be a failed check, a list of passkeys that changed, or a record that the audit owner refused. The bind step on N2 is one of the refused steps ["Limits and the uniform refusal (G4)", "Transaction protocol (G1)", "A definite refusal and an unknown outcome", case 24, case 67] | At an approval step, and at the last request of an approval: "The service refused this step. Don't start a new session until you know the result." Behind the info symbol: "The session may have ended, the link may be for a different step, or the passkeys may have changed. If this repeats, ask the person who runs the installation." At N2: "The service refused this step. Don't start a new session until you know the result." Behind the info symbol: "The session may have ended, the link may be for a different step, or the passkeys may have changed. If this repeats, ask the person who runs the installation. You can remove the unused passkey in the device's passkey settings." In a removal: "The service refused this step. Don't start a new session until you know the result." Behind the info symbol: "A passkey can't remove itself, so if you chose this device's own passkey, use another device. If this repeats, ask the person who runs the installation." | Don't start a new session for the same change while its outcome may be unknown. If another screen says the change hasn't finished, follow its text |
+| W12 | A step of a change is refused, and the page has no evidence of its own for the cause. The cause may be an ended session or a link meant for a different step. It may also be a failed check, a list of passkeys that changed, or a record that the audit owner refused. The bind step on N2 is one of the refused steps. A refusal of the result call that "Try again" makes at A2 also gets W12 ["Limits and the uniform refusal (G4)", "Transaction protocol (G1)", "A definite refusal and an unknown outcome", case 24, case 67]. A lost answer at a removal's list or choice is no refusal and gets W25 | At an approval step, and at the last request of an approval: "The service refused this step. Don't start a new session until you know the result." Behind the info symbol: "The session may have ended, the link may be for a different step, or the passkeys may have changed. If this repeats, ask the person who runs the installation." At N2: "The service refused this step. Don't start a new session until you know the result." Behind the info symbol: "The session may have ended, the link may be for a different step, or the passkeys may have changed. If this repeats, ask the person who runs the installation. You can remove the unused passkey in the device's passkey settings." In a removal: "The service refused this step. Don't start a new session until you know the result." Behind the info symbol: "A passkey can't remove itself, so if you chose this device's own passkey, use another device. If this repeats, ask the person who runs the installation." | Don't start a new session for the same change while its outcome may be unknown. If another screen says the change hasn't finished, follow its text |
 | W13 | The page's own list holds one passkey [decision 113, cases 21 and 22]. The page offers no entry to remove, so no refusal is needed. The page can't know before the approval which passkey the device will use, so a removal of the approving passkey itself is refused and gets W12 | "The last passkey can't be removed. Add a passkey first." | Add a passkey |
 | W14 | The second-passkey warning [case 42, "The second-passkey warning"] | See the rules below | The warning never blocks anything |
 | W15 | The device doesn't trust the address ("Trusting the certificate authority") | Nothing: the page doesn't load, and the browser shows its own warning. Screens T1 and T2 say what to do | Do the trust step |
-| W16 | The audit owner gives any answer other than `written` or `refused`, or none, so the outcome is unknown. The service keeps the change pending, sends it again, and starts no other passkey change until the owner answers `written` or `refused` ["Transaction protocol (G1)", "A definite refusal and an unknown outcome"] | "This change hasn't finished yet. Keep this screen open and tap 'Try again', and don't start a new session until you know the result." Behind the info symbol: "It may still finish, and you can't add or remove another passkey until it does. If it still hasn't finished, ask the person who runs the installation before you start anything new." | Try again on the same screen. Don't start a new session for the same change |
+| W16 | The audit owner gives any answer other than `written` or `refused`, or none, so the outcome is unknown. The service keeps the change pending, sends it again, and starts no other passkey change until the owner answers `written` or `refused` ["Transaction protocol (G1)", "A definite refusal and an unknown outcome"]. A removal shows W16 for this answer, and A2 shows it after the second request, with "Try again" (decision 152) | "This change hasn't finished yet. Keep this screen open and tap 'Try again', and don't start a new session until you know the result." Behind the info symbol: "It may still finish, and you can't add or remove another passkey until it does. If it still hasn't finished, ask the person who runs the installation before you start anything new." | Try again on the same screen. Don't start a new session for the same change |
 | W17 | At a later enrollment, the browser's create call on N1 rejects with the error that the browser's specification gives when a credential in the excluded list matches (decision 134). The page knows only that the browser refused for the list, from that error. It doesn't know which device or store holds the passkey. Any other error gets the rows above ("Device test, 2026-12-01"; cases 73 to 75) | "The browser didn't make a second passkey for dmf-ab12.local. Don't try again with the same password manager." Behind the info symbol: "The browser refuses when the password manager that the prompt used already holds an enrolled passkey for this address." | None on this screen. The page doesn't tell the person to try again |
 | W18 | The page's own check of the service's message fails on the confirm step of a removal, before any prompt (the check of purpose, entry, host, session and empty recipient). The page stopped before it asked for a passkey and sent nothing more | "This page didn't remove the passkey." | None. The page offers no action |
 | W19 | At N1, the register `begin` answered `in-use`, so the name is the same as an enrolled passkey's name (decision 147). The page stopped before it asked the browser for a passkey | "A passkey with this name is already enrolled. Choose another name." Behind the info symbol: "Capital letters and extra spaces don't make a name different." | Change the name and tap "Make passkey" again |
 | W20 | One of the page's own checks of the service's values fails: the register offer, the excluded list of decision 134, or the `released` or `done` answer of an approval. On the screens of an enrollment, an error in the page's own work that is neither a refusal nor a failure that another row names gets this text too. The page can't tell what went wrong, and no answer says whether another screen sent a change. N1 shows it for the register offer and the excluded list, and A2 for the two answers. N1b, N2 and A1 show it for an error in the page's own work | "Something went wrong, so this page stopped. Don't start a new session until you know the result." Behind the info symbol: "The page stopped to be safe. If this repeats, ask the person who runs the installation." | Don't start a new session for the same change while its outcome may be unknown. If this repeats, ask the person who runs the installation |
-| W21 | A request of an enrollment gets no answer from the service, for example when the connection is lost. The page can't tell whether the step worked. N1, N2 and A2 show it. A removal shows W12 or W16, and A1 asks again | "The service didn't answer. Don't start a new session until you know the result." Behind the info symbol: "This step may or may not have worked. Check your connection." The page shows no button (the operator's answer: a button is optional future work) | Check the connection. Don't start a new session for the same change while its outcome may be unknown |
+| W21 | A request of an enrollment gets no answer from the service, for example when the connection is lost. The page can't tell whether the step worked. N1, N2 and A2 show it. A removal shows W25 for a lost answer of its list or choice and W16 for its last request, and A1 asks again | "The service didn't answer. Don't start a new session until you know the result." Behind the info symbol: "This step may or may not have worked. Check your connection." The page shows no button, except at A2 after the second request, where "Try again" shows (decision 152) | Check the connection. Don't start a new session for the same change while its outcome may be unknown |
 | W22 | The person denies or ignores the passkey prompt, or it times out: the browser's `NotAllowedError` after the first second. N1, N1b and N2 show it. At A2 and in a removal the same case is W11 | "You canceled the prompt, or it timed out. Try again." | Try again |
 | W23 | The passkey call fails for a reason the page doesn't name. A cancel, a time-out and a fast failure have their own texts. N1, N1b, N2 and A2 show it. In a removal the same case is W11 | "The passkey step failed. Try again, or use another device." | Try again, or use another device |
 | W24 | The typed name breaks the rule of the label (decisions 142 and 143), and the page stops before any request. N1 shows it | "Use 1 to 40 characters: A to Z, digits, and spaces." Behind the info symbol: "Also allowed: , ' . - The name starts with a letter or a digit." | Change the name and tap "Make passkey" again |
+| W25 | A removal's list or choice gets no answer from the service, for example when the connection is lost. The list call is a read, and the choice call is a `begin` that builds a message, so no request that makes a change was sent. R1 shows it [decision 152] | "The service didn't answer. Check your connection and open the link again." | Check the connection and open the link again |
 
 Row W1 is withdrawn (decision 149).
 
@@ -1510,12 +1586,12 @@ builds one (decision 149).
 | I2 | The installer, from its own calls to the internal listener |
 | I3 | The answer that confirms the record |
 | A1 | `credential`, which returns the new passkey's stored values once the new device's confirm step has passed. Before then it gets the uniform refusal |
-| A2 | `begin` of the enroll-approve step, then the first request of `finish` (the approver's own stored values and the one-time secret), then the second request |
-| A3 | The answer of the second request of `finish` |
+| A2 | `begin` of the enroll-approve step, then the first request of `finish` (the approver's own stored values and the one-time secret), then the second request. After a lost answer of the second request, or an answer that says the change hasn't finished, the result call of decision 124 with the new passkey's credential ID |
+| A3 | The answer of the second request of `finish`, or the result call's `done` after "Try again" |
 | R1 | Decision 113's answer: the removal session's first `begin`, which names no credential |
 | R2 | `begin` of the remove-approve step, which names the credential. The words are the page's own. "The passkey was removed." comes from the answer of `finish` that says the change is written |
 | S | No route. A link names a session, and no answer says what kind it is until a step runs. The page asks the person |
-| W-screens | The page's own state and its own result from the device, except W19, which comes from the register `begin`'s `in-use` answer (decision 147). W20 comes from the page's own check of the service's values, or from an error in the page's own work that no other row names. W21 comes from a request that gets no answer. The reference of a row that shows one is the key of the page's own check, and no answer feeds it. No refusal names a reason (G4). The `in-use` answer is a `200` and is no refusal. W12's pointer to the list is backed by R1 inside a removal session. W17 is fed by the page's own result from the browser, and no answer of the server feeds it. The removal's list of passkeys, with label and date, is shown only inside a removal session. Decision 134's excluded list holds IDs only and is for the browser, and the page shows none of it. A way to see the enrolled passkeys outside a removal session, or to learn an earlier try's result, is no route (open point 11). W16 is fed by the answer that says the change hasn't completed ("Transaction protocol (G1)", "Commit") |
+| W-screens | The page's own state and its own result from the device, except W19, which comes from the register `begin`'s `in-use` answer (decision 147). W20 comes from the page's own check of the service's values, or from an error in the page's own work that no other row names. W21 comes from a request that gets no answer, and W25 from such a request at a removal's list or choice. The reference of a row that shows one is the key of the page's own check, and no answer feeds it. No refusal names a reason (G4). The `in-use` answer is a `200` and is no refusal. W12's pointer to the list is backed by R1 inside a removal session. W17 is fed by the page's own result from the browser, and no answer of the server feeds it. The removal's list of passkeys, with label and date, is shown only inside a removal session. Decision 134's excluded list holds IDs only and is for the browser, and the page shows none of it. A way to see the enrolled passkeys outside a removal session, or to learn an earlier try's result, is no route (open point 11). W16 is fed by the answer that says the change hasn't completed ("Transaction protocol (G1)", "Commit") |
 
 ### Requirements from the sitting
 
@@ -1837,7 +1913,7 @@ off until the slices it depends on are in.
 | C. Modes, name, and CA | Done: dmfdeploy/dmf-env#43, dmfdeploy/dmf-init#56, dmfdeploy/dmf-infra#155 and #156, dmfdeploy/dmf-cms#221, merged 2026-11-18. Four parts in five pull requests (C3 has two) in order, listed below the table. In both modes the install gets one CA, made on the workstation and shared by the console and the page. The CA lasts 730 days (two years). The page detects the Chromium certificate error and shows the guided CA install with a QR code. The cluster's own self-signed CA is replaced for new installs only. | A fresh install in each mode serves a valid certificate under the right name; in LAN mode the fingerprint matches in both places and one CA install covers the console and the page. | The address-change device test (decision 61) |
 | B. Executor identity and catalogue | Seven steps, B0 to B6, listed below the table. They take ten pull requests: B0 to B2 are one each in dmf-infra, and B3 to B5 take seven more in the merge order below (four in dmf-infra, two in dmf-env, one in dmf-init). B6, the dry run, has no pull request. The steps build the executor's identity with no workload, the catalogue and its pinned policies, the standing revoker, the identity verifier, the install path, and a dry run against the fake OpenBao. The ADR-0051 amendment is accepted on #907, and the ADR text is in dmfdeploy/dmfdeploy#944. The steps ship in the seven-step merge order of 2026-11-19, described below the list. All of slice B merged by 2026-11-22. | The executor alone can't finish a root token request. After the install, no path to a root token outside the executor remains in dmf-infra or dmf-env. Drift is refused before the mint; recovery works after a crash at each step; the scan revokes an unrecorded root token, doesn't race an in-flight mint, and a token left by a crash lives 6 minutes at most. | None. It no longer waits for the amendment |
 | D. Page, session, and enrollment | In dmf-init: the public tier, and the slim second build target of decision 73 that the approval service runs from. Sessions are single use and bound to one catalogue entry and its parameters. WebAuthn uses user verification and the relying party ID. The page shows the short code and the catalogue text. Enrollment and removal need an enrolled passkey. The encrypted copy is released only after a verified assertion (decision 42). Rate limits, and a 404 when nothing is pending. The record's `install` event moves to slice E (decision 97). It starts with a fixture credential and a fixture copy, so it doesn't wait for WP6. The real encrypted copy then follows the WP6 sandbox design in the operator unseal plan: a key pair from the PRF output, and the enrolled device makes the new copy. | WP5's negative tests; the rate-limit and 404 tests; an enrollment that another LAN device can't take over; a console session that can't add or remove a passkey; a compromised-console test in which the page shows the real operation. | A, B (the catalogue), C. The real encrypted copy depends on the WP6 key-pair device test (decision 37) |
-| E. Executor run | In dmf-init: the executor tier, with login, the per-session key, generate-root with the recovery keys, the recorded accessor, the drift checks, the scoped mint, the revokes, and the audit lines. | WP5's sandbox-lane run and its injected-failure tests; the public tier's server side never holds the recovery keys in clear; the page refuses an executor key that isn't signed by the executor. | A, B, D |
+| E. Executor run | In dmf-init: the executor tier, with login, the per-session key, generate-root with the recovery keys, the recorded accessor, the drift checks, the scoped mint, the revokes, and the audit lines. It fixes what the first copy holds (decision 152). | WP5's sandbox-lane run and its injected-failure tests; the public tier's server side never holds the recovery keys in clear; the page refuses an executor key that isn't signed by the executor. | A, B, D |
 
 The order is A first, then B, and C once the device tests of decision 61 pass, then D and E. Slice B no longer waits for the ADR-0051 amendment.
 
@@ -2046,17 +2122,18 @@ explicit operator step, placed after the last code it must contain.
 | D7b | dmf-init | The removal session's listing step and the label and the date of each passkey (decisions 113 and 114): the list in the answer of the first `begin`, and the label and date in the registry and in an enrollment's messages | No caller until D8's page | D7, D7a |
 | D7c | dmf-init | The result call (decision 124): the retained session and its one call, kept until the session's original expiry, with the page's static files served until then (decision 135), and open to any holder of the link who names the credential, when the call passes its checks (decision 136) | No caller until D8's rebuild | D7 |
 | D7d | dmf-init | The excluded list of a later enrollment (decision 134): the credential IDs of the registry, and nothing else from it, in the answer of the register step's `begin` that passes its checks. A first enrollment's answer to such a call holds none | No caller until D8's rebuild passes the list to the browser | D7, D7b |
+| D7e | dmf-init | The service's capability report: a version and a capability list on a protected route of the internal listener (decision 152) | No caller until D11's part 2 and D12 | D6 |
 | D8 | dmf-init | The copy format and the page. The label field and the removal view come after D7b | Operation approvals stay unreachable | D4, D6, D7, D7a. The label field and the removal view also D7b. The page's rebuild reads the screen names of decision 133. Its part of the excluded list (decision 134) and W17 also D7d |
-| D8a | dmf-init | The page's texts (decision 150): the keyed table of English texts, the info symbol, the final texts, the texts that depend on the screen, the lost answer's own case, the reference of a page's own stop and "Type the code again". It takes four pull requests | No new screen. The unknown outcome at A2 (open point 27) stays unbuilt | D8 |
+| D8a | dmf-init | The page's texts (decision 150): the keyed table of English texts, the info symbol, the final texts, the texts that depend on the screen, the lost answer's own case, the reference of a page's own stop, "Type the code again", "Try again" at A2 after a lost answer, and the removal's own text for a lost answer at its list or choice (decision 152). It takes five pull requests | No new screen | D8 |
 | D9 | dmf-cms | Session start for a second enrollment and a removal | Hidden until a value says the service exists | D6 |
 | D9a | dmf-cms | The card's second QR code for an approving device, the "Continue on this device" control and the link builder's screen name (decisions 123 and 127) | Hidden until a value says the service exists, as D9 | D9 and decisions 123 and 133 |
 | D10 | dmf-infra | The deployment at zero replicas. Its second part builds nothing before its first check, that the cluster's ingress controller can route by the name in the TLS hello and pass the stream through ("Exposure record (G12)") | Zero replicas, no capability line | R1 |
 | D10a | dmf-infra | A limit per client address on the page's route (decision 137), and the announcement's address in every ingress mode, read when the installer runs, with a wait for the Service's address and a stop with a clear message when none appears, and with the refusal of the mode that publishes only node ports in the LAN lane (decisions 138 and 151) | Zero replicas and no switch, as D10 leaves them | D10, whose second part is merged |
-| D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability, in three parts. Part 1a is the seal of the first copy in Python. Part 1b is the encrypting side's checks, the installer's client for the three routes of D7 and the link builder. Part 2 is the screens I1 to I3 with the step, the skip, the signal and the pause (decision 148) | Skips with a notice while the checkout lacks `approval-page` | D7 and D8. The installer's link carries the screen name of decisions 123 and 133 |
-| D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, D10a, D7a, D7c, D7d, D8's rebuild that calls the result route and passes the excluded list, D9a, R1, R2, C1 |
+| D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability, in three parts. Part 1a is the seal of the first copy in Python. Part 1b is the encrypting side's checks, the installer's client for the three routes of D7 and the link builder. Part 2 is the screens I1 to I3 with the step, the skip, the signal and the pause, and a test runner for the screens (decisions 148 and 152) | Skips with a notice while the checkout lacks `approval-page` | D7, D7e and D8. The installer's link carries the screen name of decisions 123 and 133 |
+| D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, D10a, D7a, D7c, D7d, D7e, D8's rebuild that calls the result route and passes the excluded list, D9a, R1, R2, C1 |
 
-Twenty-four pull requests: nineteen in dmf-init, two in dmf-cms and three in dmf-infra.
-D11 takes three of them (decision 148). D8a takes four of them (decision 150).
+Twenty-six pull requests: twenty-one in dmf-init, two in dmf-cms and three in dmf-infra.
+D11 takes three of them (decision 148). D8a takes five of them (decisions 150 and 152).
 D2 stands alone because it waits for its own contract (G7). D4 and D7 stay
 apart because a reviewer reads the verifier and the takeover and transaction
 work line by line. D7a stays apart because it amends D7's finish of a later enrollment, and D8's
@@ -2087,6 +2164,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D7b | [G1](#transaction-protocol-g1), [G11](#purpose-semantics-g11) | Rows 46 to 54 and 82, with rows 4, 21, 22, 24 and 37 | 3 and 3; 200 and 300 | None until D8's page calls it |
 | D7c | [G4](#limits-and-the-uniform-refusal-g4), [G1](#transaction-protocol-g1) | Row 68, with rows 2, 3 and 15 | Not estimated | None until D8's rebuild calls it |
 | D7d | [G1](#transaction-protocol-g1), [G4](#limits-and-the-uniform-refusal-g4) | Rows 73 and 52, with rows 46 and 68 | Not estimated | None until D8's rebuild passes the list to the browser |
+| D7e | [G8](#launcher-capability-signal-g8) | Not estimated: the report is read only with the internal listener's access, and a caller without it gets a refusal | Not estimated | None until D11's part 2 and D12 |
 | D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows, including rows 66, 67, 69, 71, 72, 74 and 75; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); rows 52 and 53 for the label field; row 77; rows 78, 80, 83 and 84; the removal view, after D7b; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D8a | None | Page tests for each text, for the info symbol and for the keyed table | estimate: 14 and 8; 600 and 920 | The page only |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only; the console shows no recommendation | 4 and 3; 250 and 200 | None |
@@ -2108,7 +2186,8 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
   D12 activates that image, so R1 holds D7c, D7d and D8's rebuild, and decision 124's
   result route and decision 134's excluded list are in the activated image.
 - **Activation gates on what runs.** The service reports a version and a
-  capability list on the internal listener. D12's install step asserts it, and
+  capability list on a protected route of the internal listener, which row D7e
+  builds (decision 152). D12's install step asserts it, and
   asserts that the deployed console's image tag equals the pin, so a stale pin
   fails the install.
 - **The console.** dmf-infra takes the console's image tag from `cms_image_tag`,
@@ -3201,8 +3280,12 @@ the PRF output of that assertion and makes the new copy from it. The second
 request posts the new copy with no assertion and with the secret, into the
 enrollment's transaction (G1). The service compares the secret in constant time
 and accepts it once, so another holder of the session link can't post a copy of
-its own between the two requests. The page keeps the secret in memory only, as
-it keeps the PRF output. The service still checks the registry version under the state lock
+its own between the two requests. The one exception is the retry of an unknown
+commit, which takes the same secret and nothing new ("A definite refusal and an
+unknown outcome"). The page keeps the secret and the sealed new copy in memory
+only, until the result is known and at most for the session's 10 minutes, and it
+wipes the opened keys as soon as it has sealed the new copy (decision 152). The
+service still checks the registry version under the state lock
 (case 24), and it checks the layout and the length of the copy and nothing else
 about it. It refuses the second request unless the first released a copy to this
 session. It also refuses it after the session expires, from another session, and
@@ -3240,7 +3323,7 @@ against a changed registry version. A replay of the first request is refused
 - **The one-time secret:** a second request from another holder of the session
   link, without the secret or with a wrong one, is refused, the registry doesn't
   change, and the enrolled device's own second request still succeeds. A second
-  use of the secret is refused. A log capture over a full later enrollment never
+  use of the secret is refused, except the retry of an unknown commit, which takes the same secret and nothing new. A log capture over a full later enrollment never
   holds the secret (case 45).
 - **Altered ciphertext:** a flipped bit in the version, `enc`, the ciphertext or
   the tag, a truncated copy, an extended copy and a copy under another
@@ -3801,8 +3884,8 @@ open points 13 to 15):
   malformed.
 
 The plan doesn't fix the token's spelling or the variable's name. D11 and D12
-fix them, and they stay one shared value that the launcher and the role both
-use.
+fix them, and they stay one shared value, held in one place that the launcher
+and the role both read (decision 152).
 
 **Tests.** The plan names three: signal present, absent and malformed ("Design
 records", row G8). Cases 55 to 59 hold them, with the pull request that proves
@@ -4252,7 +4335,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 42 | The warning shows for one passkey, for unknowns only, and for two passkeys in one claimed group. It clears for two explicitly claimed groups. The install still completes | D8, D11 |
 | 43 | The console shows nothing while its value is off. Session start sends an entry name only. After D12, a second enrollment and a removal work through the deployed console | D9, D12 |
 | 44 | A later enrollment's `finish` takes two requests. The first, with a verified assertion and no copy, gets the approver's own copy, and no earlier call returns one. The second posts the new copy with no assertion and commits. A second request with no released copy, after expiry, from another session, or against a changed registry version is refused, and a replay of the first request is refused | D7a |
-| 45 | Between the two requests, another holder of the session link sends the second request without the one-time secret or with a wrong one: refused, the registry doesn't change, and the enrolled device's own second request still succeeds. A second use of the secret is refused. The secret never reaches a URL, a log or storage | D7a |
+| 45 | Between the two requests, another holder of the session link sends the second request without the one-time secret or with a wrong one: refused, the registry doesn't change, and the enrolled device's own second request still succeeds. A second use of the secret is refused, except the retry of an unknown commit, which takes the same secret and nothing new and sends the same entry again. The secret never reaches a URL, a log or storage | D7a |
 | 46 | The removal's list, with label and date, goes only to a live removal session. A later enrollment's excluded list (case 73) isn't this list. A first enrollment, a later enrollment, an operation session and a bootstrap record that ask for it get the uniform refusal and no list. So does an unknown, expired or used session (cases 3 and 15) | D7b |
 | 47 | A list read at one registry version, and a registry that changes before the removal commits: the removal is refused and the registry doesn't change (G1 step 1, case 24) | D7b |
 | 48 | Two removals started from the same list of two passkeys: one commits, the other is refused, and one passkey remains (G1, "Two simultaneous removals") | D7b |
@@ -4754,13 +4837,14 @@ Slice A is dmfdeploy/dmf-init#55.
        travel in the run's event stream. What stays open is the route that
        carries it to the screen.
 
-    The plan adds no decision and no case row here. Open.
+    Settled by decision 152: points 1, 3, 4 and 6 for now, and points 2, 5, 7, 8
+    and 9 by the stricter option. The plan adds no case row here.
 
 27. **The unknown outcome on the approving device's approval screen**
     (2026-12-03). The plan lists W16 in A2's "Wrong" cell, and the page has no
-    step that shows it. Settled by decision 149: a later round builds it, after
-    the round for the page's texts, with a facts step first. It isn't built,
-    and no row of "Pull requests" holds it.
+    step that shows it. Decision 149 put its build after the round for the
+    page's texts. Settled by decision 152: A2 offers "Try again" after a lost
+    answer of its last request, and row D8a holds the pull request.
 
 28. **What the page offers after a refused first request at a first
     enrollment** (2026-12-03). The page stays on N1 and shows W3, and the
@@ -4778,3 +4862,16 @@ Slice A is dmfdeploy/dmf-init#55.
     the phrase goes. Decision 151 records the wait. The place isn't designed:
     the issue's first questions are the cheapest true place and whether the
     finer reasons of the passkey checks reach the service's record. Open.
+
+30. **How an install made before slice E gets a real first copy** (2026-12-03).
+    Decision 152 item 3 lets the installer's step seal test content until
+    slice E fixes what the first copy holds. Every later copy of such an install
+    is made from that content. The options: slice E replaces the copies of an
+    install that exists, or such an install is made again. Slice E's plan
+    answers it. Open.
+
+31. **A lost answer of an earlier request at A2** (2026-12-03). Decision 152
+    item 1 gives "Try again" to the last request only. A lost answer of the
+    `begin`, of the second read of `credential` or of the first request still
+    shows W21 with no button. Whether the page can say more there, or offer a
+    way on, is open. The plan adds no decision and no case row here. Open.
