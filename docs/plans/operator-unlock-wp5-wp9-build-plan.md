@@ -4521,11 +4521,12 @@ Slice A is dmfdeploy/dmf-init#55.
     the plan leaves the points below open. Each names the options that the
     plan's words allow.
 
-    1. **What the first copy holds.** "Copy design (G3)" says that the copy is
-       "the recovery keys", and it fixes the container and not the content.
-       Today the install holds an unseal key and a root token in a key file of
-       its data folder. The options: the seal takes a caller's bytes and the
-       content is decided later; the seal takes that file's content; or the
+    1. **What the first copy holds.** "Copy design (G3)" begins: "The copy is
+       the recovery keys, encrypted to one passkey's key." What stays open is
+       which bytes stand for the recovery keys, and where the installer reads
+       them. Today the install holds an unseal key and a root token in a key
+       file of its data folder. The options: the seal takes a caller's bytes and
+       the content is decided later; the seal takes that file's content; or the
        content waits for slice E.
     2. **The signal's token and the variable's name,** and where D11 and D12
        record the one shared value. Open point 14 and "Launcher capability
@@ -4535,15 +4536,16 @@ Slice A is dmfdeploy/dmf-init#55.
        "Releases and launchers" says that the service reports a version and a
        capability list on the internal listener, and no row builds it. The
        options for the route: a protected route on the internal listener, or
-       fields on `/healthz`. The internal listener answers `/healthz` without a
-       token (case 17).
+       fields on `/healthz`. Case 17 has `/healthz` return a fixed `200`, so
+       the second option changes that case. Case 63 says that `/healthz` may
+       answer without a token.
     4. **Where the step sits in the install,** and which playbook deploys the
        page. The plan doesn't name that playbook. The options: after the
        step that deploys the page, next to the pause for the first passkey, or
        at the position of the first-passkey pause that the install has today.
     5. **How the installer reaches the cluster:** where `kubectl` runs, which
        kubeconfig it uses, and who closes the port-forward. Decision 131 fixes
-       only that the installer has no NetworkPolicy.
+       that the installer has no NetworkPolicy, and none of these three.
     6. **What "No, cancel" at I2 does.** The options: the record expires and
        the step makes a new one, or the enrollment ends. D7 has no cancel
        route.
@@ -4552,9 +4554,10 @@ Slice A is dmfdeploy/dmf-init#55.
     8. **Whether I1 to I3 get a test runner for the frontend.** The frontend
        has no test runner today. The options: part 2 adds one, or the screens
        rest on the type check and the device tests.
-    9. **How the one-time code reaches I1.** The options: through the run's
-       event stream, or by its own route. "Bootstrap confidentiality (G9)",
+    9. **How the one-time code reaches I1.** "Bootstrap confidentiality (G9)",
        item 3, lets only the enrollment screen hold the code and lets no
-       output that the installer stores or streams hold it.
+       output that the installer stores or streams hold it. So the code doesn't
+       travel in the run's event stream. What stays open is the route that
+       carries it to the screen.
 
     The plan adds no decision and no case row here. Open.
