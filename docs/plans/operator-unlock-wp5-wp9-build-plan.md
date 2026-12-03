@@ -1096,7 +1096,7 @@ The operator answered four open items. Numbering continues from decision 151.
      about the token in "Launcher capability signal (G8)". It changes the bullet
      on the service's report in "Releases and launchers", case 45, and the row
      of slice E in "Slices". It changes rows D8a, D11 and D12 of "Pull
-     requests", and it adds the row D7e to both tables. It changes the count of
+     requests" and it adds the row D7e to both tables. It changes the count of
      pull requests. It settles open points 26 and 27, and it adds open points
      30 and 31.
 
