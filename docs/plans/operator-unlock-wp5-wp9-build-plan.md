@@ -957,7 +957,7 @@ from decision 149.
         the removal list keeps its form "12 Nov 2026" (2026-12-03T10:01:42Z).
      4. **Seven rows change in meaning as well as in words.** A lost answer shows
         its own text and no longer "Nothing was added" (2026-12-03T08:44:31Z),
-        and it has no button, except at A2 after the last request (decision 152)
+        and it has no button, except at A2 after the last request or its result call (decision 152)
         (2026-12-03T08:46:38Z). The four checks of the
         service's values that showed one text share one short text
         (2026-12-03T08:59:54Z). A refusal drops the aside "and the service
@@ -1052,9 +1052,10 @@ The operator answered four open items. Numbering continues from decision 151.
         the last request, because "not yet" is also what the service answers
         while a change is unknown, so the page doesn't claim that the passkey
         wasn't added. The page keeps the secret and the sealed new copy in
-        memory only, until the result is known, and at most for the session's
-        10 minutes by its own clock. The result is known at `done`, at a
-        refused second send, and at the 10 minutes. The page wipes the opened
+        memory only. It drops them at `done`, at a refused second send, or at
+        the session's 10 minutes by its own clock, whichever comes first. A
+        refused send and the 10 minutes don't tell the page the outcome. The
+        page wipes the opened
         keys as soon as it has sealed the new copy. The button shows only after
         a lost answer of the second request (W21), after its answer that
         says the change hasn't finished (W16), and after a lost answer of the
@@ -1540,7 +1541,7 @@ change, and the table keeps it.
 | W18 | The page's own check of the service's message fails on the confirm step of a removal, before any prompt (the check of purpose, entry, host, session and empty recipient). The page stopped before it asked for a passkey and sent nothing more | "This page didn't remove the passkey." | None. The page offers no action |
 | W19 | At N1, the register `begin` answered `in-use`, so the name is the same as an enrolled passkey's name (decision 147). The page stopped before it asked the browser for a passkey | "A passkey with this name is already enrolled. Choose another name." Behind the info symbol: "Capital letters and extra spaces don't make a name different." | Change the name and tap "Make passkey" again |
 | W20 | One of the page's own checks of the service's values fails: the register offer, the excluded list of decision 134, or the `released` or `done` answer of an approval. On the screens of an enrollment, an error in the page's own work that is neither a refusal nor a failure that another row names gets this text too. The page can't tell what went wrong, and no answer says whether another screen sent a change. N1 shows it for the register offer and the excluded list, and A2 for the two answers. N1b, N2 and A1 show it for an error in the page's own work | "Something went wrong, so this page stopped. Don't start a new session until you know the result." Behind the info symbol: "The page stopped to be safe. If this repeats, ask the person who runs the installation." | Don't start a new session for the same change while its outcome may be unknown. If this repeats, ask the person who runs the installation |
-| W21 | A request of an enrollment gets no answer from the service, for example when the connection is lost. The page can't tell whether the step worked. N1, N2 and A2 show it. A removal shows W25 for a lost answer of its list or choice and W16 for its last request, and A1 asks again | "The service didn't answer. Don't start a new session until you know the result." Behind the info symbol: "This step may or may not have worked. Check your connection." The page shows no button, except at A2 after the second request, where "Try again" shows (decision 152) | Check the connection. Don't start a new session for the same change while its outcome may be unknown |
+| W21 | A request of an enrollment gets no answer from the service, for example when the connection is lost. The page can't tell whether the step worked. N1, N2 and A2 show it. A removal shows W25 for a lost answer of its list or choice and W16 for its last request, and A1 asks again | "The service didn't answer. Don't start a new session until you know the result." Behind the info symbol: "This step may or may not have worked. Check your connection." The page shows no button, except at A2 after the second request or after the result call that "Try again" makes, where "Try again" shows (decision 152) | Check the connection. Don't start a new session for the same change while its outcome may be unknown |
 | W22 | The person denies or ignores the passkey prompt, or it times out: the browser's `NotAllowedError` after the first second. N1, N1b and N2 show it. At A2 and in a removal the same case is W11 | "You canceled the prompt, or it timed out. Try again." | Try again |
 | W23 | The passkey call fails for a reason the page doesn't name. A cancel, a time-out and a fast failure have their own texts. N1, N1b, N2 and A2 show it. In a removal the same case is W11 | "The passkey step failed. Try again, or use another device." | Try again, or use another device |
 | W24 | The typed name breaks the rule of the label (decisions 142 and 143), and the page stops before any request. N1 shows it | "Use 1 to 40 characters: A to Z, digits, and spaces." Behind the info symbol: "Also allowed: , ' . - The name starts with a letter or a digit." | Change the name and tap "Make passkey" again |
@@ -1589,7 +1590,7 @@ builds one (decision 149).
 | I2 | The installer, from its own calls to the internal listener |
 | I3 | The answer that confirms the record |
 | A1 | `credential`, which returns the new passkey's stored values once the new device's confirm step has passed. Before then it gets the uniform refusal |
-| A2 | `begin` of the enroll-approve step, then the first request of `finish` (the approver's own stored values and the one-time secret), then the second request. After a lost answer of the second request, or an answer that says the change hasn't finished, the result call of decision 124 with the new passkey's credential ID |
+| A2 | `begin` of the enroll-approve step, then the first request of `finish` (the approver's own stored values and the one-time secret), then the second request. After a lost answer of the second request, or an answer that says the change hasn't finished, a tap on "Try again" makes the result call of decision 124 with the new passkey's credential ID |
 | A3 | The answer of the second request of `finish`, or the result call's `done` after "Try again" |
 | R1 | Decision 113's answer: the removal session's first `begin`, which names no credential |
 | R2 | `begin` of the remove-approve step, which names the credential. The words are the page's own. "The passkey was removed." comes from the answer of `finish` that says the change is written |
@@ -3287,7 +3288,7 @@ and accepts it once, so another holder of the session link can't post a copy of
 its own between the two requests. The one exception is the retry of an unknown
 commit, which takes the same secret and nothing new ("A definite refusal and an
 unknown outcome"). The page keeps the secret and the sealed new copy in memory
-only, until the result is known and at most for the session's 10 minutes, and it
+only, until `done`, a refused second send or the session's 10 minutes, and it
 wipes the opened keys as soon as it has sealed the new copy (decision 152). The
 service still checks the registry version under the state lock
 (case 24), and it checks the layout and the length of the copy and nothing else
