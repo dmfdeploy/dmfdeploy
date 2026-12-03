@@ -1023,9 +1023,9 @@ Numbering continues from decision 150.
      form, the row of W-screens, and the paragraph "After an unknown outcome".
      In "Exposure record (G12)" it changes the sentence and the bullet that
      name decision 138's address, and it changes case 60's row. It changes rows
-     D8a, D10a and D12 of "Pull requests" and "Gates, sizes and callers", and
-     the paragraph before D12 that lists the device tests. It adds open point
-     29.
+     D8a and D10a of "Pull requests", row D12 of "Gates, sizes and callers",
+     and the paragraph before D12 that lists the device tests. It adds open
+     point 29.
 
 ## How an administrator approves an operation
 
