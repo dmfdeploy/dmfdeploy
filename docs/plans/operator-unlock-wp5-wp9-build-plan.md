@@ -916,8 +916,9 @@ decision 148.
 
      The decision changes rows P1 and W1 of "The administrator's path", row
      P1 of "What feeds each screen", the rules of W14, case 60, the row on
-     names tested at register `begin` in "Residual risks" and the sentence on
-     the bound's number in "Exposure record (G12)". It adds open point 27.
+     names tested at register `begin` in "Residual risks", and in "Exposure
+     record (G12)" the sentence on the bound's number and the two sentences on
+     decision 138's address. It adds open point 27.
 
 ## How an administrator approves an operation
 
@@ -3696,7 +3697,8 @@ checked this on the cluster. It is the first check of D10's second part, and
 that part builds nothing before it. If the controller can't, the part reports
 before it builds. What follows a failed check isn't decided here.
 Under option 4 the announcement must carry the address where the controller
-listens. Decision 138 takes that address from the ingress mode, and the render
+listens. Decision 138 takes the mode's address from the ingress controller's
+Service in the running cluster (decision 149), and the render
 refuses the mode that publishes only node ports in the LAN lane. Case 60
 (D10 and D10a) and case 61 (D12) check that address, and the plan doesn't assume it.
 
@@ -3943,8 +3945,9 @@ rule it proves:
   cluster, fails it. Decision 129 adds the check that the exposure uses the
   existing ingress controller with TCP passthrough on port 443, and that the
   render shows the page's name announced with the address where the controller
-  listens, and fails on any other address. Decision 138 takes that address
-  from the ingress mode, and the render fails for the mode that publishes only
+  listens, and fails on any other address. Decision 138 takes the mode's
+  address from the ingress controller's Service in the running cluster
+  (decision 149), and the render fails for the mode that publishes only
   node ports in the LAN lane. D10's second part holds the first checks, after
   its first check of the precondition, and D10a holds decision 138's.
 - **The service sees a recorded address, and G4's limit takes it** (case 61).
