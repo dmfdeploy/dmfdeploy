@@ -1024,8 +1024,8 @@ Numbering continues from decision 150.
      In "Exposure record (G12)" it changes the sentence and the bullet that
      name decision 138's address, and it changes case 60's row. It changes rows
      D8a and D10a of "Pull requests", row D12 of "Gates, sizes and callers",
-     and the paragraph before D12 that lists the device tests. It adds open
-     point 29.
+     and the paragraph before D12 that lists the device tests. It adds the
+     rule for a reference and open point 29.
 
 ## How an administrator approves an operation
 
