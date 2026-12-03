@@ -1048,8 +1048,11 @@ The operator answered four open items. Numbering continues from decision 151.
         is "not yet", the page sends the same second request again, with the
         same new copy and the same secret. Third, if the service refuses that
         second send, the page asks the result call once more. If the answer is
-        `done`, the page shows A3's text. Any other answer shows W12's text for
-        the last request, because "not yet" is also what the service answers
+        `done`, the page shows A3's text. A "not yet" or a refusal shows W12's
+        text for the last request, and a lost answer shows W21 with "Try again".
+        A tap after a refused send only asks the result call: `done` shows A3's
+        text, and a "not yet" or a refusal shows W12's text for the last
+        request. W12 shows because "not yet" is also what the service answers
         while a change is unknown, so the page doesn't claim that the passkey
         wasn't added. The page keeps the secret and the sealed new copy in
         memory only. It drops them at `done`, at a refused second send, or at
