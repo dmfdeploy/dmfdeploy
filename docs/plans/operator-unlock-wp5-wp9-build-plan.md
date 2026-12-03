@@ -864,6 +864,27 @@ decision 146.
      decision 146, G4 item 3, R1, R2, N1, W19, cases 79 and 81 to 84, and the sources table row
      "N1 and N2".
 
+## Decisions of 2026-12-03
+
+The operator answered on the morning of 2026-12-03. Numbering continues from
+decision 147.
+
+148. **Row D11 goes ahead in three parts, with the size of its parts
+     (2026-12-03T08:40:53Z).** The operator chose this. It has these items:
+     1. **D11 goes ahead in three parts, each dormant until part 2.** Part 1a
+        is the seal of the first copy in Python. Part 1b is the encrypting
+        side's checks, the installer's client for the three routes of D7 and
+        the link builder. Part 2 is the screens I1 to I3 with the step, the
+        skip, the signal and the pause. "Pull requests", row D11, names the
+        parts.
+     2. **The estimate is the one of "Gates, sizes and callers", row D11.**
+        The figures are estimates, as that section says.
+     3. **Part 2 may be split again when open point 26 is answered.** This
+        decision doesn't split it.
+
+     The decision changes row D11 of "Pull requests" and of "Gates, sizes and
+     callers", and the count of pull requests.
+
 ## How an administrator approves an operation
 
 In steady state the sandbox unseals itself, so approvals are rare: the monthly
@@ -1851,10 +1872,11 @@ explicit operator step, placed after the last code it must contain.
 | D9a | dmf-cms | The card's second QR code for an approving device, the "Continue on this device" control and the link builder's screen name (decisions 123 and 127) | Hidden until a value says the service exists, as D9 | D9 and decisions 123 and 133 |
 | D10 | dmf-infra | The deployment at zero replicas. Its second part builds nothing before its first check, that the cluster's ingress controller can route by the name in the TLS hello and pass the stream through ("Exposure record (G12)") | Zero replicas, no capability line | R1 |
 | D10a | dmf-infra | A limit per client address on the page's route (decision 137), and the announcement's address in every ingress mode, with the refusal of the mode that publishes only node ports in the LAN lane (decision 138) | Zero replicas and no switch, as D10 leaves them | D10, whose second part is merged |
-| D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability | Skips with a notice while the checkout lacks `approval-page` | D7 and D8. The installer's link carries the screen name of decisions 123 and 133 |
+| D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability, in three parts. Part 1a is the seal of the first copy in Python. Part 1b is the encrypting side's checks, the installer's client for the three routes of D7 and the link builder. Part 2 is the screens I1 to I3 with the step, the skip, the signal and the pause (decision 148) | Skips with a notice while the checkout lacks `approval-page` | D7 and D8. The installer's link carries the screen name of decisions 123 and 133 |
 | D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, D10a, D7a, D7c, D7d, D8's rebuild that calls the result route and passes the excluded list, D9a, R1, R2, C1 |
 
-Eighteen pull requests: thirteen in dmf-init, two in dmf-cms and three in dmf-infra.
+Twenty pull requests: fifteen in dmf-init, two in dmf-cms and three in dmf-infra.
+D11 takes three of them (decision 148).
 D2 stands alone because it waits for its own contract (G7). D4 and D7 stay
 apart because a reviewer reads the verifier and the takeover and transaction
 work line by line. D7a stays apart because it amends D7's finish of a later enrollment, and D8's
@@ -1890,7 +1912,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D9a | None | Rows 66, 70 and 71 | Not estimated | None |
 | D10 | [G5](#service-to-owner-channel-g5), [G12](#exposure-record-g12) | Rendered manifests (see "Deployment objects"); rows 60, 62 and 64, in D10's second part | 8; 380 and 230 | The record volume keeps one writer |
 | D10a | [G12](#exposure-record-g12) | Rows 60 and 64 as changed, with case 60's refusal of the mode that publishes only node ports | 3; 60 and 100 | None until D12 activates the page |
-| D11 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59; row 71 | 5; 300 and 300 | Merges and ships in R2 before D12 |
+| D11 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59; row 71 | 11; 1,070 and 1,185. Part 1a: 80 and 170. Part 1b: 250 and 355. Part 2: 740 and 660 (decision 148) | Merges and ships in R2 before D12 |
 | D12 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58; rows 61, 63, 65 and 76, which need an environment | 3; 40 and 120 | See "Releases and launchers" |
 
 ### Releases and launchers
@@ -4493,3 +4515,46 @@ Slice A is dmfdeploy/dmf-init#55.
     and shows, and whether its entries can be told apart, is outside the
     page's control, and the device tests record it (decision 143). D8's rebuild
     builds it, and case 77 holds the check of the registration options.
+
+26. **What part 2 of row D11 still needs** (2026-12-03). Decision 148 splits
+    D11 into three parts. Part 2 builds the installer's step and screens, and
+    the plan leaves the points below open. Each names the options that the
+    plan's words allow.
+
+    1. **What the first copy holds.** "Copy design (G3)" says that the copy is
+       "the recovery keys", and it fixes the container and not the content.
+       Today the install holds an unseal key and a root token in a key file of
+       its data folder. The options: the seal takes a caller's bytes and the
+       content is decided later; the seal takes that file's content; or the
+       content waits for slice E.
+    2. **The signal's token and the variable's name,** and where D11 and D12
+       record the one shared value. Open point 14 and "Launcher capability
+       signal (G8)" say that D11 and D12 fix both as one shared value, and
+       they name no place that holds it.
+    3. **Which row builds the service's capability report, and its route.**
+       "Releases and launchers" says that the service reports a version and a
+       capability list on the internal listener, and no row builds it. The
+       options for the route: a protected route on the internal listener, or
+       fields on `/healthz`. The internal listener answers `/healthz` without a
+       token (case 17).
+    4. **Where the step sits in the install,** and which playbook deploys the
+       page. The plan doesn't name that playbook. The options: after the
+       step that deploys the page, next to the pause for the first passkey, or
+       at the position of the first-passkey pause that the install has today.
+    5. **How the installer reaches the cluster:** where `kubectl` runs, which
+       kubeconfig it uses, and who closes the port-forward. Decision 131 fixes
+       only that the installer has no NetworkPolicy.
+    6. **What "No, cancel" at I2 does.** The options: the record expires and
+       the step makes a new one, or the enrollment ends. D7 has no cancel
+       route.
+    7. **Where the installer shows the warning of case 42.** No row of I1 to
+       I3 holds it.
+    8. **Whether I1 to I3 get a test runner for the frontend.** The frontend
+       has no test runner today. The options: part 2 adds one, or the screens
+       rest on the type check and the device tests.
+    9. **How the one-time code reaches I1.** The options: through the run's
+       event stream, or by its own route. "Bootstrap confidentiality (G9)",
+       item 3, lets only the enrollment screen hold the code and lets no
+       output that the installer stores or streams hold it.
+
+    The plan adds no decision and no case row here. Open.
