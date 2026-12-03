@@ -4536,9 +4536,7 @@ Slice A is dmfdeploy/dmf-init#55.
        "Releases and launchers" says that the service reports a version and a
        capability list on the internal listener, and no row builds it. The
        options for the route: a protected route on the internal listener, or
-       fields on `/healthz`. Case 17 has `/healthz` return a fixed `200`, so
-       the second option changes that case. Case 63 says that `/healthz` may
-       answer without a token.
+       fields on `/healthz`.
     4. **Where the step sits in the install,** and which playbook deploys the
        page. The plan doesn't name that playbook. The options: after the
        step that deploys the page, next to the pause for the first passkey, or
