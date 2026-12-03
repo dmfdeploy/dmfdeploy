@@ -915,10 +915,10 @@ decision 148.
         live check (D12) (2026-12-03T09:13:51Z).** The plan sets no default.
 
      The decision changes rows P1 and W1 of "The administrator's path", row
-     P1 of "What feeds each screen", the rules of W14, case 60, the row on
-     names tested at register `begin` in "Residual risks", and in "Exposure
-     record (G12)" the sentence on the bound's number and the two sentences on
-     decision 138's address. It adds open point 27.
+     P1 of "What feeds each screen", the rules of W14, case 60 and the row on
+     names tested at register `begin` in "Residual risks". In "Exposure record
+     (G12)" it changes the sentence on the bound's number and the two
+     sentences on decision 138's address. It adds open point 27.
 
 ## How an administrator approves an operation
 
