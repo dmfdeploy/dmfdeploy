@@ -1193,9 +1193,10 @@ from decision 153.
         `GET /api/bootstrap/enrollment/{run_id}`, behind the installer's
         session check. The record stays in memory, and the step drops it when
         it ends.
-     10. **Only part 2b's step reads the capability report.** A recoverable
-         pause is a pause whose resume runs the check again. Row D12's
-         assertion of the report is its live check.
+     10. **Only part 2b's step reads the capability report.** It reads the
+         field `first_passkey` there, before it starts a session (decision
+         162). A recoverable pause is a pause whose resume runs the check
+         again. Row D12's assertion of the report is its live check.
      11. **The step sits right before the pause "Complete passkey
          enrollment".** That is after `configure` in every install (decision
          156). Row D12 puts the service's role in a playbook that runs before
@@ -1208,7 +1209,9 @@ from decision 153.
          at I2 asks it again, once for each press. The installer never asks in
          a loop. An answer `404` means that the installer doesn't know the
          outcome. The step then ends and says that it doesn't know the result.
-         It reports the enrollment neither as done nor as failed. When the
+         It reports the enrollment neither as done nor as failed. The button
+         that runs the step again then reads `first_passkey` first (decision
+         162). When the
          record's 10 minutes pass on the installer's own clock while the
          outcome is unknown, the step ends the same way, without another ask. A
          question after the expiry always gets `404`, because the service keeps
@@ -1262,8 +1265,10 @@ approval passkey step and screens. Numbering continues from decision 154.
         I1, I2 and the pauses show as screens of the installer. The operator
         chose this.
      4. **The warning of case 42 shows once, on the install's last screen, and
-        never blocks.** It shows only when this step enrolled a passkey, with
-        the symbol and the word "Recommended". I3 no longer holds it. The text
+        never blocks.** It shows when the step ends as enrolled, which
+        includes a first approval passkey that the field `first_passkey`
+        reports (decision 162). It shows with the symbol and the word
+        "Recommended". I3 no longer holds it. The text
         is "Add an approval passkey that lives in another account. Keep at
         least two approval passkeys, so a lost device or account doesn't lock
         you out." Behind the info symbol: "This screen doesn't know which
@@ -1272,8 +1277,11 @@ approval passkey step and screens. Numbering continues from decision 154.
         leaves the registry as it was ("Transaction protocol (G1)"), so its
         text says that the installer didn't add an approval passkey and how to
         start again. A refusal after "Try again" doesn't show that the first
-        send changed nothing, so its text keeps W12's warning not to start a
-        new session until the result is known. The operator chose this.
+        send changed nothing, so its text first kept W12's warning not to
+        start a new session until the result is known. Decision 162 replaces
+        that warning: the text tells the person to select the button to
+        check, and the button asks the service first. The operator chose
+        this.
      6. **A failure before the confirmation says that no approval passkey was
         added, and how to start again.** It carries no warning against a new
         session, because the installer has sent only the start and reads. A
@@ -1294,15 +1302,17 @@ approval passkey step and screens. Numbering continues from decision 154.
         parts. A text that differs by state has one key for each state, so the
         two refused states of item 5 have two keys.
      10. **Two states follow "Try again" at I2.** A result question that
-         finds no record ends the step with a text that keeps the warning
-         against a new session. The step ends the same way, with the same
-         text, when the record's 10 minutes pass on the installer's own clock
+         finds no record ends the step with a text that tells the person to
+         select the button to check (decision 162). The step ends the same
+         way, with the same text, when the record's 10 minutes pass on the
+         installer's own clock
          while the outcome is unknown (decision 154 item 12). A result
          question that gets no answer leaves I2 on screen with "Try again".
      11. **The full table of the installer's texts comes with part 2c.** The
          plan holds the sentences of I1 to I3 and these rules. The table, with
          its keys, is built from the table that the operator reviewed
-         (decision 153 item 2). No other part builds a text.
+         (decision 153 item 2). Row D11b changes three texts of that table
+         and adds one (decision 162). No other part builds a text.
      12. **Two points wait for the operator.** The page's start button on S
          keeps "Set up the first passkey" while the installer says "approval
          passkey". The installer's two texts that follow an unknown outcome,
@@ -1381,7 +1391,7 @@ continues from decision 155.
      the step's place in the install and the step's state in the install's
      list, and it waits for part 2b2. Part 2b4 is the precise endings of
      decision 160. Part 2 has eight pull requests, row D11
-     takes ten of the thirty-five, and part 2c waits for part 2a, for the
+     takes ten of the thirty-eight, and part 2c waits for part 2a, for the
      route of part 2b2 and for part 2b3.
 
      The decision changes item 2 of decision 156, and the heading and item 1
@@ -1401,7 +1411,7 @@ continues from decision 155.
      the poll of the enrollment route, without the warning of case 42. It
      waits for part 2c1. Part 2c3 is the warning of case 42 on the install's
      last screen (decision 160). It waits for part 2c2. Part 2 has eight pull
-     requests, and row D11 takes ten of the thirty-five.
+     requests, and row D11 takes ten of the thirty-eight.
 
      The decision changes item 1 of decision 153 and its heading, item 2 of
      decision 156 and the last sentence of decision 157. It changes row D11 of
@@ -1442,11 +1452,14 @@ continues from decision 155.
         confirmation, or doesn't accept the installer's token at the first
         send. In the second, the service gives no usable answer before the
         confirmation. The details of these two point to log lines, and the
-        step writes none. The line "The service didn't answer." counts as the
+        step writes none until rows D11a and D11b merge. Then they show
+        again. The line "The service didn't answer." counts as the
         short form for no usable answer, and this decision makes it so. In the
         third, one of the installer's own checks stops the step. Its detail
         says that a check of an answer failed and that the lines show which,
-        and neither holds for an unexpected error or a failed seal. This
+        and neither holds for an unexpected error or a failed seal. Decision
+        162 changes it to say that the lines show what stopped the step, which
+        holds on every path once the step writes a line for each ending. This
         ending also shows its reference line, which the table of the
         installer's texts holds (decision 155 item 11).
         The third group shows the install's existing error text, with the
@@ -1457,19 +1470,21 @@ continues from decision 155.
         new session until they know the result. The card's one button starts
         one, and the installer can't learn the result. One of the two texts
         also says that the 10 minutes have passed, and that doesn't hold on
-        every path. Until a later decision settles them, these two endings set
+        every path. Until rows D11a and D11b merge, these two endings set
         aside the texts that items 5 and 10 of decision 155 give them, and the
-        card shows no warning against a new session. Item 5 records that the
-        operator chose its texts, and the operator hasn't ruled on setting
-        them aside.
+        card shows no warning against a new session. Decision 162 ends the
+        set-aside and the operator chose it: the button asks the service
+        first, and the texts of both endings tell the person to select the
+        button to check.
         Decision 160 makes the step's endings precise in three places, so that
         the cancel, the 10 minutes passed and the record ended before the 10
-        minutes show their texts. A later decision settles the three paths
-        that end with an unknown outcome before the 10 minutes, the details
-        that point to log lines, how the installer learns the result after an
-        unknown outcome, and what the two texts for it say. These come before
-        row D12 lets an install reach the step. Then the texts come back.
-        Open point 33 records the questions.
+        minutes show their texts. Decision 162 settles the three paths that
+        end with an unknown outcome before the 10 minutes, the details that
+        point to log lines, how the installer learns the result after an
+        unknown outcome, and what the two texts for it say. Rows D7g, D11a
+        and D11b come before row D12 lets an install reach the step. Then the
+        texts come back. Open point 33 records the questions and their
+        answers.
 
      The decision changes the sentence on part 2c1 in decision 158. It changes
      row D11 of "Pull requests" in its sentence on part 2c1 and in its cell on
@@ -1540,7 +1555,7 @@ continues from decision 155.
         waits for part 2c1, because it changes the list of endings that part
         2c1 adds. It is about 30 source lines and about 90 test lines. Part 2
         has eight pull requests, part 2b has four, part 2c has three, and row
-        D11 takes ten of the thirty-five.
+        D11 takes ten of the thirty-eight.
 
      The decision changes item 2 of decision 159: its first group, its third
      group and the paragraph that follows the groups. It changes the heading
@@ -1561,6 +1576,108 @@ continues from decision 155.
      the introduction to "First enrollment" and row I1 of "What feeds each
      screen". It changes rows D7e and D7f of "Pull requests" and of "Gates,
      sizes and callers".
+
+162. **After an unknown outcome the button checks first, and the step writes
+     a log line for each ending (2026-12-04T12:45:34Z).** The operator chose
+     items 1 to 3. The operator hasn't ruled on items 4 to 7 and can change
+     them. It has these items:
+     1. **The button that runs the step again first asks the service whether
+        a first approval passkey exists.** The texts of the two endings with
+        an unknown outcome tell the person to select the button to check.
+        They no longer warn against a new session, because the step starts
+        one only after that answer (item 4). This replaces what decision 159
+        set aside, which is the text of the second state of item 5 and the
+        text of item 10 of decision 155. Those two sentences change in place.
+        The texts at I2, which show inside one run, don't change. The
+        operator chose this.
+     2. **The step writes one fixed log line for each ending.** The line
+        holds no code, no token and no session. The details that point to
+        log lines then hold, and they show again. The detail of the ending
+        "one of the installer's own checks stops the step" changes its words,
+        because that ending also covers an unexpected error and a failed
+        seal. It says that the lines show what stopped the step. The operator
+        chose this.
+     3. **The text of the ending where the outcome stays unknown no longer
+        names the 10 minutes.** Three of its paths come before the 10
+        minutes: any other error after the first confirmation went out, a
+        repeated confirmation that the service doesn't know, and a result
+        question that the service doesn't know. The text says that the
+        installer couldn't learn the result of this session. The operator
+        chose this.
+     4. **The step asks the service before it starts a session.** The service's
+        capability answer gains one field, `first_passkey`. It says whether a
+        first approval passkey exists: `none`, `pending` for a first
+        enrollment's change that hasn't finished, or `enrolled`. This is row
+        D7g. The step reads the
+        field before it starts a session. If the field is `enrolled`, the step
+        ends as enrolled, with the line of I3, and the warning of case 42 shows
+        then too, because one approval passkey exists, and the advice to add a
+        second one applies. This changes item 4 of decision 155 in place. The
+        operator chose that item, and this change follows from item 4 of
+        decision 162, on which the operator hasn't ruled. If it is `pending`,
+        the step ends with a new ending, "a change to the approval passkeys
+        hasn't finished". Its text tells the person to select the button to
+        check again. If it is `none`, the step starts as it does today. Today a
+        run after a lost answer ends as "the service refused" although the
+        passkey exists, and a run while a change is pending can make the person
+        enroll twice. After the service refuses the start or the first
+        confirmation, the step reads the field once more. `enrolled` ends the
+        step as enrolled, `pending` ends it with the ending "a change to the
+        approval passkeys hasn't finished", and `none` ends it as today. A
+        refusal can come from a passkey that came into the registry after the
+        first read. With a change pending, the text that says the installer
+        didn't add an approval passkey could turn false when the owner accepts
+        the change later.
+     5. **The service asks the owner once more when a change is pending.**
+        When the field would say `pending`, the service first asks the audit
+        owner once more to finish the change, through the retry that a
+        confirmation already uses. With the registry empty, a pending change
+        is the first enrollment's, and the owner's answer settles it: the
+        field says `enrolled` if the owner accepted the change, `none` if the
+        owner refused it, and `pending` if the owner still gives no answer.
+        Without the retry, a pending change can stay pending for as long as the
+        service runs, and the button could show `pending` each time. The
+        service sends the entry through the path that a confirmation uses,
+        because that path records the owner's answer on the session that owns
+        the change. The call stays on the installer's protected route.
+     6. **Three new rows, and their order.** Row D7g is the field in the
+        capability answer, in the service, with the retry of item 5. Row D11a
+        is the step in the installer's Python: it reads the field before it
+        starts a session, ends with the new ending, reads the field once more
+        after a refusal, and writes the log lines. Row D11b is the installer's
+        frontend: the texts of the two endings with an unknown outcome and of
+        the pending change, the three details that point to log lines, and
+        the entries that let them show. Row D11a waits for row D7g, and row
+        D11b waits for row D11a. Row D12 waits for all three, so an install
+        can't reach the step before them. Row D11 stays built (decision 161),
+        and rows D11a and D11b add to the step after it. Row D7g is about 35
+        source lines and about 90 test lines, row D11a about 85 and about 220,
+        and row D11b about 25 and about 55. Release R1 holds row D7g, and
+        release R2 holds rows D11a and D11b. The count of pull requests rises
+        from thirty-five to thirty-eight, and dmf-init has thirty-three of
+        them.
+     7. **Open point 33 is settled, and open point 34 is new.** Items 1 to 4
+        answer the three questions of open point 33. Open point 34 records
+        that after a reload while a run is still going, the installer's page
+        doesn't attach to that run, at the approval step as at every other
+        pause. The page offers a resume from the failed step only when it
+        loads after the run has ended with an error. It is open whether the
+        page should attach to a running run, as its own part that also covers
+        the older pauses.
+
+     The decision changes items 10 and 12 of decision 154 and items 4, 5,
+     10 and 11 of decision 155. It changes item 2 of decision 159: its
+     second group, its third group and the paragraph that follows the
+     groups. It changes decisions 157, 158 and 160 in their sentence on
+     the count of pull requests. It changes the introduction to "First
+     enrollment" in "The screens", row I3 of "What feeds each screen",
+     "Its expiry" in "Bootstrap confidentiality (G9)" and case 63. It adds
+     rows D7g, D11a and D11b to "Pull requests" and to "Gates, sizes and
+     callers". It changes rows D11 and D12 of "Pull requests", the count
+     of pull requests below that table, rows R1 and R2 of "Releases and
+     launchers" and its bullets "The slim image", "Activation gates on
+     what runs" and "Installer before activation". It changes open point
+     33 and adds open point 34.
 
 ## How an administrator approves an operation
 
@@ -1819,7 +1936,9 @@ The first passkey is made at install, with the installer's screen and an
 8-character code ("First enrollment (decision 98)"). The installer's web
 interface shows the QR code of the link (decision 128). D11, which builds the
 installer's screens, is built. Its step runs right before the installer's
-pause "Complete passkey enrollment" (decisions 152, 154 and 156).
+pause "Complete passkey enrollment" (decisions 152, 154 and 156). A run of
+the step that starts again first asks the service whether a first approval
+passkey exists, and I3 shows at once when one does (decision 162).
 
 | Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
 |---|---|---|---|---|---|
@@ -2049,7 +2168,7 @@ builds one (decision 149).
 | N3 | Nothing for the 16 characters, which the page works out from its own result and the session ID ("Bootstrap confidentiality (G9)"). For the wait: the result call of decision 124, which D7c builds. Decisions 135 and 136 fix its retained time and who may ask |
 | N4 | The result call of decision 124 (answer `done`), which D7c builds (open point 11) |
 | I2 | The installer, from its own calls to the internal listener, and from the result question after a lost answer (decision 154) |
-| I3 | The answer that confirms the record, or the result question's `done` after a lost answer (decision 154) |
+| I3 | The answer that confirms the record, or the result question's `done` after a lost answer (decision 154), or the capability answer's field `first_passkey` with the value `enrolled`, which the step reads before it starts a session (decision 162) |
 | A1 | `credential`, which returns the new passkey's stored values once the new device's confirm step has passed. Before then it gets the uniform refusal |
 | A2 | `begin` of the enroll-approve step, then the first request of `finish` (the approver's own stored values and the one-time secret), then the second request. After a lost answer of the second request, or an answer that says the change hasn't finished, a tap on "Try again" makes the result call of decision 124 with the new passkey's credential ID |
 | A3 | The answer of the second request of `finish`, or the result call's `done` after "Try again" |
@@ -2590,16 +2709,19 @@ explicit operator step, placed after the last code it must contain.
 | D7d | dmf-init | The excluded list of a later enrollment (decision 134): the credential IDs of the registry, and nothing else from it, in the answer of the register step's `begin` that passes its checks. A first enrollment's answer to such a call holds none | No caller until D8's rebuild passes the list to the browser | D7, D7b |
 | D7e | dmf-init | The service's capability report: a version and a capability list on a protected route of the internal listener (decision 152) | Called by the step of D11's part 2b, which skips until D12 | D6 |
 | D7f | dmf-init | The installer's result question (decision 154): `POST /v1/bootstrap/result` on the internal listener, for the installer's identity only. It answers `done` or `pending` for a first enrollment, and `404` for an ended or unknown one | Called by the step of D11's part 2b, which skips until D12 | D7 and D7e |
+| D7g | dmf-init | The service's report of a first approval passkey (decision 162): the field `first_passkey` in the capability answer, with the value `none`, `pending` or `enrolled`. With a change pending, the service first asks the audit owner once more | Called by the step of D11a, which skips until D12 | D7 and D7e |
 | D8 | dmf-init | The copy format and the page. The label field and the removal view come after D7b | Operation approvals stay unreachable | D4, D6, D7, D7a. The label field and the removal view also D7b. The page's rebuild reads the screen names of decision 133. Its part of the excluded list (decision 134) and W17 also D7d |
 | D8a | dmf-init | The page's texts (decision 150): the keyed table of English texts, the info symbol, the final texts, the texts that depend on the screen, the lost answer's own case, the reference of a page's own stop and "Type the code again". Decision 152 adds "Try again" at A2 after a lost answer and the removal's own text for a lost answer at its list or choice. It takes five pull requests | No new screen | D8 |
 | D9 | dmf-cms | Session start for a second enrollment and a removal | Hidden until a value says the service exists | D6 |
 | D9a | dmf-cms | The card's second QR code for an approving device, the "Continue on this device" control and the link builder's screen name (decisions 123 and 127) | Hidden until a value says the service exists, as D9 | D9 and decisions 123 and 133 |
 | D10 | dmf-infra | The deployment at zero replicas. Its second part builds nothing before its first check, that the cluster's ingress controller can route by the name in the TLS hello and pass the stream through ("Exposure record (G12)") | Zero replicas, no capability line | R1 |
 | D10a | dmf-infra | A limit per client address on the page's route (decision 137), and the announcement's address in every ingress mode, read when the installer runs, with a wait for the Service's address and a stop with a clear message when none appears, and with the refusal of the mode that publishes only node ports in the LAN lane (decisions 138 and 151) | Zero replicas and no switch, as D10 leaves them | D10, whose second part is merged |
-| D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability, in three parts. Part 1a is the seal of the first copy in Python. Part 1b is the encrypting side's checks, the installer's client for the three routes of D7 and the link builder. Part 2 is the screens I1 to I3 with the step, the skip, the signal and the pause, and a test runner for the screens, in eight pull requests (decisions 148, 152, 153, 156, 157, 158 and 160). Part 2a is the test runner and the info symbol. Part 2b is the install step, in four pull requests (decisions 154, 156, 157 and 160). Part 2b1 is the node transport, the client's new calls, the optional `approval-page` line and the reader of the signal. Part 2b2 is the new kind of step, the route for the code and the step, and it waits for part 2b1. Part 2b3 is the skip, the step's place in the install and its state in the install's list, and it waits for part 2b2. Part 2c is the screens I1 to I3 with their keyed texts and the warning of case 42, in three pull requests (decisions 158 and 160). Part 2c1 is the keyed table of the installer's texts, the texts of the step's endings that decision 159 lets show in the install's stop card, and the skipped step's row in the install's list. Part 2c1 waits for part 2a, for the route of part 2b2 and for part 2b3. Part 2c2 is the screens I1 to I3 with the step's pauses and the poll of the enrollment route, without the warning of case 42, and it waits for part 2c1. Part 2c3 is the warning of case 42 on the install's last screen, and it waits for part 2c2. Part 2b4 makes the step's endings precise in the three places of decision 160 and lets three endings show their text again, and it waits for part 2c1 | Skips with a notice while the checkout lacks `approval-page`, and when the install has no page name (decision 159) | D6a, D7, D7e, D7f and D8. The installer's link carries the screen name of decisions 123 and 133 |
-| D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, D10a, D6a, D7a, D7c, D7d, D7e, D7f, D8's rebuild that calls the result route and passes the excluded list, D9a, R1, R2, C1 |
+| D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability, in three parts. Part 1a is the seal of the first copy in Python. Part 1b is the encrypting side's checks, the installer's client for the three routes of D7 and the link builder. Part 2 is the screens I1 to I3 with the step, the skip, the signal and the pause, and a test runner for the screens, in eight pull requests (decisions 148, 152, 153, 156, 157, 158 and 160). Part 2a is the test runner and the info symbol. Part 2b is the install step, in four pull requests (decisions 154, 156, 157 and 160). Part 2b1 is the node transport, the client's new calls, the optional `approval-page` line and the reader of the signal. Part 2b2 is the new kind of step, the route for the code and the step, and it waits for part 2b1. Part 2b3 is the skip, the step's place in the install and its state in the install's list, and it waits for part 2b2. Part 2c is the screens I1 to I3 with their keyed texts and the warning of case 42, in three pull requests (decisions 158 and 160). Part 2c1 is the keyed table of the installer's texts, the texts of the step's endings that decision 159 lets show in the install's stop card, and the skipped step's row in the install's list. Part 2c1 waits for part 2a, for the route of part 2b2 and for part 2b3. Part 2c2 is the screens I1 to I3 with the step's pauses and the poll of the enrollment route, without the warning of case 42, and it waits for part 2c1. Part 2c3 is the warning of case 42 on the install's last screen, and it waits for part 2c2. Part 2b4 makes the step's endings precise in the three places of decision 160 and lets three endings show their text again, and it waits for part 2c1. Rows D11a and D11b come after row D11 and add to its step (decision 162) | Skips with a notice while the checkout lacks `approval-page`, and when the install has no page name (decision 159) | D6a, D7, D7e, D7f and D8. The installer's link carries the screen name of decisions 123 and 133 |
+| D11a | dmf-init | The step's check of the field (decision 162). The step reads `first_passkey` before it starts a session, ends as enrolled or with a new ending, reads the field again after a refusal, and writes one fixed log line for each ending | Skips with a notice while the checkout lacks `approval-page`, and when the install has no page name (decision 159) | D11 and D7g |
+| D11b | dmf-init | The installer's frontend for decision 162: the texts of the two endings with an unknown outcome and of the pending change, the details of three endings that point to log lines, and the entries that let them show | The stop card shows them only after the step ends so, and the step skips until D12 | D11a |
+| D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, D11a, D11b, D10a, D6a, D7a, D7c, D7d, D7e, D7f, D7g, D8's rebuild that calls the result route and passes the excluded list, D9a, R1, R2, C1 |
 
-Thirty-five pull requests: thirty in dmf-init, two in dmf-cms and three in dmf-infra.
+Thirty-eight pull requests: thirty-three in dmf-init, two in dmf-cms and three in dmf-infra.
 D11 takes ten of them (decisions 148, 153, 156, 157, 158 and 160). D8a takes five of them (decisions 150 and 152).
 D2 stands alone because it waits for its own contract (G7). D4 and D7 stay
 apart because a reviewer reads the verifier and the takeover and transaction
@@ -2634,6 +2756,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D7d | [G1](#transaction-protocol-g1), [G4](#limits-and-the-uniform-refusal-g4) | Rows 73 and 52, with rows 46 and 68 | Not estimated | None until D8's rebuild passes the list to the browser |
 | D7e | [G8](#launcher-capability-signal-g8) | Not estimated: the report is read only with the internal listener's access, and a caller without it gets a refusal | Not estimated | None until D12 |
 | D7f | [G5](#service-to-owner-channel-g5), [G4](#limits-and-the-uniform-refusal-g4) | The installer's identity only (row 17); each state of decision 154's result question; a body that holds more than the session | 2 and 1; 50 and 170 | None until D12 |
+| D7g | [G1](#transaction-protocol-g1), [G5](#service-to-owner-channel-g5) | Each value of the field; the field after a restart; with a change pending, one more send of the entry, with its answer recorded on the session that owns the change; a caller without the installer's identity gets a refusal | about 35 and 90 lines | None until D12 |
 | D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows, including rows 66, 67, 69, 71, 72, 74 and 75; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); rows 52 and 53 for the label field; row 77; rows 78, 80, 83 and 84; the removal view, after D7b; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D8a | None | Page tests for each text, for the info symbol and for the keyed table | estimate: 14 and 8; 600 and 920 | The page only |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only; the console shows no recommendation | 4 and 3; 250 and 200 | None |
@@ -2641,22 +2764,25 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D10 | [G5](#service-to-owner-channel-g5), [G12](#exposure-record-g12) | Rendered manifests (see "Deployment objects"); rows 60, 62 and 64, in D10's second part | 8; 380 and 230 | The record volume keeps one writer |
 | D10a | [G12](#exposure-record-g12) | Rows 60 and 64 as changed, with case 60's refusal of the mode that publishes only node ports | 3; 60 and 100 | None until D12 activates the page |
 | D11 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59; row 71 | 11; 1,070 and 1,185. Part 1a: 80 and 170. Part 1b: 250 and 355. Part 2: 740 and 660 (decision 148). Part 2b alone: about 645 and 1,480 (decisions 157 and 160), in part 2b1 (about 180 and 520), part 2b2 (about 380 and 780), part 2b3 (about 55 and 90) and part 2b4 (about 30 and 90). Part 2c alone: about 413 and 735 (decisions 158 and 160), in part 2c1 (about 160 and 220), part 2c2 (about 203 and 365) and part 2c3 (about 50 and 150), so part 2's total is low | Merges and ships in R2 before D12 |
+| D11a | [G9](#bootstrap-confidentiality-g9) | Each value of the field before the start and after a refusal; the new ending; one log line for each ending, with no code, token or session in it | about 85 and 220 lines | Merges and ships in R2 before D12 |
+| D11b | None | Page tests for each changed text, for the entries and for the details that show | about 25 and 55 lines | Merges and ships in R2 before D12 |
 | D12 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58; rows 61, 63, 65 and 76, which need an environment; a read of the service's record of refused steps on the real cluster, and the docs section "When a step fails" with the command and the meaning of each reason word (decision 151) | 3; 40 and 120 | See "Releases and launchers" |
 
 ### Releases and launchers
 
 | Step | After | The operator | Check |
 |---|---|---|---|
-| R1 | D6a, D7c, D7d, D7e, D7f, D8 with its rebuild that calls the result route and passes the excluded list, and D8a, on `main` | Tags dmf-init | Both images built and their digests recorded; each entry point starts with a test configuration and its dependencies ([G10](#release-smoke-check-g10)) |
+| R1 | D6a, D7c, D7d, D7e, D7f, D7g, D8 with its rebuild that calls the result route and passes the excluded list, and D8a, on `main` | Tags dmf-init | Both images built and their digests recorded; each entry point starts with a test configuration and its dependencies ([G10](#release-smoke-check-g10)) |
 | C1 | D9 and D9a on `main` | Releases dmf-cms | The release holds D9 and D9a, and its value defaults to off |
-| R2 | D11 on `main` | Tags dmf-init | The launcher asset is attached and its image holds D11 |
+| R2 | D11, D11a and D11b on `main` | Tags dmf-init | The launcher asset is attached and its image holds D11, D11a and D11b |
 
 - **The slim image.** D10 pins R1's digest, and it stays unless slim code changes.
-  D12 activates that image, so R1 holds D6a, D7c, D7d, D7e, D7f, D8 with its rebuild and D8a,
+  D12 activates that image, so R1 holds D6a, D7c, D7d, D7e, D7f, D7g, D8 with its rebuild and D8a,
   and decision 124's result route and decision 134's excluded list are in the activated image.
 - **Activation gates on what runs.** The service reports a version and a
   capability list on a protected route of the internal listener, which row D7e
-  builds (decision 152). D11's step reads it (decision 154), and
+  builds (decision 152). Row D7g adds the field `first_passkey` (decision
+  162). D11's step reads it (decision 154), and
   D12's live check asserts it. D12's install step asserts that the deployed
   console's image tag equals the pin, so a stale pin fails the install.
 - **The console.** dmf-infra takes the console's image tag from `cms_image_tag`,
@@ -2666,7 +2792,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 - **The publish job.** Today `launcher` needs the whole `build-push` job. D5
   puts the slim image in its own job with its own cache scope, and `launcher`
   needs only the launcher image job. A test pins the graph.
-- **Installer before activation.** D11 ships in R2 before D12. Until D12 the
+- **Installer before activation.** D11, D11a and D11b ship in R2 before D12. Until D12 the
   checkout lacks `approval-page`, so the step skips with a notice, as installs
   do today. After D12 it runs when the service reports its capability, and the
   install pauses when it doesn't, and a resume asks again (decision 154).
@@ -4062,7 +4188,9 @@ service restarts, when it is burned, or when the confirmation moves it to
 `done`. An ended record is an unknown session ID: the right code then gets the
 uniform refusal. A record in `done` stays known for the result call until its
 retained time (decisions 124 and 135: until the original expiry, and no
-longer), and the right code still gets the uniform refusal. A record is refused when the registry isn't empty (case 33), except
+longer), and the right code still gets the uniform refusal. The capability
+answer's field `first_passkey` reads the registry, so it answers after the
+expiry too (decision 162). A record is refused when the registry isn't empty (case 33), except
 that the result call reads the registry itself.
 
 **A used code.** The code admits one registration: the first valid one moves the
@@ -4829,7 +4957,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 60 | In every option of "Exposure record (G12)", no rendered object (a Service of type NodePort or LoadBalancer, a host port, or an ingress route) reaches the internal listener or the audit owner from outside the cluster, and the page's public listener is exposed on one port (G12). Decision 129 adds the check that the exposure uses the existing ingress controller with TCP passthrough, and the page is exposed on port 443 only. It also adds that the render shows the page's name announced with the address where the ingress controller listens, and the case fails on any other address. Decision 138 takes the mode's address from the ingress controller's Service in the running cluster, when the installer runs and after a wait for it (decisions 149 and 151), and the render fails for the mode that publishes only node ports in the LAN lane. D10's second part builds nothing before its first check, that the controller can route by the name in the TLS hello and pass the stream through. What follows a failed check isn't decided here | D10, second part (the page's Service, policy and ingress) for the part that is built, and D10a for decision 138's address and refusal |
 | 61 | From a LAN client over the deployed path, the test records the address that the service sees, and G4's per-source limit takes that address as the source (G12). Decision 130 adds the check that the service takes its source from the connection's peer address and from no header or PROXY protocol field, so a request that carries a header naming another address leaves the source unchanged. The recorded address must be an address of the ingress controller and not the LAN client's own address, and the case fails on the client's address. The case also checks, on the deployed path, that the address the announcement carries is the address where the ingress controller listens (case 60 renders it). The case keeps two records apart: the address that the service records, and the address that the controller records for a LAN client. D12 records the addresses it observes, with the clients and the path each came from, and claims nothing for clients it didn't observe. For example, if LAN clients share one address at the controller, the limit per address of decision 137 acts as a total for them. If a client has its own address there, its full count doesn't stop clients with other addresses. Groups of clients may also share different addresses. It needs an environment, so only D12 can run it | D12 |
 | 62 | The render shows which policies exist and what their selectors match. The console's policy selects only the service's pods and admits the console. The render doesn't show whether a port-forward's traffic is admitted (G5, G12). Decision 131 adds the check that no policy for the installer exists | D10, second part (the page's Service, policy and ingress) |
-| 63 | The test requires that the installer, through its port-forward on the node with its token, gets a success on a protected route of the internal listener, and the case fails if the installer's call doesn't reach the listener or doesn't succeed. A protected route is every route of the internal listener except `/healthz`. A caller without a valid token (no token, a bad token or another identity) gets `401` or `403` on a protected route where it reaches the port (case 17). `/healthz` may answer without a token, and that doesn't fail the case. Decision 131 gives the installer no policy, so this case claims no refusal by a policy: token review alone refuses the callers above where they reach the port (case 17). Whether the network plugin admits the port-forward's traffic is not established until this case runs, and the installer's success on a protected route would show it. Decision 154 adds what the same run shows. The call on the node gets its success with a token of 600 seconds, and a wrong audience or identity gets `401`. The port-forward to the Service accepts a port that `kubectl` picks and prints it first. If it doesn't, the fallback is a pod found through the Service's selector. The console's policy doesn't stop the port-forward. If it does, the installer needs a policy, which changes G5 and decision 131. Python 3 and the node's administrator access work for the SSH user in the sandbox and in the LAN lane. The node's process list during a call shows no token and no body, and its authentication log shows the commands without a token. About 120 calls in 10 minutes don't make the node's SSH daemon or its ban rules refuse a connection. If one call takes more than about 4 seconds, a wait on the node (one token, one forward, a loop) is the fallback. A dropped SSH link leaves no port-forward after 60 seconds. After a lost answer of `confirm`, the result question shows `done`, and it shows `pending` before `confirm`. A result question after the record's original expiry gets `404`, and the step then ends and says that it doesn't know the result. When the record's 10 minutes pass on the installer's own clock while the outcome is unknown, the step ends the same way, without another ask (decision 154 item 12). The service started by its command with D12's flags listens on `0.0.0.0`, reports `first-enrollment` and refuses an operation session. The skip before D12, the pause when the report is missing and the resume that asks again hold (cases 58 and 59). After the step, the install's logs, the event stream and the node's logs hold no code and no token. It needs an environment, so only D12 can run it (G5, G12) | D12 |
+| 63 | The test requires that the installer, through its port-forward on the node with its token, gets a success on a protected route of the internal listener, and the case fails if the installer's call doesn't reach the listener or doesn't succeed. A protected route is every route of the internal listener except `/healthz`. A caller without a valid token (no token, a bad token or another identity) gets `401` or `403` on a protected route where it reaches the port (case 17). `/healthz` may answer without a token, and that doesn't fail the case. Decision 131 gives the installer no policy, so this case claims no refusal by a policy: token review alone refuses the callers above where they reach the port (case 17). Whether the network plugin admits the port-forward's traffic is not established until this case runs, and the installer's success on a protected route would show it. Decision 154 adds what the same run shows. The call on the node gets its success with a token of 600 seconds, and a wrong audience or identity gets `401`. The port-forward to the Service accepts a port that `kubectl` picks and prints it first. If it doesn't, the fallback is a pod found through the Service's selector. The console's policy doesn't stop the port-forward. If it does, the installer needs a policy, which changes G5 and decision 131. Python 3 and the node's administrator access work for the SSH user in the sandbox and in the LAN lane. The node's process list during a call shows no token and no body, and its authentication log shows the commands without a token. About 120 calls in 10 minutes don't make the node's SSH daemon or its ban rules refuse a connection. If one call takes more than about 4 seconds, a wait on the node (one token, one forward, a loop) is the fallback. A dropped SSH link leaves no port-forward after 60 seconds. After a lost answer of `confirm`, the result question shows `done`, and it shows `pending` before `confirm`. A result question after the record's original expiry gets `404`, and the step then ends and says that it doesn't know the result. When the record's 10 minutes pass on the installer's own clock while the outcome is unknown, the step ends the same way, without another ask (decision 154 item 12). When the registry holds a passkey, the capability answer's field `first_passkey` shows `enrolled`. With no passkey in the registry, it shows `pending` when the first enrollment's change is still unanswered after one more ask of the audit owner, and `none` when no change is pending. The step reads the field before it starts a session and once more after the service refuses the start or the first confirmation (decision 162). The service started by its command with D12's flags listens on `0.0.0.0`, reports `first-enrollment` and refuses an operation session. The skip before D12, the pause when the report is missing and the resume that asks again hold (cases 58 and 59). After the step, the install's logs, the event stream and the node's logs hold no code and no token. It needs an environment, so only D12 can run it (G5, G12) | D12 |
 | 64 | The render holds a limit per client address in a rendered object of the ingress, on the page's route, and the service's own rendered configuration sets no connection limit (G12). Decision 137 amends decision 132: the limit is per client address, and the case doesn't ask for a single total | D10, second part (the page's Service, policy and ingress) for the part that is built, and D10a for the limit |
 | 65 | The test requires that, with the limit reached for one address, a new connection from that address is refused by the ingress and not by the service. A call on a connection that is already open and that passes the service's own checks still succeeds. The case fails otherwise (G4, G12). Decision 137 makes the limit per client address. Whether a new connection from another address passes isn't claimed here: it depends on which addresses the controller sees (case 61), and D12 records them. It needs an environment, so only D12 can run it | D12 |
 | 66 | A screen name in a link reaches no request, header or server log, because no call carries it and the server never sees it (decision 123). A link with a readable session ID and no readable name opens the start screen (decision 123). Decision 133 adds the check that each of the names `first`, `new`, `approve` and `remove` opens the screen that the table of "The link names the screen" gives for it | D8 for the page, D9a for the link builder |
@@ -5372,21 +5500,39 @@ Slice A is dmfdeploy/dmf-init#55.
     point to log lines say, and how the installer learns the result after an
     unknown outcome** (2026-12-04). Decision 159 shows an ending's text only
     where it holds on every path to that ending. Decision 160 settles the
-    first question below for three places. Three questions are open:
+    first question below for three places. Decision 162 settles all three
+    questions:
     1. Three paths end with an unknown outcome before the 10 minutes, and no
        word has a text that holds on them: any other error after the first
        confirmation went out, a repeated confirmation that the service
        doesn't know, and a result question that the service doesn't know.
        How does each of these paths end with the word whose text holds on
-       it?
+       it? Settled: they keep the ending with an unknown outcome, and its
+       text no longer names the 10 minutes, so it holds on each of them
+       (decision 162 item 3).
     2. The details of three endings point to log lines or say which check
        failed, and the step writes no log lines. What do those details say,
-       or what does the step write?
+       or what does the step write? Settled: the step writes one fixed line
+       for each ending, and the three details hold. The detail of the ending
+       for a stopped check says that the lines show what stopped the step
+       (decision 162 item 2).
     3. After an unknown outcome, the stop card's one button starts a new
        session, and the installer can't learn the result. The texts of two
        endings tell the person not to start a new session until they know the
        result, and one of them says that the 10 minutes have passed, which
        doesn't hold on every path. How does the installer learn the result,
-       and what do the two texts say?
+       and what do the two texts say? Settled: the button reads the field
+       `first_passkey` of the capability answer before it starts a session,
+       and it starts one only when no first approval passkey exists and no
+       change is waiting. Both texts tell the person to select the button to
+       check (decision 162 items 1, 4 and 5).
 
-    The answers come before row D12 lets an install reach the step. Open.
+    The answers come before row D12 lets an install reach the step, in rows
+    D7g, D11a and D11b.
+
+34. **Whether the installer's page attaches to a run that is still going**
+    (2026-12-04). After a reload while a run is still going, the page doesn't
+    attach to that run, at the approval step as at every other pause. The page
+    offers a resume from the failed step only when it loads after the run has
+    ended with an error. Whether the page should attach to a running run, as
+    its own part that also covers the older pauses, is open. Open.
