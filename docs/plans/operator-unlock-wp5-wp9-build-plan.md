@@ -1079,7 +1079,7 @@ The operator answered four open items. Numbering continues from decision 151.
         and never the install's key file. (b) The service's capability report
         is its own pull request, row D7e, on a protected route of the internal
         listener. (c) The installer's step sits right before the pause
-        "Establish your first passkey" (decision 154). (d) "No, cancel" at I2 ends the enrollment with a
+        "Complete passkey enrollment" (decisions 154 and 156). (d) "No, cancel" at I2 ends the enrollment with a
         clear message, and the person runs the step again.
      4. **Five details of open point 26, by the stricter option
         (2026-12-03T15:09:21Z).** The signal's token and its variable's name
@@ -1115,14 +1115,15 @@ continues from decision 152.
      built (2026-12-03T19:40:17Z).** Item 3 of decision 148 allows the split,
      because open point 26 is answered (decision 152). The operator hasn't
      ruled on the form of the split and can change it. It has these items:
-     1. **Part 2 has three pull requests, in this order.** This carries out
+     1. **Part 2 has four pull requests, in this order.** This carries out
         item 3 of decision 148. Part 2a is a test runner for the installer's
         frontend and an info symbol component. Part 2b is the install step
         with its skip, its pause, the route for the code, the port-forward and
-        the shared place for the signal's token and its variable's name. Part
-        2c is the screens I1 to I3 with their keyed texts and the warning of
-        case 42. Part 2a waits for no other part. Part 2b waits for D7e. Part
-        2c waits for part 2a and for the route of part 2b.
+        the shared place for the signal's token and its variable's name, in
+        two pull requests (decision 156). Part 2c is the screens I1 to I3 with
+        their keyed texts and the warning of case 42. Part 2a waits for no
+        other part. Part 2b waits for D7e. Part 2c waits for part 2a and for
+        the route of part 2b2.
      2. **The keyed texts of the installer's screens come with part 2c,**
         after the operator's review of the texts. Part 2a builds no text of the
         first-passkey screens.
@@ -1194,9 +1195,10 @@ from decision 153.
      10. **Only part 2b's step reads the capability report.** A recoverable
          pause is a pause whose resume runs the check again. Row D12's
          assertion of the report is its live check.
-     11. **The step sits right before the pause "Establish your first
-         passkey".** That is after `configure` in every install. Row D12 puts
-         the service's role in a playbook that runs before the step.
+     11. **The step sits right before the pause "Complete passkey
+         enrollment".** That is after `configure` in every install (decision
+         156). Row D12 puts the service's role in a playbook that runs before
+         the step.
      12. **The result question is `POST /v1/bootstrap/result`.** The body
          holds the session and nothing else. The answer is `done` or `pending`
          with `200`, and `404` for an ended or an unknown record. The service
@@ -1310,6 +1312,57 @@ approval passkey step and screens. Numbering continues from decision 154.
      The decision changes the paragraph on the first enrollment's order in
      "The administrator's path", and rows I1, I2 and I3 of "First enrollment".
      It settles open point 32.
+
+## Decisions of 2026-12-04
+
+The plan's words on part 2b differ from the code in a few places, and the
+code's count for part 2b passes the size that decision 154 sets. Numbering
+continues from decision 155.
+
+156. **The place of part 2b's step, the split of part 2b, a lost answer of a
+     read, and three corrections (2026-12-04T03:54:22Z).** The operator hasn't
+     ruled on items 1 to 4 and can change them. It has these items:
+     1. **The step sits right before the pause "Complete passkey
+        enrollment".** The installer has two older pauses for the sign-in
+        passkey. "Establish your first passkey" shows only when the
+        setup-request gate is on, and it comes before `configure`. "Complete
+        passkey enrollment" comes after `configure` in every install. Item 11
+        of decision 154 gave the title of the first pause and said "after
+        `configure` in every install", which holds only for the second. Both
+        older pauses stay. The later change that item 1 of decision 155 names
+        renames the texts of both to "sign-in passkey".
+     2. **Part 2b goes in two pull requests.** The code's count for part 2b is
+        about 460 source lines, which passes the 400 of item 15 of decision
+        154, so part 2b splits by that rule. Part 2b1 is the node transport,
+        the client's new calls, the optional `approval-page` line and the
+        reader of the signal. Part 2b2 is the new kind of step, the route for
+        the code, the step, the skip, the step's place in the install and the
+        step's state in the install's list. Part 2b2 waits for part 2b1,
+        because it calls the transport and the client that part 2b1 adds. Part
+        2 has four pull requests, and part 2c waits for the route of part 2b2.
+     3. **A lost answer of one `credential` read doesn't end the step.** The
+        step asks again at the next interval of item 14 of decision 154. Two
+        lost answers in a row end the step, with the message that item 6 of
+        decision 155 gives for a failure before the confirmation. A lost
+        answer of the start still ends the step at once.
+     4. **Three sentences say what the code and the rows hold.** (a) Case 63
+        holds the two endings of item 12 of decision 154: a result question
+        that gets `404`, and the record's 10 minutes on the installer's own
+        clock while the outcome is unknown. (b) The bullet "The slim image" in
+        "Releases and launchers" lists the rows that row R1 lists. (c)
+        "Release smoke check (G10)" says that the approval service has the
+        command `dmf-approval-service` (row D6a), and that the check runs that
+        command.
+
+     The decision changes item 3(c) of decision 152, item 1 of decision 153
+     and item 11 of decision 154. It changes the introduction to "First
+     enrollment" in "The administrator's path", and case 63. It changes row D11
+     of "Pull requests" and the count of pull requests below that table. It
+     changes row D11 of "Gates, sizes and callers". It changes the bullet "The
+     slim image" in "Releases and launchers". It changes the table and the
+     paragraph on the approval service's command, and the sentence on its test
+     configuration, in "Release smoke check (G10)". It changes open points 26
+     and 32.
 
 ## How an administrator approves an operation
 
@@ -1568,7 +1621,7 @@ The first passkey is made at install, with the installer's screen and an
 8-character code ("First enrollment (decision 98)"). The installer's web
 interface shows the QR code of the link (decision 128). D11, which builds the
 installer's screens, isn't built. Its step runs right before the installer's
-pause "Establish your first passkey" (decisions 152 and 154).
+pause "Complete passkey enrollment" (decisions 152, 154 and 156).
 
 | Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
 |---|---|---|---|---|---|
@@ -2345,11 +2398,11 @@ explicit operator step, placed after the last code it must contain.
 | D9a | dmf-cms | The card's second QR code for an approving device, the "Continue on this device" control and the link builder's screen name (decisions 123 and 127) | Hidden until a value says the service exists, as D9 | D9 and decisions 123 and 133 |
 | D10 | dmf-infra | The deployment at zero replicas. Its second part builds nothing before its first check, that the cluster's ingress controller can route by the name in the TLS hello and pass the stream through ("Exposure record (G12)") | Zero replicas, no capability line | R1 |
 | D10a | dmf-infra | A limit per client address on the page's route (decision 137), and the announcement's address in every ingress mode, read when the installer runs, with a wait for the Service's address and a stop with a clear message when none appears, and with the refusal of the mode that publishes only node ports in the LAN lane (decisions 138 and 151) | Zero replicas and no switch, as D10 leaves them | D10, whose second part is merged |
-| D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability, in three parts. Part 1a is the seal of the first copy in Python. Part 1b is the encrypting side's checks, the installer's client for the three routes of D7 and the link builder. Part 2 is the screens I1 to I3 with the step, the skip, the signal and the pause, and a test runner for the screens, in three pull requests (decisions 148, 152 and 153). Part 2a is the test runner and the info symbol. Part 2b is the install step: the node transport, the task step, the route for the code, the optional `approval-page` line, the signal and the skip (decision 154). Part 2c is the screens I1 to I3 with their keyed texts and the warning of case 42. Part 2c waits for part 2a and for the route of part 2b | Skips with a notice while the checkout lacks `approval-page` | D6a, D7, D7e, D7f and D8. The installer's link carries the screen name of decisions 123 and 133 |
+| D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability, in three parts. Part 1a is the seal of the first copy in Python. Part 1b is the encrypting side's checks, the installer's client for the three routes of D7 and the link builder. Part 2 is the screens I1 to I3 with the step, the skip, the signal and the pause, and a test runner for the screens, in four pull requests (decisions 148, 152, 153 and 156). Part 2a is the test runner and the info symbol. Part 2b is the install step, in two pull requests (decisions 154 and 156). Part 2b1 is the node transport, the client's new calls, the optional `approval-page` line and the reader of the signal. Part 2b2 is the new kind of step, the route for the code, the step, the skip, the step's place in the install and its state in the install's list, and it waits for part 2b1. Part 2c is the screens I1 to I3 with their keyed texts and the warning of case 42. Part 2c waits for part 2a and for the route of part 2b2 | Skips with a notice while the checkout lacks `approval-page` | D6a, D7, D7e, D7f and D8. The installer's link carries the screen name of decisions 123 and 133 |
 | D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, D10a, D6a, D7a, D7c, D7d, D7e, D7f, D8's rebuild that calls the result route and passes the excluded list, D9a, R1, R2, C1 |
 
-Thirty pull requests: twenty-five in dmf-init, two in dmf-cms and three in dmf-infra.
-D11 takes five of them (decisions 148 and 153). D8a takes five of them (decisions 150 and 152).
+Thirty-one pull requests: twenty-six in dmf-init, two in dmf-cms and three in dmf-infra.
+D11 takes six of them (decisions 148, 153 and 156). D8a takes five of them (decisions 150 and 152).
 D2 stands alone because it waits for its own contract (G7). D4 and D7 stay
 apart because a reviewer reads the verifier and the takeover and transaction
 work line by line. D7a stays apart because it amends D7's finish of a later enrollment, and D8's
@@ -2389,7 +2442,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D9a | None | Rows 66, 70 and 71 | Not estimated | None |
 | D10 | [G5](#service-to-owner-channel-g5), [G12](#exposure-record-g12) | Rendered manifests (see "Deployment objects"); rows 60, 62 and 64, in D10's second part | 8; 380 and 230 | The record volume keeps one writer |
 | D10a | [G12](#exposure-record-g12) | Rows 60 and 64 as changed, with case 60's refusal of the mode that publishes only node ports | 3; 60 and 100 | None until D12 activates the page |
-| D11 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59; row 71 | 11; 1,070 and 1,185. Part 1a: 80 and 170. Part 1b: 250 and 355. Part 2: 740 and 660 (decision 148). Part 2b alone: 360 and 540 (decision 154), so part 2's total is low | Merges and ships in R2 before D12 |
+| D11 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59; row 71 | 11; 1,070 and 1,185. Part 1a: 80 and 170. Part 1b: 250 and 355. Part 2: 740 and 660 (decision 148). Part 2b alone: about 460 and 700 (decision 156), in part 2b1 (about 150 and 250) and part 2b2 (about 310 and 450), so part 2's total is low | Merges and ships in R2 before D12 |
 | D12 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58; rows 61, 63, 65 and 76, which need an environment; a read of the service's record of refused steps on the real cluster, and the docs section "When a step fails" with the command and the meaning of each reason word (decision 151) | 3; 40 and 120 | See "Releases and launchers" |
 
 ### Releases and launchers
@@ -2401,8 +2454,8 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | R2 | D11 on `main` | Tags dmf-init | The launcher asset is attached and its image holds D11 |
 
 - **The slim image.** D10 pins R1's digest, and it stays unless slim code changes.
-  D12 activates that image, so R1 holds D7c, D7d and D8's rebuild, and decision 124's
-  result route and decision 134's excluded list are in the activated image.
+  D12 activates that image, so R1 holds D6a, D7c, D7d, D7e, D7f, D8 with its rebuild and D8a,
+  and decision 124's result route and decision 134's excluded list are in the activated image.
 - **Activation gates on what runs.** The service reports a version and a
   capability list on a protected route of the internal listener, which row D7e
   builds (decision 152). D11's step reads it (decision 154), and
@@ -3929,12 +3982,11 @@ declares at the tag, and these three on `main` today:
 |---|---|---|
 | The launcher, `python -m dmf_init.main` | The launcher image, the Dockerfile's last stage | Its default command |
 | The audit owner, `dmf-audit-owner` | The slim image, the stage `approval` | Its default command |
-| The approval service | The slim image | The service's constructor (`ApprovalService`), while it has no command of its own |
+| The approval service, `dmf-approval-service` | The slim image | Its command, with the test configuration (row D6a) |
 
-The approval service has no command on `main` and no caller yet ("Slice D build
-order"). Until a pull request gives it one, the check constructs the service in
-the slim image and starts its listeners, as a command would. Once it has a
-command, the check runs that command, and the table gains it.
+The approval service has the command `dmf-approval-service` on `main` (row D6a),
+and nothing deploys it before row D12. The check runs that command in the slim
+image.
 
 **What "starts" means.** An entry point starts when all three hold:
 
@@ -3943,10 +3995,11 @@ command, the check runs that command, and the table gains it.
 2. It reads a test configuration that the check writes: empty directories for
    its volumes, and files with test values for anything else it reads. For the
    audit owner that is its record directory, token file and CA file. For the
-   approval service it is the fields of its configuration on `main`: the state,
-   counter, catalogue and page directories, with a catalogue file that the
-   check writes, and test values for the relying party, origin and console
-   account. For the launcher it is a new, empty data root. The configuration
+   approval service it is the flags that the check passes to its command (row
+   D6a). They are the state, counter, catalogue and page directories, with a
+   catalogue file that the check writes, test values for the relying party,
+   origin and console account, and the ports, the token and CA files and the
+   owner's address. For the launcher it is a new, empty data root. The configuration
    holds no secret and no value that this plan doesn't name.
 3. It reaches its serving state: each of its listeners answers one request from
    the check with an answer of its own. The launcher answers on its web port.
@@ -4578,7 +4631,7 @@ listener returns the uniform refusal unless G4 says otherwise.
 | 60 | In every option of "Exposure record (G12)", no rendered object (a Service of type NodePort or LoadBalancer, a host port, or an ingress route) reaches the internal listener or the audit owner from outside the cluster, and the page's public listener is exposed on one port (G12). Decision 129 adds the check that the exposure uses the existing ingress controller with TCP passthrough, and the page is exposed on port 443 only. It also adds that the render shows the page's name announced with the address where the ingress controller listens, and the case fails on any other address. Decision 138 takes the mode's address from the ingress controller's Service in the running cluster, when the installer runs and after a wait for it (decisions 149 and 151), and the render fails for the mode that publishes only node ports in the LAN lane. D10's second part builds nothing before its first check, that the controller can route by the name in the TLS hello and pass the stream through. What follows a failed check isn't decided here | D10, second part (the page's Service, policy and ingress) for the part that is built, and D10a for decision 138's address and refusal |
 | 61 | From a LAN client over the deployed path, the test records the address that the service sees, and G4's per-source limit takes that address as the source (G12). Decision 130 adds the check that the service takes its source from the connection's peer address and from no header or PROXY protocol field, so a request that carries a header naming another address leaves the source unchanged. The recorded address must be an address of the ingress controller and not the LAN client's own address, and the case fails on the client's address. The case also checks, on the deployed path, that the address the announcement carries is the address where the ingress controller listens (case 60 renders it). The case keeps two records apart: the address that the service records, and the address that the controller records for a LAN client. D12 records the addresses it observes, with the clients and the path each came from, and claims nothing for clients it didn't observe. For example, if LAN clients share one address at the controller, the limit per address of decision 137 acts as a total for them. If a client has its own address there, its full count doesn't stop clients with other addresses. Groups of clients may also share different addresses. It needs an environment, so only D12 can run it | D12 |
 | 62 | The render shows which policies exist and what their selectors match. The console's policy selects only the service's pods and admits the console. The render doesn't show whether a port-forward's traffic is admitted (G5, G12). Decision 131 adds the check that no policy for the installer exists | D10, second part (the page's Service, policy and ingress) |
-| 63 | The test requires that the installer, through its port-forward on the node with its token, gets a success on a protected route of the internal listener, and the case fails if the installer's call doesn't reach the listener or doesn't succeed. A protected route is every route of the internal listener except `/healthz`. A caller without a valid token (no token, a bad token or another identity) gets `401` or `403` on a protected route where it reaches the port (case 17). `/healthz` may answer without a token, and that doesn't fail the case. Decision 131 gives the installer no policy, so this case claims no refusal by a policy: token review alone refuses the callers above where they reach the port (case 17). Whether the network plugin admits the port-forward's traffic is not established until this case runs, and the installer's success on a protected route would show it. Decision 154 adds what the same run shows. The call on the node gets its success with a token of 600 seconds, and a wrong audience or identity gets `401`. The port-forward to the Service accepts a port that `kubectl` picks and prints it first. If it doesn't, the fallback is a pod found through the Service's selector. The console's policy doesn't stop the port-forward. If it does, the installer needs a policy, which changes G5 and decision 131. Python 3 and the node's administrator access work for the SSH user in the sandbox and in the LAN lane. The node's process list during a call shows no token and no body, and its authentication log shows the commands without a token. About 120 calls in 10 minutes don't make the node's SSH daemon or its ban rules refuse a connection. If one call takes more than about 4 seconds, a wait on the node (one token, one forward, a loop) is the fallback. A dropped SSH link leaves no port-forward after 60 seconds. After a lost answer of `confirm`, the result question shows `done`, and it shows `pending` before `confirm`. The service started by its command with D12's flags listens on `0.0.0.0`, reports `first-enrollment` and refuses an operation session. The skip before D12, the pause when the report is missing and the resume that asks again hold (cases 58 and 59). After the step, the install's logs, the event stream and the node's logs hold no code and no token. It needs an environment, so only D12 can run it (G5, G12) | D12 |
+| 63 | The test requires that the installer, through its port-forward on the node with its token, gets a success on a protected route of the internal listener, and the case fails if the installer's call doesn't reach the listener or doesn't succeed. A protected route is every route of the internal listener except `/healthz`. A caller without a valid token (no token, a bad token or another identity) gets `401` or `403` on a protected route where it reaches the port (case 17). `/healthz` may answer without a token, and that doesn't fail the case. Decision 131 gives the installer no policy, so this case claims no refusal by a policy: token review alone refuses the callers above where they reach the port (case 17). Whether the network plugin admits the port-forward's traffic is not established until this case runs, and the installer's success on a protected route would show it. Decision 154 adds what the same run shows. The call on the node gets its success with a token of 600 seconds, and a wrong audience or identity gets `401`. The port-forward to the Service accepts a port that `kubectl` picks and prints it first. If it doesn't, the fallback is a pod found through the Service's selector. The console's policy doesn't stop the port-forward. If it does, the installer needs a policy, which changes G5 and decision 131. Python 3 and the node's administrator access work for the SSH user in the sandbox and in the LAN lane. The node's process list during a call shows no token and no body, and its authentication log shows the commands without a token. About 120 calls in 10 minutes don't make the node's SSH daemon or its ban rules refuse a connection. If one call takes more than about 4 seconds, a wait on the node (one token, one forward, a loop) is the fallback. A dropped SSH link leaves no port-forward after 60 seconds. After a lost answer of `confirm`, the result question shows `done`, and it shows `pending` before `confirm`. A result question after the record's original expiry gets `404`, and the step then ends and says that it doesn't know the result. When the record's 10 minutes pass on the installer's own clock while the outcome is unknown, the step ends the same way, without another ask (decision 154 item 12). The service started by its command with D12's flags listens on `0.0.0.0`, reports `first-enrollment` and refuses an operation session. The skip before D12, the pause when the report is missing and the resume that asks again hold (cases 58 and 59). After the step, the install's logs, the event stream and the node's logs hold no code and no token. It needs an environment, so only D12 can run it (G5, G12) | D12 |
 | 64 | The render holds a limit per client address in a rendered object of the ingress, on the page's route, and the service's own rendered configuration sets no connection limit (G12). Decision 137 amends decision 132: the limit is per client address, and the case doesn't ask for a single total | D10, second part (the page's Service, policy and ingress) for the part that is built, and D10a for the limit |
 | 65 | The test requires that, with the limit reached for one address, a new connection from that address is refused by the ingress and not by the service. A call on a connection that is already open and that passes the service's own checks still succeeds. The case fails otherwise (G4, G12). Decision 137 makes the limit per client address. Whether a new connection from another address passes isn't claimed here: it depends on which addresses the controller sees (case 61), and D12 records them. It needs an environment, so only D12 can run it | D12 |
 | 66 | A screen name in a link reaches no request, header or server log, because no call carries it and the server never sees it (decision 123). A link with a readable session ID and no readable name opens the start screen (decision 123). Decision 133 adds the check that each of the names `first`, `new`, `approve` and `remove` opens the screen that the table of "The link names the screen" gives for it | D8 for the page, D9a for the link builder |
@@ -5065,7 +5118,7 @@ Slice A is dmfdeploy/dmf-init#55.
     Settled by decision 152: points 1, 3, 4 and 6 for now, and points 2, 5, 7, 8
     and 9 by the stricter option. The plan adds no case row here. Decision 154
     then settles points 2, 4, 5 and 9: the file for point 2, the step's place
-    before the pause "Establish your first passkey" for point 4, the node for
+    before the pause "Complete passkey enrollment" (decision 156) for point 4, the node for
     point 5 and the route for point 9. The playbook that deploys the page stays
     with row D12.
 
@@ -5114,4 +5167,5 @@ Slice A is dmfdeploy/dmf-init#55.
     what a person calls each. The operator answers both with the texts of the
     installer's screens (decision 153). Settled by decision 155: the older pause
     stays, this passkey is the "approval passkey", and a later change renames the
-    older pause's texts to "sign-in passkey".
+    older pause's texts to "sign-in passkey". The install has two older pauses for
+    the sign-in passkey, and the rename covers both (decision 156).
