@@ -1236,6 +1236,81 @@ from decision 153.
      callers". It changes rows D11 and D12 of "Pull requests", row D11 of
      "Gates, sizes and callers", and the count of pull requests.
 
+## Decisions of 2026-12-03, eighth set
+
+The operator answered ten questions on the texts of the installer's first
+approval passkey step and screens. Numbering continues from decision 154.
+
+155. **The texts of the installer's first approval passkey step and screens
+     (2026-12-03T19:56:27Z).** The operator chose items 1 to 8. The operator
+     hasn't ruled on items 9 to 12 and can change them. It has these items:
+     1. **This passkey is the "approval passkey" in every text of the step and
+        its screens.** The installer's older pause "Establish your first
+        passkey" stays. A later change renames that pause's texts to "sign-in
+        passkey", and this decision writes no text for that pause. The
+        operator chose this.
+     2. **A session lasts 10 minutes, and each thing has its own name.** The
+        wait text of I1 says "A session lasts 10 minutes", which is true at any
+        moment. The texts say "the QR code" and "the 8-character code", never
+        "the code" alone. The operator chose this.
+     3. **An ending message shows in the install's existing stop card.** Every
+        failure and the cancel at I2 end the step, and the card holds the
+        message, the last lines of the log and a button to run the step again.
+        I1, I2 and the pauses show as screens of the installer. The operator
+        chose this.
+     4. **The warning of case 42 shows once, on the install's last screen, and
+        never blocks.** It shows only when this step enrolled a passkey, with
+        the symbol and the word "Recommended". I3 no longer holds it. The text
+        is "Add an approval passkey that lives in another account. Keep at
+        least two approval passkeys, so a lost device or account doesn't lock
+        you out." Behind the info symbol: "This screen doesn't know which
+        account holds this passkey." The operator chose this.
+     5. **A refused confirmation has two states.** The first refused send
+        leaves the registry as it was ("Transaction protocol (G1)"), so its
+        text says that the installer didn't add an approval passkey and how to
+        start again. A refusal after "Try again" doesn't show that the first
+        send changed nothing, so its text keeps W12's warning not to start a
+        new session until the result is known. The operator chose this.
+     6. **A failure before the confirmation says that no approval passkey was
+        added, and how to start again.** It carries no warning against a new
+        session, because the installer has sent only the start and reads. A
+        code that stopped working before the 10 minutes ended has its own text,
+        and its detail names both causes: ten wrong tries and a restart of the
+        service. The operator chose this.
+     7. **I2 offers "Try again" after a lost answer of the confirmation and
+        after an answer that says the change hasn't finished.** A tap first
+        asks the result question (decision 154). If the answer is `done`, I3
+        shows. Otherwise the step goes on by the rule of decision 152 item 1.
+        The operator chose this.
+     8. **A skipped step shows a visible line on its row.** When the checkout
+        lacks `approval-page`, the install's list of steps shows a line on the
+        step's row that says the installer skipped it (decision 154 item 7).
+        The operator chose this.
+     9. **The keys follow decision 150 item 2.** One key holds one whole
+        sentence or label, with named placeholders, and no text is joined from
+        parts. A text that differs by state has one key for each state, so the
+        two refused states of item 5 have two keys.
+     10. **Two states follow "Try again" at I2.** A result question that
+         finds no record ends the step with a text that keeps the warning
+         against a new session. The step ends the same way, with the same
+         text, when the record's 10 minutes pass on the installer's own clock
+         while the outcome is unknown (decision 154 item 12). A result
+         question that gets no answer leaves I2 on screen with "Try again".
+     11. **The full table of the installer's texts comes with part 2c.** The
+         plan holds the sentences of I1 to I3 and these rules. The table, with
+         its keys, is built from the table that the operator reviewed
+         (decision 153 item 2). No other part builds a text.
+     12. **Two points wait for the operator.** The page's start button on S
+         keeps "Set up the first passkey" while the installer says "approval
+         passkey". The installer's two texts that follow an unknown outcome,
+         a repeated refusal and "not finished", leave out "ask the person who
+         runs the installation", because the installer's reader is that person.
+         The page keeps the phrase (open point 29).
+
+     The decision changes the paragraph on the first enrollment's order in
+     "The administrator's path", and rows I1, I2 and I3 of "First enrollment".
+     It settles open point 32.
+
 ## How an administrator approves an operation
 
 In steady state the sandbox unseals itself, so approvals are rare: the monthly
@@ -1367,8 +1442,9 @@ the 16 characters and, at the first enrollment, the installer's 8-character code
 [decisions 98 and 123].
 
 At the first enrollment, the installer shows a QR code, the page's address and
-the code (I1). The new device scans the code, passes the certificate step if it
-needs one, enters the code (P1), and then takes the same screens as a later
+the 8-character code (I1). The new device scans the QR code, passes the
+certificate step if it needs one, enters the 8-character code (P1), and then
+takes the same screens as a later
 enrollment (N1 to N3, then N4). The installer shows the comparison and the end
 (I2 and I3).
 
@@ -1496,10 +1572,10 @@ pause "Establish your first passkey" (decisions 152 and 154).
 
 | Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
 |---|---|---|---|---|---|
-| I1. The installer shows the first enrollment | "Scan this code with your device, then enter the code shown here. The code appears only here." The QR code, the page's address and the 8-character code | Scan with the new device | "Waiting for a passkey on your device. This session ends in 10 minutes." | P1 on the device. I2 once the device is ready | W2 |
+| I1. The installer shows the first enrollment | "Scan the QR code with your device, then enter the 8-character code shown here. The 8-character code appears only here." The QR code, the page's address and the 8-character code | Scan with the new device | "Waiting for an approval passkey on your device. A session lasts 10 minutes." | P1 on the device. I2 once the device is ready | W2 |
 | P1. Enter the code (page, new device) | "Enter the code that the installer shows." | Type the 8 characters and tap "Continue" | None. The page sends nothing at "Continue" | N1 | None |
-| I2. Compare and confirm (installer) | "Does your device show these 16 characters?" | Answer "Yes, they match" or "No, cancel". "No, cancel" ends the enrollment with a clear message, and the person runs the step again (decision 152) | "Confirming." | I3 | W9, W12, W16 |
-| I3. Done (installer) | "The first passkey is enrolled." The second-passkey warning of case 42 shows here once, if it applies, and never blocks (decision 152) | None | None | None | None |
+| I2. Compare and confirm (installer) | "Does your device show these 16 characters?" | Answer "Yes, they match" or "No, cancel". "No, cancel" ends the enrollment with a message in the install's stop card, and the person runs the step again (decisions 152 and 155). After a lost answer, or an answer that says the change hasn't finished, "Try again" shows, and a tap asks the result question first (decision 155) | "Confirming." | I3 | W9, W12, W16, W21 |
+| I3. Done (installer) | "The approval passkey is enrolled." The second-passkey warning of case 42 shows once on the install's last screen, if it applies, and never blocks (decisions 152 and 155) | None | None | None | None |
 
 After a refused first request, W3 shows with a button, "Type the code again"
 (decision 150). The button opens P1, and the name that the person typed stays and
@@ -5036,4 +5112,6 @@ Slice A is dmfdeploy/dmf-init#55.
     for the first approving passkey. The same question has a second half: with
     both pauses, the installer speaks of two kinds of passkey, and no row says
     what a person calls each. The operator answers both with the texts of the
-    installer's screens (decision 153). Open.
+    installer's screens (decision 153). Settled by decision 155: the older pause
+    stays, this passkey is the "approval passkey", and a later change renames the
+    older pause's texts to "sign-in passkey".
