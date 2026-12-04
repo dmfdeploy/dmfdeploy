@@ -1110,21 +1110,21 @@ The operator answered four open items. Numbering continues from decision 151.
 Part 2 of row D11 is split, as item 3 of decision 148 allows. Numbering
 continues from decision 152.
 
-153. **Part 2 of row D11 goes in six pull requests, the installer's screen
+153. **Part 2 of row D11 goes in eight pull requests, the installer's screen
      texts wait for the operator's review, and the plan records three rows as
      built (2026-12-03T19:40:17Z).** Item 3 of decision 148 allows the split,
      because open point 26 is answered (decision 152). The operator hasn't
      ruled on the form of the split and can change it. It has these items:
-     1. **Part 2 has six pull requests, in this order.** This carries out
+     1. **Part 2 has eight pull requests, in this order.** This carries out
         item 3 of decision 148. Part 2a is a test runner for the installer's
         frontend and an info symbol component. Part 2b is the install step
         with its skip, its pause, the route for the code, the port-forward and
         the shared place for the signal's token and its variable's name, in
-        three pull requests (decisions 156 and 157). Part 2c is the screens I1
-        to I3 with their keyed texts and the warning of case 42, in two pull
-        requests (decision 158). Part 2a waits for no other part. Part 2b
-        waits for D7e. Part 2c waits for part 2a, for the route of part 2b2
-        and for part 2b3.
+        four pull requests (decisions 156, 157 and 160). Part 2c is the screens
+        I1 to I3 with their keyed texts and the warning of case 42, in three
+        pull requests (decisions 158 and 160). Part 2a waits for no other
+        part. Part 2b waits for D7e. Part 2c waits for part 2a, for the route
+        of part 2b2 and for part 2b3.
      2. **The keyed texts of the installer's screens come with part 2c,**
         after the operator's review of the texts. Part 2a builds no text of the
         first-passkey screens.
@@ -1332,15 +1332,16 @@ continues from decision 155.
         `configure` in every install", which holds only for the second. Both
         older pauses stay. The later change that item 1 of decision 155 names
         renames the texts of both to "sign-in passkey".
-     2. **Part 2b goes in three pull requests.** The count for part 2b is
-        about 615 source lines, which passes the 400 of item 15 of decision
+     2. **Part 2b goes in four pull requests.** The count for part 2b is
+        about 645 source lines, which passes the 400 of item 15 of decision
         154, so part 2b splits by that rule (decision 157). Part 2b1 is the
         node transport, the client's new calls, the optional `approval-page`
         line and the reader of the signal. Part 2b2 is the new kind of step,
         the route for the code and the step. Part 2b3 is the skip, the step's
         place in the install and the step's state in the install's list. Part
         2b2 waits for part 2b1, because it calls the transport and the client
-        that part 2b1 adds. Part 2b3 waits for part 2b2. Part 2 has six pull
+        that part 2b1 adds. Part 2b3 waits for part 2b2. Part 2b4 is the
+        precise endings of decision 160. Part 2 has eight pull
         requests, and part 2c waits for the route of part 2b2 and for part
         2b3.
      3. **A lost answer of one `credential` read doesn't end the step.** The
@@ -1367,7 +1368,7 @@ continues from decision 155.
      configuration, in "Release smoke check (G10)". It changes open points 26
      and 32.
 
-157. **Part 2b goes in three pull requests (2026-12-04T05:07:27Z).** The operator
+157. **Part 2b goes in four pull requests (2026-12-04T05:07:27Z).** The operator
      hasn't ruled on it and can change it. Part 2b2 passed its size while it
      was built. With the new kind of step, the route for the code and the
      step, its source is about 380 lines, and the skip, the step's place in
@@ -1378,8 +1379,9 @@ continues from decision 155.
      route for the code and the step. Nothing in the install calls the step
      until part 2b3, and part 2b2 waits for part 2b1. Part 2b3 is the skip,
      the step's place in the install and the step's state in the install's
-     list, and it waits for part 2b2. Part 2 has six pull requests, row D11
-     takes eight of the thirty-three, and part 2c waits for part 2a, for the
+     list, and it waits for part 2b2. Part 2b4 is the precise endings of
+     decision 160. Part 2 has eight pull requests, row D11
+     takes ten of the thirty-five, and part 2c waits for part 2a, for the
      route of part 2b2 and for part 2b3.
 
      The decision changes item 2 of decision 156, and the heading and item 1
@@ -1387,18 +1389,19 @@ continues from decision 155.
      pull requests below that table. It changes row D11 of "Gates, sizes and
      callers".
 
-158. **Part 2c goes in two pull requests (2026-12-04T06:55:08Z).** The operator
-     hasn't ruled on it and can change it. The count for part 2c is about 385
-     source lines. Item 15 of decision 154 gives about 400 lines as the size
-     for a split, and part 2c comes close to it, so part 2c splits. Part 2c1
-     is the keyed table of the installer's texts, the texts of the step's
-     endings that decision 159 lets show in the install's stop card, and the
-     skipped step's row in the install's list. It waits for part 2a, for the
-     route of part 2b2 and for part 2b3. Part 2c2 is the screens I1 and I2
-     with the step's pauses, the
-     screen I3, and the warning of case 42 on the install's last screen. It
-     waits for part 2c1. Part 2 has six pull requests, and row D11 takes
-     eight of the thirty-three.
+158. **Part 2c goes in three pull requests
+     (2026-12-04T06:55:08Z).** The operator hasn't ruled on it and can
+     change it. The count for part 2c is about 413 source lines. Item 15 of
+     decision 154 gives about 400 lines as the size for a split, and part 2c
+     passes it, so part 2c splits. Part 2c1 is the keyed table of the
+     installer's texts, the texts of the step's endings that decision 159
+     lets show in the install's stop card, and the skipped step's row in the
+     install's list. It waits for part 2a, for the route of part 2b2 and for
+     part 2b3. Part 2c2 is the screens I1 to I3 with the step's pauses and
+     the poll of the enrollment route, without the warning of case 42. It
+     waits for part 2c1. Part 2c3 is the warning of case 42 on the install's
+     last screen (decision 160). It waits for part 2c2. Part 2 has eight pull
+     requests, and row D11 takes ten of the thirty-five.
 
      The decision changes item 1 of decision 153 and its heading, item 2 of
      decision 156 and the last sentence of decision 157. It changes row D11 of
@@ -1429,8 +1432,10 @@ continues from decision 155.
         every sentence of the detail holds on every path, and it leaves the
         detail out otherwise. Every key stays in the table. Today the rule
         gives three groups.
-        The first group shows its line and its detail. It holds one ending:
-        the service refuses the first send of the confirmation.
+        The first group shows its line and its detail. It holds four endings:
+        the person cancels, the 10 minutes pass, the record ended before the
+        10 minutes, and the service refuses the first send of the
+        confirmation. Decision 160 makes the first three precise.
         The second group shows its line without the detail. It holds three
         endings. In the first, the service refuses the step before the
         confirmation, or doesn't accept the installer's token at the first
@@ -1444,18 +1449,9 @@ continues from decision 155.
         ending also shows its reference line, which the table of the
         installer's texts holds (decision 155 item 11).
         The third group shows the install's existing error text, with the
-        button. It holds five endings. In the first, the person cancels. A
-        cancel that arrives after the confirmation went out ends the same way,
-        and then "didn't add an approval passkey" may be false. After a lost
-        answer, or an answer that says the change hasn't finished, row I2
-        shows "Try again" in that case, but a direct call can still send a
-        cancel. In the second, the 10 minutes pass. The step ends the same way
-        when the service doesn't know the record at the first confirmation,
-        which can come before the 10 minutes. In the third, the record ended
-        before the 10 minutes. A call can cross the deadline before its answer
-        arrives. The fourth and the fifth are the two endings with an unknown
-        outcome: the service refuses a repeated send of the confirmation, or
-        the outcome stays unknown. Their texts tell the person not to start a
+        button. It holds the two endings with an unknown outcome: the service
+        refuses a repeated send of the confirmation, or the outcome stays
+        unknown. Their texts tell the person not to start a
         new session until they know the result. The card's one button starts
         one, and the installer can't learn the result. One of the two texts
         also says that the 10 minutes have passed, and that doesn't hold on
@@ -1464,18 +1460,90 @@ continues from decision 155.
         card shows no warning against a new session. Item 5 records that the
         operator chose its texts, and the operator hasn't ruled on setting
         them aside.
-        A later change makes the step's endings precise, so that each path
-        ends with the word whose text holds on it. A later decision settles
-        the details that point to log lines, how the installer learns the
-        result after an unknown outcome, and what the two texts for it say.
-        Both come before row D12 lets an install reach the step. Then the
-        texts come back. Open point 33 records the questions.
+        Decision 160 makes the step's endings precise in three places, so that
+        the cancel, the 10 minutes passed and the record ended before the 10
+        minutes show their texts. A later decision settles the three paths
+        that end with an unknown outcome before the 10 minutes, the details
+        that point to log lines, how the installer learns the result after an
+        unknown outcome, and what the two texts for it say. These come before
+        row D12 lets an install reach the step. Then the texts come back.
+        Open point 33 records the questions.
 
      The decision changes the sentence on part 2c1 in decision 158. It changes
      row D11 of "Pull requests" in its sentence on part 2c1 and in its cell on
      the skip. It sets aside, until a later decision, the text of the second
      state of item 5 and the text of item 10 of decision 155. It adds open
      point 33.
+
+160. **The step's endings become precise in three places, and a progress
+     line states what the installer knew (2026-12-04T10:00:40Z).** The
+     operator hasn't ruled on items 1 to 6 and can change them. It has these
+     items:
+     1. **Three places give each path the word whose text holds on it.**
+        (a) A cancel that arrives after the first confirmation went out is
+        ignored, as is any action that the step doesn't expect there. The
+        step waits at the pause again. The screens offer no cancel at that
+        point, and row I2 shows "Try again". (b) When the service doesn't
+        know the record at the first confirmation, or at a read of the
+        evidence, the installer reads its own clock after the answer. Before
+        the record's 10 minutes, the step ends as "the record ended before
+        the 10 minutes". At or after them, it ends as "the 10 minutes
+        passed". (c) The service can't have applied a first confirmation that
+        it answers with "unknown session", because it checks the record
+        before it writes. So "didn't add an approval passkey" holds at both
+        endings.
+     2. **Three endings show their line and their detail again.** They are
+        the cancel, the 10 minutes passed, and the record ended before the 10
+        minutes. The rule of decision 159 stays: the card shows an ending's
+        text only where it holds on every path to that ending. After item 1,
+        it holds on every path to these three. Item 2 of decision 159
+        changes in place, so that the plan states one list. Its first group
+        now holds these three endings and the refusal of the first send, and
+        its third group holds only the two endings with an unknown outcome.
+        Decision 159's sentences on those two stay as they are.
+     3. **A progress line or a notice states what the installer knew at its
+        last read of the service.** It counts as true when it was true at
+        that read. The rule of decision 159 covers the pauses and screens of
+        part 2c2 in this sense. Two things follow in part 2c2. The screen
+        shows no line after "No, cancel". The pause that waits for the
+        service shows its line without its detail. That detail says that the
+        install stays paused until the service reports that it's ready, and
+        "Check again" can end in a refusal.
+     4. **Open point 33 changes.** Its first question is settled for the
+        three places of item 1. It stays open for three paths that end with
+        an unknown outcome before the 10 minutes, where no text fits: any
+        other error after the first confirmation went out, a repeated
+        confirmation that the service doesn't know, and a result question
+        that the service doesn't know.
+     5. **The warning of case 42 comes in its own pull request, part 2c3.**
+        The page learns that the step enrolled the passkey from the step's
+        ending in the run's stream. A retry of a later step starts a new run
+        at that step, and its stream holds no ending of the steps before it.
+        A reload loses the page's state, and the installer's record of a
+        failed run on disk holds no step's ending. So the warning on the
+        last screen wouldn't show after a retry of a later step or after a
+        reload. Part 2c2 is the screens I1 to I3 with their pauses and the poll
+        of the enrollment route, without the warning. Part 2c3 is the warning
+        on the last screen. It makes the installer keep each finished step's
+        ending in its own record of the run, and hand the earlier endings to
+        a run that starts at a later step, so that the warning also shows
+        after a retry and after a reload. Part 2c3 waits for part 2c2. It is
+        about 50 source lines and about 150 test lines, and part 2c2 loses
+        about 22 source lines of its estimate.
+     6. **The precise endings come in their own pull request, part 2b4.**
+        Part 2b4 makes the step's endings precise in the three places of item
+        1 and lets the three endings of item 2 show their text again. It
+        waits for part 2c1, because it changes the list of endings that part
+        2c1 adds. It is about 30 source lines and about 90 test lines. Part 2
+        has eight pull requests, part 2b has four, part 2c has three, and row
+        D11 takes ten of the thirty-five.
+
+     The decision changes item 2 of decision 159: its first group, its third
+     group and the paragraph that follows the groups. It changes the heading
+     and item 1 of decision 153, item 2 of decision 156, decision 157 in its
+     heading and its last two sentences, and decision 158. It changes row D11
+     of "Pull requests" and the count of pull requests below that table. It
+     changes row D11 of "Gates, sizes and callers". It changes open point 33.
 
 ## How an administrator approves an operation
 
@@ -2511,11 +2579,11 @@ explicit operator step, placed after the last code it must contain.
 | D9a | dmf-cms | The card's second QR code for an approving device, the "Continue on this device" control and the link builder's screen name (decisions 123 and 127) | Hidden until a value says the service exists, as D9 | D9 and decisions 123 and 133 |
 | D10 | dmf-infra | The deployment at zero replicas. Its second part builds nothing before its first check, that the cluster's ingress controller can route by the name in the TLS hello and pass the stream through ("Exposure record (G12)") | Zero replicas, no capability line | R1 |
 | D10a | dmf-infra | A limit per client address on the page's route (decision 137), and the announcement's address in every ingress mode, read when the installer runs, with a wait for the Service's address and a stop with a clear message when none appears, and with the refusal of the mode that publishes only node ports in the LAN lane (decisions 138 and 151) | Zero replicas and no switch, as D10 leaves them | D10, whose second part is merged |
-| D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability, in three parts. Part 1a is the seal of the first copy in Python. Part 1b is the encrypting side's checks, the installer's client for the three routes of D7 and the link builder. Part 2 is the screens I1 to I3 with the step, the skip, the signal and the pause, and a test runner for the screens, in six pull requests (decisions 148, 152, 153, 156, 157 and 158). Part 2a is the test runner and the info symbol. Part 2b is the install step, in three pull requests (decisions 154, 156 and 157). Part 2b1 is the node transport, the client's new calls, the optional `approval-page` line and the reader of the signal. Part 2b2 is the new kind of step, the route for the code and the step, and it waits for part 2b1. Part 2b3 is the skip, the step's place in the install and its state in the install's list, and it waits for part 2b2. Part 2c is the screens I1 to I3 with their keyed texts and the warning of case 42, in two pull requests (decision 158). Part 2c1 is the keyed table of the installer's texts, the texts of the step's endings that decision 159 lets show in the install's stop card, and the skipped step's row in the install's list. Part 2c1 waits for part 2a, for the route of part 2b2 and for part 2b3. Part 2c2 is the screens I1 and I2 with the step's pauses, the screen I3, and the warning of case 42 on the install's last screen, and it waits for part 2c1 | Skips with a notice while the checkout lacks `approval-page`, and when the install has no page name (decision 159) | D6a, D7, D7e, D7f and D8. The installer's link carries the screen name of decisions 123 and 133 |
+| D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability, in three parts. Part 1a is the seal of the first copy in Python. Part 1b is the encrypting side's checks, the installer's client for the three routes of D7 and the link builder. Part 2 is the screens I1 to I3 with the step, the skip, the signal and the pause, and a test runner for the screens, in eight pull requests (decisions 148, 152, 153, 156, 157, 158 and 160). Part 2a is the test runner and the info symbol. Part 2b is the install step, in four pull requests (decisions 154, 156, 157 and 160). Part 2b1 is the node transport, the client's new calls, the optional `approval-page` line and the reader of the signal. Part 2b2 is the new kind of step, the route for the code and the step, and it waits for part 2b1. Part 2b3 is the skip, the step's place in the install and its state in the install's list, and it waits for part 2b2. Part 2c is the screens I1 to I3 with their keyed texts and the warning of case 42, in three pull requests (decisions 158 and 160). Part 2c1 is the keyed table of the installer's texts, the texts of the step's endings that decision 159 lets show in the install's stop card, and the skipped step's row in the install's list. Part 2c1 waits for part 2a, for the route of part 2b2 and for part 2b3. Part 2c2 is the screens I1 to I3 with the step's pauses and the poll of the enrollment route, without the warning of case 42, and it waits for part 2c1. Part 2c3 is the warning of case 42 on the install's last screen, and it waits for part 2c2. Part 2b4 makes the step's endings precise in the three places of decision 160 and lets three endings show their text again, and it waits for part 2c1 | Skips with a notice while the checkout lacks `approval-page`, and when the install has no page name (decision 159) | D6a, D7, D7e, D7f and D8. The installer's link carries the screen name of decisions 123 and 133 |
 | D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, D10a, D6a, D7a, D7c, D7d, D7e, D7f, D8's rebuild that calls the result route and passes the excluded list, D9a, R1, R2, C1 |
 
-Thirty-three pull requests: twenty-eight in dmf-init, two in dmf-cms and three in dmf-infra.
-D11 takes eight of them (decisions 148, 153, 156, 157 and 158). D8a takes five of them (decisions 150 and 152).
+Thirty-five pull requests: thirty in dmf-init, two in dmf-cms and three in dmf-infra.
+D11 takes ten of them (decisions 148, 153, 156, 157, 158 and 160). D8a takes five of them (decisions 150 and 152).
 D2 stands alone because it waits for its own contract (G7). D4 and D7 stay
 apart because a reviewer reads the verifier and the takeover and transaction
 work line by line. D7a stays apart because it amends D7's finish of a later enrollment, and D8's
@@ -2555,7 +2623,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D9a | None | Rows 66, 70 and 71 | Not estimated | None |
 | D10 | [G5](#service-to-owner-channel-g5), [G12](#exposure-record-g12) | Rendered manifests (see "Deployment objects"); rows 60, 62 and 64, in D10's second part | 8; 380 and 230 | The record volume keeps one writer |
 | D10a | [G12](#exposure-record-g12) | Rows 60 and 64 as changed, with case 60's refusal of the mode that publishes only node ports | 3; 60 and 100 | None until D12 activates the page |
-| D11 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59; row 71 | 11; 1,070 and 1,185. Part 1a: 80 and 170. Part 1b: 250 and 355. Part 2: 740 and 660 (decision 148). Part 2b alone: about 615 and 1,390 (decision 157), in part 2b1 (about 180 and 520), part 2b2 (about 380 and 780) and part 2b3 (about 55 and 90). Part 2c alone: about 385 and 585 (decision 158), in part 2c1 (about 160 and 220) and part 2c2 (about 225 and 365), so part 2's total is low | Merges and ships in R2 before D12 |
+| D11 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59; row 71 | 11; 1,070 and 1,185. Part 1a: 80 and 170. Part 1b: 250 and 355. Part 2: 740 and 660 (decision 148). Part 2b alone: about 645 and 1,480 (decisions 157 and 160), in part 2b1 (about 180 and 520), part 2b2 (about 380 and 780), part 2b3 (about 55 and 90) and part 2b4 (about 30 and 90). Part 2c alone: about 413 and 735 (decisions 158 and 160), in part 2c1 (about 160 and 220), part 2c2 (about 203 and 365) and part 2c3 (about 50 and 150), so part 2's total is low | Merges and ships in R2 before D12 |
 | D12 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58; rows 61, 63, 65 and 76, which need an environment; a read of the service's record of refused steps on the real cluster, and the docs section "When a step fails" with the command and the meaning of each reason word (decision 151) | 3; 40 and 120 | See "Releases and launchers" |
 
 ### Releases and launchers
@@ -5283,13 +5351,17 @@ Slice A is dmfdeploy/dmf-init#55.
     older pause's texts to "sign-in passkey". The install has two older pauses for
     the sign-in passkey, and the rename covers both (decision 156).
 
-33. **How the step's endings become precise, what the details that point to
-    log lines say, and how the installer learns the result after an unknown
-    outcome** (2026-12-04). Decision 159 shows an ending's text only where it
-    holds on every path to that ending. Three questions are open:
-    1. The step's endings are coarser than the texts of decision 155. One
-       ending covers several paths, and a text can hold on some and not on
-       others. How does each path end with the word whose text holds on it?
+33. **How the three paths with an unknown outcome end, what the details that
+    point to log lines say, and how the installer learns the result after an
+    unknown outcome** (2026-12-04). Decision 159 shows an ending's text only
+    where it holds on every path to that ending. Decision 160 settles the
+    first question below for three places. Three questions are open:
+    1. Three paths end with an unknown outcome before the 10 minutes, and no
+       word has a text that holds on them: any other error after the first
+       confirmation went out, a repeated confirmation that the service
+       doesn't know, and a result question that the service doesn't know.
+       How does each of these paths end with the word whose text holds on
+       it?
     2. The details of three endings point to log lines or say which check
        failed, and the step writes no log lines. What do those details say,
        or what does the step write?
