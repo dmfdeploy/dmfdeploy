@@ -1435,7 +1435,8 @@ continues from decision 155.
         The first group shows its line and its detail. It holds four endings:
         the person cancels, the 10 minutes pass, the record ended before the
         10 minutes, and the service refuses the first send of the
-        confirmation. Decision 160 makes the first three precise.
+        confirmation. Decision 160 makes the first three precise in part 2b4.
+        Until part 2b4 merges, they show the third group's text.
         The second group shows its line without the detail. It holds three
         endings. In the first, the service refuses the step before the
         confirmation, or doesn't accept the installer's token at the first
@@ -1449,9 +1450,10 @@ continues from decision 155.
         ending also shows its reference line, which the table of the
         installer's texts holds (decision 155 item 11).
         The third group shows the install's existing error text, with the
-        button. It holds the two endings with an unknown outcome: the service
-        refuses a repeated send of the confirmation, or the outcome stays
-        unknown. Their texts tell the person not to start a
+        button. Until part 2b4 merges, it also holds the first three endings
+        of the first group. It holds the two endings with an unknown
+        outcome: the service refuses a repeated send of the confirmation, or
+        the outcome stays unknown. Their texts tell the person not to start a
         new session until they know the result. The card's one button starts
         one, and the installer can't learn the result. One of the two texts
         also says that the 10 minutes have passed, and that doesn't hold on
@@ -1496,11 +1498,13 @@ continues from decision 155.
         the cancel, the 10 minutes passed, and the record ended before the 10
         minutes. The rule of decision 159 stays: the card shows an ending's
         text only where it holds on every path to that ending. After item 1,
-        it holds on every path to these three. Item 2 of decision 159
+        it holds on every path to these three. They show their text again
+        once part 2b4 has merged. Item 2 of decision 159
         changes in place, so that the plan states one list. Its first group
-        now holds these three endings and the refusal of the first send, and
-        its third group holds only the two endings with an unknown outcome.
-        Decision 159's sentences on those two stay as they are.
+        now holds these three endings and the refusal of the first send. Its
+        third group holds the two endings with an unknown outcome, and these
+        three until part 2b4 merges. Decision 159's sentences on the two with
+        an unknown outcome stay as they are.
      3. **A progress line or a notice states what the installer knew at its
         last read of the service.** It counts as true when it was true at
         that read. The rule of decision 159 covers the pauses and screens of
