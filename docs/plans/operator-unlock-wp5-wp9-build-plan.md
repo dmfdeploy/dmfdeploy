@@ -1392,8 +1392,9 @@ continues from decision 155.
      source lines. Item 15 of decision 154 gives about 400 lines as the size
      for a split, and part 2c comes close to it, so part 2c splits. Part 2c1
      is the keyed table of the installer's texts, the texts of the step's
-     endings in the install's stop card, and the skipped step's row in the
-     install's list. It waits for part 2a, for the route of part 2b2 and for
+     endings in the install's stop card, except two (decision 159), and the
+     skipped step's row in the install's list. It waits for part 2a, for the
+     route of part 2b2 and for
      part 2b3. Part 2c2 is the screens I1 and I2 with the step's pauses, the
      screen I3, and the warning of case 42 on the install's last screen. It
      waits for part 2c1. Part 2 has six pull requests, and row D11 takes
@@ -1403,6 +1404,38 @@ continues from decision 155.
      decision 156 and the last sentence of decision 157. It changes row D11 of
      "Pull requests" and the count of pull requests below that table. It
      changes row D11 of "Gates, sizes and callers".
+
+159. **The step skips when the install has no page name, and two endings with
+     an unknown outcome show no text of their own yet (2026-12-04T08:09:16Z).**
+     The operator hasn't ruled on items 1 and 2 and can change them. It has
+     these items:
+     1. **The step also skips when the install has no name for the page.**
+        Part 2b3 builds it so. The step ends as skipped with the same notice
+        as for a checkout without the line `approval-page`, and it makes no
+        call. An install with no page name has no page to enroll at. Both
+        causes give the step's row the same state and the same line (item 8
+        of decision 155).
+     2. **Two endings with an unknown outcome show no text of their own yet,
+        and how the install goes on after them is open.** The step ends one
+        way when the service refuses a repeated send of the confirmation. It
+        ends another way when the outcome stays unknown: the service answers
+        "unknown session" to the repeated send or to the result question, the
+        record's 10 minutes pass on the installer's own clock, or an error
+        occurs after the confirmation went out. The texts of items 5 and 10 of
+        decision 155 tell the person not to start a new session until they
+        know the result. The install's stop card holds one button, which runs
+        the step again (item 3 of decision 155), and that run starts a new
+        session. The installer can't learn the result. One of the two texts
+        also says that the 10 minutes have passed, and that doesn't hold on
+        every path to that ending. So part 2c1 shows the install's existing
+        error text for these two endings, with the button, and keeps their
+        keys in the table, unused. Before row D12 lets an install reach the
+        step, a later decision settles how the installer learns the result and
+        what the two texts say. Open point 33 records it.
+
+     The decision changes the sentence on part 2c1 in decision 158. It changes
+     row D11 of "Pull requests" in its sentence on part 2c1 and in its cell on
+     the skip. It adds open point 33.
 
 ## How an administrator approves an operation
 
@@ -2438,7 +2471,7 @@ explicit operator step, placed after the last code it must contain.
 | D9a | dmf-cms | The card's second QR code for an approving device, the "Continue on this device" control and the link builder's screen name (decisions 123 and 127) | Hidden until a value says the service exists, as D9 | D9 and decisions 123 and 133 |
 | D10 | dmf-infra | The deployment at zero replicas. Its second part builds nothing before its first check, that the cluster's ingress controller can route by the name in the TLS hello and pass the stream through ("Exposure record (G12)") | Zero replicas, no capability line | R1 |
 | D10a | dmf-infra | A limit per client address on the page's route (decision 137), and the announcement's address in every ingress mode, read when the installer runs, with a wait for the Service's address and a stop with a clear message when none appears, and with the refusal of the mode that publishes only node ports in the LAN lane (decisions 138 and 151) | Zero replicas and no switch, as D10 leaves them | D10, whose second part is merged |
-| D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability, in three parts. Part 1a is the seal of the first copy in Python. Part 1b is the encrypting side's checks, the installer's client for the three routes of D7 and the link builder. Part 2 is the screens I1 to I3 with the step, the skip, the signal and the pause, and a test runner for the screens, in six pull requests (decisions 148, 152, 153, 156, 157 and 158). Part 2a is the test runner and the info symbol. Part 2b is the install step, in three pull requests (decisions 154, 156 and 157). Part 2b1 is the node transport, the client's new calls, the optional `approval-page` line and the reader of the signal. Part 2b2 is the new kind of step, the route for the code and the step, and it waits for part 2b1. Part 2b3 is the skip, the step's place in the install and its state in the install's list, and it waits for part 2b2. Part 2c is the screens I1 to I3 with their keyed texts and the warning of case 42, in two pull requests (decision 158). Part 2c1 is the keyed table of the installer's texts, the texts of the step's endings in the install's stop card, and the skipped step's row in the install's list. Part 2c1 waits for part 2a, for the route of part 2b2 and for part 2b3. Part 2c2 is the screens I1 and I2 with the step's pauses, the screen I3, and the warning of case 42 on the install's last screen, and it waits for part 2c1 | Skips with a notice while the checkout lacks `approval-page` | D6a, D7, D7e, D7f and D8. The installer's link carries the screen name of decisions 123 and 133 |
+| D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability, in three parts. Part 1a is the seal of the first copy in Python. Part 1b is the encrypting side's checks, the installer's client for the three routes of D7 and the link builder. Part 2 is the screens I1 to I3 with the step, the skip, the signal and the pause, and a test runner for the screens, in six pull requests (decisions 148, 152, 153, 156, 157 and 158). Part 2a is the test runner and the info symbol. Part 2b is the install step, in three pull requests (decisions 154, 156 and 157). Part 2b1 is the node transport, the client's new calls, the optional `approval-page` line and the reader of the signal. Part 2b2 is the new kind of step, the route for the code and the step, and it waits for part 2b1. Part 2b3 is the skip, the step's place in the install and its state in the install's list, and it waits for part 2b2. Part 2c is the screens I1 to I3 with their keyed texts and the warning of case 42, in two pull requests (decision 158). Part 2c1 is the keyed table of the installer's texts, the texts of the step's endings in the install's stop card, except two (decision 159), and the skipped step's row in the install's list. Part 2c1 waits for part 2a, for the route of part 2b2 and for part 2b3. Part 2c2 is the screens I1 and I2 with the step's pauses, the screen I3, and the warning of case 42 on the install's last screen, and it waits for part 2c1 | Skips with a notice while the checkout lacks `approval-page`, and when the install has no page name (decision 159) | D6a, D7, D7e, D7f and D8. The installer's link carries the screen name of decisions 123 and 133 |
 | D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, D10a, D6a, D7a, D7c, D7d, D7e, D7f, D8's rebuild that calls the result route and passes the excluded list, D9a, R1, R2, C1 |
 
 Thirty-three pull requests: twenty-eight in dmf-init, two in dmf-cms and three in dmf-infra.
@@ -5209,3 +5242,18 @@ Slice A is dmfdeploy/dmf-init#55.
     stays, this passkey is the "approval passkey", and a later change renames the
     older pause's texts to "sign-in passkey". The install has two older pauses for
     the sign-in passkey, and the rename covers both (decision 156).
+
+33. **How the installer learns the result after two endings with an unknown
+    outcome** (2026-12-04). The step ends one way when the service refuses a
+    repeated send of the confirmation. It ends another way when the outcome
+    stays unknown: the record's 10 minutes pass on the installer's own clock,
+    the service answers "unknown session" to a later call, or an error occurs
+    after the confirmation went out. The texts of decision 155 for both endings tell
+    the person not to start a new session until they know the result. The
+    install's stop card holds one button, which runs the step again, and that
+    run starts a new session. The installer has no way to learn the result.
+    One of the two texts also says that the 10 minutes have passed, and that
+    doesn't hold on every path to that ending. Decision 159 shows the
+    install's existing error text for both endings until this is settled. The
+    questions are how the installer learns the result, and what the two texts
+    say. The answer comes before row D12 lets an install reach the step. Open.
