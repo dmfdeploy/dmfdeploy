@@ -1722,8 +1722,9 @@ continues from decision 155.
      2. **A test pins the fixed texts of the copy checks.** The step writes
         the message of a refused copy check into its log line. A test in
         dmf-init reads the source of the copy checks and checks that each
-        refusal there is raised directly from fixed text. It has no row and
-        doesn't change the count of pull requests.
+        refusal there is built from fixed text: through a helper called with
+        literals, or from a fixed message. It has no row and doesn't change
+        the count of pull requests.
      3. **The size as built.** Row D11b is 21 source lines and 59 test
         lines, where item 6 of decision 162 estimated about 25 and about 55.
 
