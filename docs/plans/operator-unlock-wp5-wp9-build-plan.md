@@ -1549,6 +1549,19 @@ continues from decision 155.
      of "Pull requests" and the count of pull requests below that table. It
      changes row D11 of "Gates, sizes and callers". It changes open point 33.
 
+161. **Row D11 is built (2026-12-04T12:05:04Z).** The operator hasn't ruled on
+     it and can change it. Every part of row D11 has merged: parts 1a and 1b,
+     part 2a, parts 2b1 to 2b4, and parts 2c1 to 2c3. The step stays skipped
+     in every install until row D12 adds the line `approval-page` to the
+     checkout. The decision changes the sentences that say D11, or the part
+     that calls D7f, isn't built.
+
+     The decision changes the sentence on the builders in "The
+     administrator's path", the sentence on the link forms in "The screens",
+     the introduction to "First enrollment" and row I1 of "What feeds each
+     screen". It changes rows D7e and D7f of "Pull requests" and of "Gates,
+     sizes and callers".
+
 ## How an administrator approves an operation
 
 In steady state the sandbox unseals itself, so approvals are rare: the monthly
@@ -1624,7 +1637,7 @@ answer, is open. Decision 143 settles open point 25: the page asks for the label
 as the passkey's visible name. Each place where the section uses a working text
 says so. Every other point in the section is the operator's answer. The page's rebuild (D8)
 builds the page's screens, D7c builds the route that screen N4 waits for, D7d builds the excluded list that N1 and W17 rest on, D9a
-builds the card, and D11 builds the installer's screens. Only D11 is not built.
+builds the card, and D11 builds the installer's screens. All of them are built.
 
 **A screen says only what the page can know.** A screen states a cause, a
 result or a time only where the page has evidence of its own: its own state, its
@@ -1746,7 +1759,7 @@ or `#<22-character session ID>.<name>`, with a dot between the session ID and
 the name. The name is one of `first`, `new`, `approve` and `remove`. A link
 whose session ID is followed by an unknown name, or by no name, opens the start
 screen S. The console's card (row D9a) and the install's first enrollment (row
-D11) must build their links in this form. Neither is built yet.
+D11) must build their links in this form. Both are built.
 
 A link with a readable session ID and no readable name opens S. A named screen
 on a session of another kind gets the uniform refusal on a step that the kind
@@ -1805,7 +1818,7 @@ fingerprints differ (decision 118).
 The first passkey is made at install, with the installer's screen and an
 8-character code ("First enrollment (decision 98)"). The installer's web
 interface shows the QR code of the link (decision 128). D11, which builds the
-installer's screens, isn't built. Its step runs right before the installer's
+installer's screens, is built. Its step runs right before the installer's
 pause "Complete passkey enrollment" (decisions 152, 154 and 156).
 
 | Screen | The one sentence read | The one action | While it waits | What comes next | Wrong |
@@ -2029,7 +2042,7 @@ builds one (decision 149).
 | T2 | The console's settings page, which shows the fingerprint and the steps (decision 116), and the approval service's own listener, which offers the CA file (decision 117). No row of "Pull requests" builds the console's steps yet |
 | T3 | Nothing on the page's side. The device's own settings |
 | T4 | The page's own result: the browser's error "WebAuthn is not supported on sites with TLS certificate errors" (decision 76) |
-| I1 | The installer, from the answer that creates the bootstrap record: the session, the code and its time. D11 isn't built |
+| I1 | The installer, from the answer that creates the bootstrap record: the session, the code and its time |
 | P1 | Nothing. The page keeps the code and sends it in `begin` of the register step on N1 |
 | N1 and N2 | `begin` and `finish` of the register step, then `begin` and `finish` of the bind step. At a later enrollment, `begin` of the register step also carries the excluded list of decision 134, which D7d builds. The label proposal is from the device and needs nothing. The register `begin` and `finish` both carry the label (decisions 114 and 147). `finish` takes it today |
 | N1b | The page's own result from the device: no output at registration ("The PRF output before bind") |
@@ -2575,8 +2588,8 @@ explicit operator step, placed after the last code it must contain.
 | D7b | dmf-init | The removal session's listing step and the label and the date of each passkey (decisions 113 and 114): the list in the answer of the first `begin`, and the label and date in the registry and in an enrollment's messages | No caller until D8's page | D7, D7a |
 | D7c | dmf-init | The result call (decision 124): the retained session and its one call, kept until the session's original expiry, with the page's static files served until then (decision 135), and open to any holder of the link who names the credential, when the call passes its checks (decision 136) | No caller until D8's rebuild | D7 |
 | D7d | dmf-init | The excluded list of a later enrollment (decision 134): the credential IDs of the registry, and nothing else from it, in the answer of the register step's `begin` that passes its checks. A first enrollment's answer to such a call holds none | No caller until D8's rebuild passes the list to the browser | D7, D7b |
-| D7e | dmf-init | The service's capability report: a version and a capability list on a protected route of the internal listener (decision 152) | No caller until D11's part 2 and D12 | D6 |
-| D7f | dmf-init | The installer's result question (decision 154): `POST /v1/bootstrap/result` on the internal listener, for the installer's identity only. It answers `done` or `pending` for a first enrollment, and `404` for an ended or unknown one | No caller until D11's part 2b | D7 and D7e |
+| D7e | dmf-init | The service's capability report: a version and a capability list on a protected route of the internal listener (decision 152) | Called by the step of D11's part 2b, which skips until D12 | D6 |
+| D7f | dmf-init | The installer's result question (decision 154): `POST /v1/bootstrap/result` on the internal listener, for the installer's identity only. It answers `done` or `pending` for a first enrollment, and `404` for an ended or unknown one | Called by the step of D11's part 2b, which skips until D12 | D7 and D7e |
 | D8 | dmf-init | The copy format and the page. The label field and the removal view come after D7b | Operation approvals stay unreachable | D4, D6, D7, D7a. The label field and the removal view also D7b. The page's rebuild reads the screen names of decision 133. Its part of the excluded list (decision 134) and W17 also D7d |
 | D8a | dmf-init | The page's texts (decision 150): the keyed table of English texts, the info symbol, the final texts, the texts that depend on the screen, the lost answer's own case, the reference of a page's own stop and "Type the code again". Decision 152 adds "Try again" at A2 after a lost answer and the removal's own text for a lost answer at its list or choice. It takes five pull requests | No new screen | D8 |
 | D9 | dmf-cms | Session start for a second enrollment and a removal | Hidden until a value says the service exists | D6 |
@@ -2619,8 +2632,8 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D7b | [G1](#transaction-protocol-g1), [G11](#purpose-semantics-g11) | Rows 46 to 54 and 82, with rows 4, 21, 22, 24 and 37 | 3 and 3; 200 and 300 | None until D8's page calls it |
 | D7c | [G4](#limits-and-the-uniform-refusal-g4), [G1](#transaction-protocol-g1) | Row 68, with rows 2, 3 and 15 | Not estimated | None until D8's rebuild calls it |
 | D7d | [G1](#transaction-protocol-g1), [G4](#limits-and-the-uniform-refusal-g4) | Rows 73 and 52, with rows 46 and 68 | Not estimated | None until D8's rebuild passes the list to the browser |
-| D7e | [G8](#launcher-capability-signal-g8) | Not estimated: the report is read only with the internal listener's access, and a caller without it gets a refusal | Not estimated | None until D11's part 2 and D12 |
-| D7f | [G5](#service-to-owner-channel-g5), [G4](#limits-and-the-uniform-refusal-g4) | The installer's identity only (row 17); each state of decision 154's result question; a body that holds more than the session | 2 and 1; 50 and 170 | None until D11's part 2b calls it |
+| D7e | [G8](#launcher-capability-signal-g8) | Not estimated: the report is read only with the internal listener's access, and a caller without it gets a refusal | Not estimated | None until D12 |
+| D7f | [G5](#service-to-owner-channel-g5), [G4](#limits-and-the-uniform-refusal-g4) | The installer's identity only (row 17); each state of decision 154's result question; a body that holds more than the session | 2 and 1; 50 and 170 | None until D12 |
 | D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows, including rows 66, 67, 69, 71, 72, 74 and 75; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); rows 52 and 53 for the label field; row 77; rows 78, 80, 83 and 84; the removal view, after D7b; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D8a | None | Page tests for each text, for the info symbol and for the keyed table | estimate: 14 and 8; 600 and 920 | The page only |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only; the console shows no recommendation | 4 and 3; 250 and 200 | None |
