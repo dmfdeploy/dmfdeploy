@@ -1110,21 +1110,21 @@ The operator answered four open items. Numbering continues from decision 151.
 Part 2 of row D11 is split, as item 3 of decision 148 allows. Numbering
 continues from decision 152.
 
-153. **Part 2 of row D11 goes in five pull requests, the installer's screen
+153. **Part 2 of row D11 goes in six pull requests, the installer's screen
      texts wait for the operator's review, and the plan records three rows as
      built (2026-12-03T19:40:17Z).** Item 3 of decision 148 allows the split,
      because open point 26 is answered (decision 152). The operator hasn't
      ruled on the form of the split and can change it. It has these items:
-     1. **Part 2 has five pull requests, in this order.** This carries out
+     1. **Part 2 has six pull requests, in this order.** This carries out
         item 3 of decision 148. Part 2a is a test runner for the installer's
         frontend and an info symbol component. Part 2b is the install step
         with its skip, its pause, the route for the code, the port-forward and
         the shared place for the signal's token and its variable's name, in
         three pull requests (decisions 156 and 157). Part 2c is the screens I1
-        to I3 with
-        their keyed texts and the warning of case 42. Part 2a waits for no
-        other part. Part 2b waits for D7e. Part 2c waits for part 2a and for
-        the route of part 2b2.
+        to I3 with their keyed texts and the warning of case 42, in two pull
+        requests (decision 158). Part 2a waits for no other part. Part 2b
+        waits for D7e. Part 2c waits for part 2a and for the route of part
+        2b2.
      2. **The keyed texts of the installer's screens come with part 2c,**
         after the operator's review of the texts. Part 2a builds no text of the
         first-passkey screens.
@@ -1340,7 +1340,7 @@ continues from decision 155.
         the route for the code and the step. Part 2b3 is the skip, the step's
         place in the install and the step's state in the install's list. Part
         2b2 waits for part 2b1, because it calls the transport and the client
-        that part 2b1 adds. Part 2b3 waits for part 2b2. Part 2 has five pull
+        that part 2b1 adds. Part 2b3 waits for part 2b2. Part 2 has six pull
         requests, and part 2c waits for the route of part 2b2.
      3. **A lost answer of one `credential` read doesn't end the step.** The
         step asks again at the next interval of item 14 of decision 154. Two
@@ -1377,14 +1377,31 @@ continues from decision 155.
      route for the code and the step. Nothing in the install calls the step
      until part 2b3, and part 2b2 waits for part 2b1. Part 2b3 is the skip,
      the step's place in the install and the step's state in the install's
-     list, and it waits for part 2b2. Part 2 has five pull requests, row D11
-     takes seven of the thirty-two, and part 2c waits for part 2a and for the
-     route of part 2b2, as before.
+     list, and it waits for part 2b2. Part 2 has six pull requests, row D11
+     takes eight of the thirty-three, and part 2c waits for part 2a and for
+     the route of part 2b2, as before.
 
      The decision changes item 2 of decision 156, and the heading and item 1
      of decision 153. It changes row D11 of "Pull requests" and the count of
      pull requests below that table. It changes row D11 of "Gates, sizes and
      callers".
+
+158. **Part 2c goes in two pull requests (2026-12-04T06:55:08Z).** The operator
+     hasn't ruled on it and can change it. The count for part 2c is about 385
+     source lines. Item 15 of decision 154 gives about 400 lines as the size
+     for a split, and part 2c comes close to it, so part 2c splits. Part 2c1
+     is the keyed table of the installer's texts, the texts of the step's
+     endings in the install's stop card, and the skipped step's row in the
+     install's list. It waits for part 2a and for the route of part 2b2. Part
+     2c2 is the screens I1 and I2 with the step's pauses, the screen I3,
+     and the warning of case 42 on the install's last screen. It waits for
+     part 2c1. Part 2 has six pull requests, and row D11 takes eight of the
+     thirty-three.
+
+     The decision changes item 1 of decision 153 and its heading, item 2 of
+     decision 156 and the last sentence of decision 157. It changes row D11 of
+     "Pull requests" and the count of pull requests below that table. It
+     changes row D11 of "Gates, sizes and callers".
 
 ## How an administrator approves an operation
 
@@ -2420,11 +2437,11 @@ explicit operator step, placed after the last code it must contain.
 | D9a | dmf-cms | The card's second QR code for an approving device, the "Continue on this device" control and the link builder's screen name (decisions 123 and 127) | Hidden until a value says the service exists, as D9 | D9 and decisions 123 and 133 |
 | D10 | dmf-infra | The deployment at zero replicas. Its second part builds nothing before its first check, that the cluster's ingress controller can route by the name in the TLS hello and pass the stream through ("Exposure record (G12)") | Zero replicas, no capability line | R1 |
 | D10a | dmf-infra | A limit per client address on the page's route (decision 137), and the announcement's address in every ingress mode, read when the installer runs, with a wait for the Service's address and a stop with a clear message when none appears, and with the refusal of the mode that publishes only node ports in the LAN lane (decisions 138 and 151) | Zero replicas and no switch, as D10 leaves them | D10, whose second part is merged |
-| D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability, in three parts. Part 1a is the seal of the first copy in Python. Part 1b is the encrypting side's checks, the installer's client for the three routes of D7 and the link builder. Part 2 is the screens I1 to I3 with the step, the skip, the signal and the pause, and a test runner for the screens, in five pull requests (decisions 148, 152, 153, 156 and 157). Part 2a is the test runner and the info symbol. Part 2b is the install step, in three pull requests (decisions 154, 156 and 157). Part 2b1 is the node transport, the client's new calls, the optional `approval-page` line and the reader of the signal. Part 2b2 is the new kind of step, the route for the code and the step, and it waits for part 2b1. Part 2b3 is the skip, the step's place in the install and its state in the install's list, and it waits for part 2b2. Part 2c is the screens I1 to I3 with their keyed texts and the warning of case 42. Part 2c waits for part 2a and for the route of part 2b2 | Skips with a notice while the checkout lacks `approval-page` | D6a, D7, D7e, D7f and D8. The installer's link carries the screen name of decisions 123 and 133 |
+| D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability, in three parts. Part 1a is the seal of the first copy in Python. Part 1b is the encrypting side's checks, the installer's client for the three routes of D7 and the link builder. Part 2 is the screens I1 to I3 with the step, the skip, the signal and the pause, and a test runner for the screens, in six pull requests (decisions 148, 152, 153, 156, 157 and 158). Part 2a is the test runner and the info symbol. Part 2b is the install step, in three pull requests (decisions 154, 156 and 157). Part 2b1 is the node transport, the client's new calls, the optional `approval-page` line and the reader of the signal. Part 2b2 is the new kind of step, the route for the code and the step, and it waits for part 2b1. Part 2b3 is the skip, the step's place in the install and its state in the install's list, and it waits for part 2b2. Part 2c is the screens I1 to I3 with their keyed texts and the warning of case 42, in two pull requests (decision 158). Part 2c1 is the keyed table of the installer's texts, the texts of the step's endings in the install's stop card, and the skipped step's row in the install's list. Part 2c1 waits for part 2a and for the route of part 2b2. Part 2c2 is the screens I1 and I2 with the step's pauses, the screen I3, and the warning of case 42 on the install's last screen, and it waits for part 2c1 | Skips with a notice while the checkout lacks `approval-page` | D6a, D7, D7e, D7f and D8. The installer's link carries the screen name of decisions 123 and 133 |
 | D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, D10a, D6a, D7a, D7c, D7d, D7e, D7f, D8's rebuild that calls the result route and passes the excluded list, D9a, R1, R2, C1 |
 
-Thirty-two pull requests: twenty-seven in dmf-init, two in dmf-cms and three in dmf-infra.
-D11 takes seven of them (decisions 148, 153, 156 and 157). D8a takes five of them (decisions 150 and 152).
+Thirty-three pull requests: twenty-eight in dmf-init, two in dmf-cms and three in dmf-infra.
+D11 takes eight of them (decisions 148, 153, 156, 157 and 158). D8a takes five of them (decisions 150 and 152).
 D2 stands alone because it waits for its own contract (G7). D4 and D7 stay
 apart because a reviewer reads the verifier and the takeover and transaction
 work line by line. D7a stays apart because it amends D7's finish of a later enrollment, and D8's
@@ -2464,7 +2481,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D9a | None | Rows 66, 70 and 71 | Not estimated | None |
 | D10 | [G5](#service-to-owner-channel-g5), [G12](#exposure-record-g12) | Rendered manifests (see "Deployment objects"); rows 60, 62 and 64, in D10's second part | 8; 380 and 230 | The record volume keeps one writer |
 | D10a | [G12](#exposure-record-g12) | Rows 60 and 64 as changed, with case 60's refusal of the mode that publishes only node ports | 3; 60 and 100 | None until D12 activates the page |
-| D11 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59; row 71 | 11; 1,070 and 1,185. Part 1a: 80 and 170. Part 1b: 250 and 355. Part 2: 740 and 660 (decision 148). Part 2b alone: about 615 and 1,390 (decision 157), in part 2b1 (about 180 and 520), part 2b2 (about 380 and 780) and part 2b3 (about 55 and 90), so part 2's total is low | Merges and ships in R2 before D12 |
+| D11 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59; row 71 | 11; 1,070 and 1,185. Part 1a: 80 and 170. Part 1b: 250 and 355. Part 2: 740 and 660 (decision 148). Part 2b alone: about 615 and 1,390 (decision 157), in part 2b1 (about 180 and 520), part 2b2 (about 380 and 780) and part 2b3 (about 55 and 90). Part 2c alone: about 385 and 585 (decision 158), in part 2c1 (about 160 and 220) and part 2c2 (about 225 and 365), so part 2's total is low | Merges and ships in R2 before D12 |
 | D12 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58; rows 61, 63, 65 and 76, which need an environment; a read of the service's record of refused steps on the real cluster, and the docs section "When a step fails" with the command and the meaning of each reason word (decision 151) | 3; 40 and 120 | See "Releases and launchers" |
 
 ### Releases and launchers
