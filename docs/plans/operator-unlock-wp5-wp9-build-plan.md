@@ -1595,8 +1595,9 @@ continues from decision 155.
         log lines then hold, and they show again. The detail of the ending
         "one of the installer's own checks stops the step" changes its words,
         because that ending also covers an unexpected error and a failed
-        seal. It says that the lines show what stopped the step. The operator
-        chose this.
+        seal. It says that the lines show what stopped the step. Decision 163
+        says how the step writes the lines, one for each path to an ending.
+        The operator chose this.
      3. **The text of the ending where the outcome stays unknown no longer
         names the 10 minutes.** Three of its paths come before the 10
         minutes: any other error after the first confirmation went out, a
@@ -1641,10 +1642,12 @@ continues from decision 155.
         because that path records the owner's answer on the session that owns
         the change. The call stays on the installer's protected route.
      6. **Three new rows, and their order.** Row D7g is the field in the
-        capability answer, in the service, with the retry of item 5. Row D11a
-        is the step in the installer's Python: it reads the field before it
-        starts a session, ends with the new ending, reads the field once more
-        after a refusal, and writes the log lines. Row D11b is the installer's
+        capability answer, in the service, with the retry of item 5, and the
+        check of the installer's client that accepts the field (decision
+        163). Row D11a is the step in the installer's Python: it reads the
+        field before it starts a session, ends with the new ending, reads the
+        field once more after the service refuses the start or the first
+        confirmation, and writes the log lines. Row D11b is the installer's
         frontend: the texts of the two endings with an unknown outcome and of
         the pending change, the three details that point to log lines, and
         the entries that let them show. Row D11a waits for row D7g, and row
@@ -1678,6 +1681,30 @@ continues from decision 155.
      launchers" and its bullets "The slim image", "Activation gates on
      what runs" and "Installer before activation". It changes open point
      33 and adds open point 34.
+
+163. **The plan follows rows D7g and D11a as built (2026-12-04T13:37:52Z).** The
+     operator hasn't ruled on it and can change it. It has these items:
+     1. **The step writes one fixed log line for each path to an ending.**
+        Item 2 of decision 162 stays the operator's choice, and this item
+        says how the step carries it out. Three endings have more than one
+        path with a line of its own: the service refuses the step before the
+        confirmation, the service gives no usable answer before the
+        confirmation, and one of the installer's own checks stops the step.
+        Their lines name the call, the check or the kind of error that
+        stopped the step. No line holds a value from the service, a code, a
+        token or a session.
+     2. **Row D7g also changes one check in the installer's client.** The
+        client accepts the capability answer only with exactly the keys that
+        it knows, so row D7g changes that check to accept the field, and a
+        test of a full run against the service passes with it. Row D11a
+        holds the client's record of the field and the step's reads.
+     3. **The sizes as built.** Row D7g is 36 source lines and 380 test
+        lines. Row D11a is 138 source lines and 319 test lines, where item 6
+        of decision 162 estimated about 85 and about 220. The count of pull
+        requests doesn't change.
+
+     The decision changes items 2 and 6 of decision 162. It changes rows D7g
+     and D11a of "Pull requests" and of "Gates, sizes and callers".
 
 ## How an administrator approves an operation
 
@@ -2709,7 +2736,7 @@ explicit operator step, placed after the last code it must contain.
 | D7d | dmf-init | The excluded list of a later enrollment (decision 134): the credential IDs of the registry, and nothing else from it, in the answer of the register step's `begin` that passes its checks. A first enrollment's answer to such a call holds none | No caller until D8's rebuild passes the list to the browser | D7, D7b |
 | D7e | dmf-init | The service's capability report: a version and a capability list on a protected route of the internal listener (decision 152) | Called by the step of D11's part 2b, which skips until D12 | D6 |
 | D7f | dmf-init | The installer's result question (decision 154): `POST /v1/bootstrap/result` on the internal listener, for the installer's identity only. It answers `done` or `pending` for a first enrollment, and `404` for an ended or unknown one | Called by the step of D11's part 2b, which skips until D12 | D7 and D7e |
-| D7g | dmf-init | The service's report of a first approval passkey (decision 162): the field `first_passkey` in the capability answer, with the value `none`, `pending` or `enrolled`. With a change pending, the service first asks the audit owner once more | Called by the step of D11a, which skips until D12 | D7 and D7e |
+| D7g | dmf-init | The service's report of a first approval passkey (decision 162): the field `first_passkey` in the capability answer, with the value `none`, `pending` or `enrolled`. With a change pending, the service first asks the audit owner once more. The installer's client accepts the field (decision 163) | Called by the step of D11a, which skips until D12 | D7 and D7e |
 | D8 | dmf-init | The copy format and the page. The label field and the removal view come after D7b | Operation approvals stay unreachable | D4, D6, D7, D7a. The label field and the removal view also D7b. The page's rebuild reads the screen names of decision 133. Its part of the excluded list (decision 134) and W17 also D7d |
 | D8a | dmf-init | The page's texts (decision 150): the keyed table of English texts, the info symbol, the final texts, the texts that depend on the screen, the lost answer's own case, the reference of a page's own stop and "Type the code again". Decision 152 adds "Try again" at A2 after a lost answer and the removal's own text for a lost answer at its list or choice. It takes five pull requests | No new screen | D8 |
 | D9 | dmf-cms | Session start for a second enrollment and a removal | Hidden until a value says the service exists | D6 |
@@ -2717,7 +2744,7 @@ explicit operator step, placed after the last code it must contain.
 | D10 | dmf-infra | The deployment at zero replicas. Its second part builds nothing before its first check, that the cluster's ingress controller can route by the name in the TLS hello and pass the stream through ("Exposure record (G12)") | Zero replicas, no capability line | R1 |
 | D10a | dmf-infra | A limit per client address on the page's route (decision 137), and the announcement's address in every ingress mode, read when the installer runs, with a wait for the Service's address and a stop with a clear message when none appears, and with the refusal of the mode that publishes only node ports in the LAN lane (decisions 138 and 151) | Zero replicas and no switch, as D10 leaves them | D10, whose second part is merged |
 | D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability, in three parts. Part 1a is the seal of the first copy in Python. Part 1b is the encrypting side's checks, the installer's client for the three routes of D7 and the link builder. Part 2 is the screens I1 to I3 with the step, the skip, the signal and the pause, and a test runner for the screens, in eight pull requests (decisions 148, 152, 153, 156, 157, 158 and 160). Part 2a is the test runner and the info symbol. Part 2b is the install step, in four pull requests (decisions 154, 156, 157 and 160). Part 2b1 is the node transport, the client's new calls, the optional `approval-page` line and the reader of the signal. Part 2b2 is the new kind of step, the route for the code and the step, and it waits for part 2b1. Part 2b3 is the skip, the step's place in the install and its state in the install's list, and it waits for part 2b2. Part 2c is the screens I1 to I3 with their keyed texts and the warning of case 42, in three pull requests (decisions 158 and 160). Part 2c1 is the keyed table of the installer's texts, the texts of the step's endings that decision 159 lets show in the install's stop card, and the skipped step's row in the install's list. Part 2c1 waits for part 2a, for the route of part 2b2 and for part 2b3. Part 2c2 is the screens I1 to I3 with the step's pauses and the poll of the enrollment route, without the warning of case 42, and it waits for part 2c1. Part 2c3 is the warning of case 42 on the install's last screen, and it waits for part 2c2. Part 2b4 makes the step's endings precise in the three places of decision 160 and lets three endings show their text again, and it waits for part 2c1. Rows D11a and D11b come after row D11 and add to its step (decision 162) | Skips with a notice while the checkout lacks `approval-page`, and when the install has no page name (decision 159) | D6a, D7, D7e, D7f and D8. The installer's link carries the screen name of decisions 123 and 133 |
-| D11a | dmf-init | The step's check of the field (decision 162). The step reads `first_passkey` before it starts a session, ends as enrolled or with a new ending, reads the field again after a refusal, and writes one fixed log line for each ending | Skips with a notice while the checkout lacks `approval-page`, and when the install has no page name (decision 159) | D11 and D7g |
+| D11a | dmf-init | The step's check of the field (decision 162). The step reads `first_passkey` before it starts a session, ends as enrolled or with a new ending, reads the field again after the service refuses the start or the first confirmation, and writes one fixed log line for each path to an ending. The installer's client returns the field with the capability names (decision 163) | Skips with a notice while the checkout lacks `approval-page`, and when the install has no page name (decision 159) | D11 and D7g |
 | D11b | dmf-init | The installer's frontend for decision 162: the texts of the two endings with an unknown outcome and of the pending change, the details of three endings that point to log lines, and the entries that let them show | The stop card shows them only after the step ends so, and the step skips until D12 | D11a |
 | D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, D11a, D11b, D10a, D6a, D7a, D7c, D7d, D7e, D7f, D7g, D8's rebuild that calls the result route and passes the excluded list, D9a, R1, R2, C1 |
 
@@ -2756,7 +2783,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D7d | [G1](#transaction-protocol-g1), [G4](#limits-and-the-uniform-refusal-g4) | Rows 73 and 52, with rows 46 and 68 | Not estimated | None until D8's rebuild passes the list to the browser |
 | D7e | [G8](#launcher-capability-signal-g8) | Not estimated: the report is read only with the internal listener's access, and a caller without it gets a refusal | Not estimated | None until D12 |
 | D7f | [G5](#service-to-owner-channel-g5), [G4](#limits-and-the-uniform-refusal-g4) | The installer's identity only (row 17); each state of decision 154's result question; a body that holds more than the session | 2 and 1; 50 and 170 | None until D12 |
-| D7g | [G1](#transaction-protocol-g1), [G5](#service-to-owner-channel-g5) | Each value of the field; the field after a restart; with a change pending, one more send of the entry, with its answer recorded on the session that owns the change; a caller without the installer's identity gets a refusal | about 35 and 90 lines | None until D12 |
+| D7g | [G1](#transaction-protocol-g1), [G5](#service-to-owner-channel-g5) | Each value of the field; the field after a restart; with a change pending, one more send of the entry, with its answer recorded on the session that owns the change; a caller without the installer's identity gets a refusal | 36 and 380 lines as built (decision 163) | None until D12 |
 | D8 | [G3](#copy-design-g3), [G6](#registration-and-prf-evidence-g6), [G11](#purpose-semantics-g11) | Cross-language vectors; page rows, including rows 66, 67, 69, 71, 72, 74 and 75; the fingerprint at a later enrollment on both pages ([G3](#copy-design-g3), decision 109); rows 52 and 53 for the label field; row 77; rows 78, 80, 83 and 84; the removal view, after D7b; device tests | 12 and 3; 700 and 350 | The page stays out of the launcher's `static/app` mount |
 | D8a | None | Page tests for each text, for the info symbol and for the keyed table | estimate: 14 and 8; 600 and 920 | The page only |
 | D9 | None | The console shows nothing while the value is off; session start sends an entry name only; the console shows no recommendation | 4 and 3; 250 and 200 | None |
@@ -2764,7 +2791,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D10 | [G5](#service-to-owner-channel-g5), [G12](#exposure-record-g12) | Rendered manifests (see "Deployment objects"); rows 60, 62 and 64, in D10's second part | 8; 380 and 230 | The record volume keeps one writer |
 | D10a | [G12](#exposure-record-g12) | Rows 60 and 64 as changed, with case 60's refusal of the mode that publishes only node ports | 3; 60 and 100 | None until D12 activates the page |
 | D11 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59; row 71 | 11; 1,070 and 1,185. Part 1a: 80 and 170. Part 1b: 250 and 355. Part 2: 740 and 660 (decision 148). Part 2b alone: about 645 and 1,480 (decisions 157 and 160), in part 2b1 (about 180 and 520), part 2b2 (about 380 and 780), part 2b3 (about 55 and 90) and part 2b4 (about 30 and 90). Part 2c alone: about 413 and 735 (decisions 158 and 160), in part 2c1 (about 160 and 220), part 2c2 (about 203 and 365) and part 2c3 (about 50 and 150), so part 2's total is low | Merges and ships in R2 before D12 |
-| D11a | [G9](#bootstrap-confidentiality-g9) | Each value of the field before the start and after a refusal; the new ending; one log line for each ending, with no code, token or session in it | about 85 and 220 lines | Merges and ships in R2 before D12 |
+| D11a | [G9](#bootstrap-confidentiality-g9) | Each value of the field before the start and after the service refuses the start or the first confirmation; the new ending; one fixed log line for each path to an ending, with no code, token or session in it | 138 and 319 lines as built (decision 163) | Merges and ships in R2 before D12 |
 | D11b | None | Page tests for each changed text, for the entries and for the details that show | about 25 and 55 lines | Merges and ships in R2 before D12 |
 | D12 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58; rows 61, 63, 65 and 76, which need an environment; a read of the service's record of refused steps on the real cluster, and the docs section "When a step fails" with the command and the meaning of each reason word (decision 151) | 3; 40 and 120 | See "Releases and launchers" |
 
