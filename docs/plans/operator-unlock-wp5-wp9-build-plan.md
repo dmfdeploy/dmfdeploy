@@ -1475,8 +1475,8 @@ continues from decision 155.
         card shows no warning against a new session. Decision 162 ends the
         set-aside and the operator chose it: the button asks the service
         first, and the texts of both endings tell the person to select the
-        button to check. Row D11b shows these texts and the details of the
-        second group (decision 164).
+        button to check. Once row D11b merges, the card shows these texts and
+        the details of the second group (decision 164).
         Decision 160 makes the step's endings precise in three places, so that
         the cancel, the 10 minutes passed and the record ended before the 10
         minutes show their texts. Decision 162 settles the three paths that
@@ -1708,24 +1708,25 @@ continues from decision 155.
      The decision changes items 2 and 6 of decision 162. It changes rows D7g
      and D11a of "Pull requests" and of "Gates, sizes and callers".
 
-164. **The plan follows row D11b as built (2026-12-04T16:40:00Z).**
+164. **The plan records row D11b before it merges (2026-12-04T16:40:00Z).**
      The operator hasn't ruled on it and can change it, except for the words
      of the installer's texts, which the operator approved. It has these
      items:
-     1. **Row D11b shows the approved texts.** The stop card shows the line
-        and the detail of the two endings with an unknown outcome and of the
-        new ending for a pending change. The details of the three endings
-        that point to log lines show again. The detail of the ending for a
-        stopped check says that the lines show what stopped this step. The
-        new ending's line says that the approval passkey's enrollment hasn't
-        finished, so the plan names the ending that way.
+     1. **Row D11b shows the approved texts.** Once row D11b merges, the stop
+        card shows the line and the detail of the two endings with an unknown
+        outcome and of the new ending for a pending change. The details of the
+        three endings that point to log lines show again. The detail of the
+        ending for a stopped check says that the lines show what stopped this
+        step. The new ending's line says that the approval passkey's
+        enrollment hasn't finished, so the plan names the ending that way.
      2. **A test pins the fixed texts of the copy checks.** The step writes
         the message of a refused copy check into its log line. A test in
         dmf-init reads the source of the copy checks and checks that each
         refusal there is built from fixed text: through a helper called with
         literals, or from a fixed message. It has no row and doesn't change
         the count of pull requests.
-     3. **The size as built.** Row D11b is 21 source lines and 59 test
+     3. **The size of its pull request.** Row D11b is built and hasn't
+        merged yet. Its pull request changes 21 source lines and 59 test
         lines, where item 6 of decision 162 estimated about 25 and about 55.
 
      The decision changes item 2 of decision 159 in its sentences on the
@@ -2819,7 +2820,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D10a | [G12](#exposure-record-g12) | Rows 60 and 64 as changed, with case 60's refusal of the mode that publishes only node ports | 3; 60 and 100 | None until D12 activates the page |
 | D11 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59; row 71 | 11; 1,070 and 1,185. Part 1a: 80 and 170. Part 1b: 250 and 355. Part 2: 740 and 660 (decision 148). Part 2b alone: about 645 and 1,480 (decisions 157 and 160), in part 2b1 (about 180 and 520), part 2b2 (about 380 and 780), part 2b3 (about 55 and 90) and part 2b4 (about 30 and 90). Part 2c alone: about 413 and 735 (decisions 158 and 160), in part 2c1 (about 160 and 220), part 2c2 (about 203 and 365) and part 2c3 (about 50 and 150), so part 2's total is low | Merges and ships in R2 before D12 |
 | D11a | [G9](#bootstrap-confidentiality-g9) | Each value of the field before the start and after the service refuses the start or the first confirmation; the new ending; one fixed log line for each path to an ending, with no code, token or session in it | 138 and 319 lines as built (decision 163) | Merges and ships in R2 before D12 |
-| D11b | None | Page tests for each changed text, for the entries and for the details that show | 21 and 59 lines as built (decision 164) | Merges and ships in R2 before D12 |
+| D11b | None | Page tests for each changed text, for the entries and for the details that show | 21 and 59 lines in its pull request (decision 164) | Merges and ships in R2 before D12 |
 | D12 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58; rows 61, 63, 65 and 76, which need an environment; a read of the service's record of refused steps on the real cluster, and the docs section "When a step fails" with the command and the meaning of each reason word (decision 151) | 3; 40 and 120 | See "Releases and launchers" |
 
 ### Releases and launchers
