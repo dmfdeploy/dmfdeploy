@@ -1452,7 +1452,7 @@ continues from decision 155.
         confirmation, or doesn't accept the installer's token at the first
         send. In the second, the service gives no usable answer before the
         confirmation. The details of these two point to log lines, and the
-        step wrote none until row D11a merged. Then they show
+        step wrote none until row D11a merged. Row D11b shows them
         again. The line "The service didn't answer." counts as the
         short form for no usable answer, and this decision makes it so. In the
         third, one of the installer's own checks stops the step. Its detail
