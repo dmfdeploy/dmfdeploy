@@ -1431,7 +1431,7 @@ continues from decision 155.
         approval page, and an install with no name for the page doesn't
         include it for the person who installs.
      2. **Part 2c1 shows an ending's text only where it holds on every path
-        to that ending, and the rest wait for a later change.** The step's
+        to that ending, and the rest waited for a later change.** The step's
         endings are coarser than the texts of decision 155. One ending covers
         several paths, and a text can hold on some of them and not on others.
         So part 2c1 follows one rule. The stop card shows an ending's line
@@ -1440,39 +1440,39 @@ continues from decision 155.
         install's existing error text, with the button that runs the step
         again. The card shows the detail behind the info symbol only when
         every sentence of the detail holds on every path, and it leaves the
-        detail out otherwise. Every key stays in the table. Today the rule
-        gives three groups.
+        detail out otherwise. Every key stays in the table. At this decision
+        the rule gave three groups.
         The first group shows its line and its detail. It holds four endings:
         the person cancels, the 10 minutes pass, the record ended before the
         10 minutes, and the service refuses the first send of the
         confirmation. Decision 160 makes the first three precise in part 2b4.
         Until part 2b4 merges, they show the third group's text.
-        The second group shows its line without the detail. It holds three
+        The second group showed its line without the detail. It held three
         endings. In the first, the service refuses the step before the
         confirmation, or doesn't accept the installer's token at the first
         send. In the second, the service gives no usable answer before the
         confirmation. The details of these two point to log lines, and the
-        step writes none until rows D11a and D11b merge. Then they show
+        step wrote none until row D11a merged. Then they show
         again. The line "The service didn't answer." counts as the
         short form for no usable answer, and this decision makes it so. In the
         third, one of the installer's own checks stops the step. Its detail
-        says that a check of an answer failed and that the lines show which,
-        and neither holds for an unexpected error or a failed seal. Decision
+        said that a check of an answer failed and that the lines show which,
+        and neither held for an unexpected error or a failed seal. Decision
         162 changes it to say that the lines show what stopped the step, which
         holds on every path once the step writes a line for each ending. This
         ending also shows its reference line, which the table of the
         installer's texts holds (decision 155 item 11).
-        The third group shows the install's existing error text, with the
+        The third group showed the install's existing error text, with the
         button. Until part 2b4 merges, it also holds the first three endings
-        of the first group. It holds the two endings with an unknown
+        of the first group. It held the two endings with an unknown
         outcome: the service refuses a repeated send of the confirmation, or
-        the outcome stays unknown. Their texts tell the person not to start a
-        new session until they know the result. The card's one button starts
-        one, and the installer can't learn the result. One of the two texts
-        also says that the 10 minutes have passed, and that doesn't hold on
-        every path. Until rows D11a and D11b merge, these two endings set
+        the outcome stays unknown. Their texts told the person not to start a
+        new session until they knew the result. The card's one button started
+        one, and the installer couldn't learn the result. One of the two texts
+        also said that the 10 minutes had passed, and that didn't hold on
+        every path. Until rows D11a and D11b merged, these two endings set
         aside the texts that items 5 and 10 of decision 155 give them, and the
-        card shows no warning against a new session. Decision 162 ends the
+        card showed no warning against a new session. Decision 162 ends the
         set-aside and the operator chose it: the button asks the service
         first, and the texts of both endings tell the person to select the
         button to check. Once row D11b merges, the card shows these texts and
@@ -1518,8 +1518,8 @@ continues from decision 155.
         once part 2b4 has merged. Item 2 of decision 159
         changes in place, so that the plan states one list. Its first group
         now holds these three endings and the refusal of the first send. Its
-        third group holds the two endings with an unknown outcome, and these
-        three until part 2b4 merges. Decision 159's sentences on the two with
+        third group held the two endings with an unknown outcome, and these
+        three until part 2b4 merged. Decision 159's sentences on the two with
         an unknown outcome stay as they are.
      3. **A progress line or a notice states what the installer knew at its
         last read of the service.** It counts as true when it was true at
@@ -1530,8 +1530,8 @@ continues from decision 155.
         install stays paused until the service reports that it's ready, and
         "Check again" can end in a refusal.
      4. **Open point 33 changes.** Its first question is settled for the
-        three places of item 1. It stays open for three paths that end with
-        an unknown outcome before the 10 minutes, where no text fits: any
+        three places of item 1. It stayed open for three paths that end with
+        an unknown outcome before the 10 minutes, where no text fitted: any
         other error after the first confirmation went out, a repeated
         confirmation that the service doesn't know, and a result question
         that the service doesn't know.
@@ -1652,8 +1652,8 @@ continues from decision 155.
         confirmation, and writes the log lines. Row D11b is the installer's
         frontend: the texts of the two endings with an unknown outcome and of
         the pending change, the three details that point to log lines, and
-        the entries that let them show. Row D11a waits for row D7g, and row
-        D11b waits for row D11a. Row D12 waits for all three, so an install
+        the entries that let them show. Row D11a depends on row D7g, and row
+        D11b depends on row D11a. Row D12 waits for all three, so an install
         can't reach the step before them. Row D11 stays built (decision 161),
         and rows D11a and D11b add to the step after it. Row D7g is about 35
         source lines and about 90 test lines, row D11a about 85 and about 220,
@@ -1734,6 +1734,16 @@ continues from decision 155.
      The decision adds a sentence to item 2 of decision 159. It changes item 4
      of decision 162 in the name of the new ending, and row D11b of "Gates,
      sizes and callers".
+
+165. **Row D11b has merged (2026-12-04T22:03:02Z).** The operator hasn't
+     ruled on it and can change it. Row D11b merged as
+     dmfdeploy/dmf-init#136. The sentences that held only before that merge
+     now say what held then, or what holds now. The decision adds no rule.
+
+     The decision changes item 2 of decision 159 in its heading, in the
+     sentence before its groups and in its second and third groups. It
+     changes items 2 and 4 of decision 160, and item 6 of decision 162 in
+     the order of the rows.
 
 ## How an administrator approves an operation
 
