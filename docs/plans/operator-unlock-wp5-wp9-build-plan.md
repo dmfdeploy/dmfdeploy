@@ -1456,8 +1456,8 @@ continues from decision 155.
         again. The line "The service didn't answer." counts as the
         short form for no usable answer, and this decision makes it so. In the
         third, one of the installer's own checks stops the step. Its detail
-        says that a check of an answer failed and that the lines show which,
-        and neither holds for an unexpected error or a failed seal. Decision
+        said that a check of an answer failed and that the lines show which,
+        and neither held for an unexpected error or a failed seal. Decision
         162 changes it to say that the lines show what stopped the step, which
         holds on every path once the step writes a line for each ending. This
         ending also shows its reference line, which the table of the
@@ -1466,16 +1466,17 @@ continues from decision 155.
         button. Until part 2b4 merges, it also holds the first three endings
         of the first group. It holds the two endings with an unknown
         outcome: the service refuses a repeated send of the confirmation, or
-        the outcome stays unknown. Their texts tell the person not to start a
-        new session until they know the result. The card's one button starts
-        one, and the installer can't learn the result. One of the two texts
-        also says that the 10 minutes have passed, and that doesn't hold on
+        the outcome stays unknown. Their texts told the person not to start a
+        new session until they knew the result. The card's one button started
+        one, and the installer couldn't learn the result. One of the two texts
+        also said that the 10 minutes had passed, and that didn't hold on
         every path. Until rows D11a and D11b merge, these two endings set
         aside the texts that items 5 and 10 of decision 155 give them, and the
         card shows no warning against a new session. Decision 162 ends the
         set-aside and the operator chose it: the button asks the service
         first, and the texts of both endings tell the person to select the
-        button to check.
+        button to check. Row D11b shows these texts and the details of the
+        second group (decision 164).
         Decision 160 makes the step's endings precise in three places, so that
         the cancel, the 10 minutes passed and the record ended before the 10
         minutes show their texts. Decision 162 settles the three paths that
@@ -1616,15 +1617,16 @@ continues from decision 155.
         second one applies. This changes item 4 of decision 155 in place. The
         operator chose that item, and this change follows from item 4 of
         decision 162, on which the operator hasn't ruled. If it is `pending`,
-        the step ends with a new ending, "a change to the approval passkeys
-        hasn't finished". Its text tells the person to select the button to
-        check again. If it is `none`, the step starts as it does today. Today a
+        the step ends with a new ending, "the approval passkey's enrollment
+        hasn't finished" (decision 164). Its text tells the person to select
+        the button to check again. If it is `none`, the step starts as it
+        does today. Today a
         run after a lost answer ends as "the service refused" although the
         passkey exists, and a run while a change is pending can make the person
         enroll twice. After the service refuses the start or the first
         confirmation, the step reads the field once more. `enrolled` ends the
-        step as enrolled, `pending` ends it with the ending "a change to the
-        approval passkeys hasn't finished", and `none` ends it as today. A
+        step as enrolled, `pending` ends it with the ending "the approval
+        passkey's enrollment hasn't finished", and `none` ends it as today. A
         refusal can come from a passkey that came into the registry after the
         first read. With a change pending, the text that says the installer
         didn't add an approval passkey could turn false when the owner accepts
@@ -1705,6 +1707,30 @@ continues from decision 155.
 
      The decision changes items 2 and 6 of decision 162. It changes rows D7g
      and D11a of "Pull requests" and of "Gates, sizes and callers".
+
+164. **The plan follows row D11b as built (2026-12-04T16:40:00Z).**
+     The operator hasn't ruled on it and can change it, except for the words
+     of the installer's texts, which the operator approved. It has these
+     items:
+     1. **Row D11b shows the approved texts.** The stop card shows the line
+        and the detail of the two endings with an unknown outcome and of the
+        new ending for a pending change. The details of the three endings
+        that point to log lines show again. The detail of the ending for a
+        stopped check says that the lines show what stopped this step. The
+        new ending's line says that the approval passkey's enrollment hasn't
+        finished, so the plan names the ending that way.
+     2. **A test pins the fixed texts of the copy checks.** The step writes
+        the message of a refused copy check into its log line. A test in
+        dmf-init reads the source of the copy checks and checks that each
+        refusal there is raised directly from fixed text. It has no row and
+        doesn't change the count of pull requests.
+     3. **The size as built.** Row D11b is 21 source lines and 59 test
+        lines, where item 6 of decision 162 estimated about 25 and about 55.
+
+     The decision changes item 2 of decision 159 in its sentences on the
+     detail of a stopped check and on the texts of the two endings with an
+     unknown outcome. It changes item 4 of decision 162 in the name of the
+     new ending, and row D11b of "Gates, sizes and callers".
 
 ## How an administrator approves an operation
 
@@ -2792,7 +2818,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D10a | [G12](#exposure-record-g12) | Rows 60 and 64 as changed, with case 60's refusal of the mode that publishes only node ports | 3; 60 and 100 | None until D12 activates the page |
 | D11 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59; row 71 | 11; 1,070 and 1,185. Part 1a: 80 and 170. Part 1b: 250 and 355. Part 2: 740 and 660 (decision 148). Part 2b alone: about 645 and 1,480 (decisions 157 and 160), in part 2b1 (about 180 and 520), part 2b2 (about 380 and 780), part 2b3 (about 55 and 90) and part 2b4 (about 30 and 90). Part 2c alone: about 413 and 735 (decisions 158 and 160), in part 2c1 (about 160 and 220), part 2c2 (about 203 and 365) and part 2c3 (about 50 and 150), so part 2's total is low | Merges and ships in R2 before D12 |
 | D11a | [G9](#bootstrap-confidentiality-g9) | Each value of the field before the start and after the service refuses the start or the first confirmation; the new ending; one fixed log line for each path to an ending, with no code, token or session in it | 138 and 319 lines as built (decision 163) | Merges and ships in R2 before D12 |
-| D11b | None | Page tests for each changed text, for the entries and for the details that show | about 25 and 55 lines | Merges and ships in R2 before D12 |
+| D11b | None | Page tests for each changed text, for the entries and for the details that show | 21 and 59 lines as built (decision 164) | Merges and ships in R2 before D12 |
 | D12 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58; rows 61, 63, 65 and 76, which need an environment; a read of the service's record of refused steps on the real cluster, and the docs section "When a step fails" with the command and the meaning of each reason word (decision 151) | 3; 40 and 120 | See "Releases and launchers" |
 
 ### Releases and launchers
