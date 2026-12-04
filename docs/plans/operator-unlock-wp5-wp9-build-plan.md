@@ -1456,8 +1456,8 @@ continues from decision 155.
         again. The line "The service didn't answer." counts as the
         short form for no usable answer, and this decision makes it so. In the
         third, one of the installer's own checks stops the step. Its detail
-        said that a check of an answer failed and that the lines show which,
-        and neither held for an unexpected error or a failed seal. Decision
+        says that a check of an answer failed and that the lines show which,
+        and neither holds for an unexpected error or a failed seal. Decision
         162 changes it to say that the lines show what stopped the step, which
         holds on every path once the step writes a line for each ending. This
         ending also shows its reference line, which the table of the
@@ -1466,10 +1466,10 @@ continues from decision 155.
         button. Until part 2b4 merges, it also holds the first three endings
         of the first group. It holds the two endings with an unknown
         outcome: the service refuses a repeated send of the confirmation, or
-        the outcome stays unknown. Their texts told the person not to start a
-        new session until they knew the result. The card's one button started
-        one, and the installer couldn't learn the result. One of the two texts
-        also said that the 10 minutes had passed, and that didn't hold on
+        the outcome stays unknown. Their texts tell the person not to start a
+        new session until they know the result. The card's one button starts
+        one, and the installer can't learn the result. One of the two texts
+        also says that the 10 minutes have passed, and that doesn't hold on
         every path. Until rows D11a and D11b merge, these two endings set
         aside the texts that items 5 and 10 of decision 155 give them, and the
         card shows no warning against a new session. Decision 162 ends the
@@ -1708,31 +1708,32 @@ continues from decision 155.
      The decision changes items 2 and 6 of decision 162. It changes rows D7g
      and D11a of "Pull requests" and of "Gates, sizes and callers".
 
-164. **The plan records row D11b before it merges (2026-12-04T16:40:00Z).**
+164. **The plan takes row D11b's texts and size from its pull request
+     (2026-12-04T16:40:00Z).**
      The operator hasn't ruled on it and can change it, except for the words
      of the installer's texts, which the operator approved. It has these
      items:
      1. **Row D11b shows the approved texts.** Once row D11b merges, the stop
         card shows the line and the detail of the two endings with an unknown
-        outcome and of the new ending for a pending change. The details of the
-        three endings that point to log lines show again. The detail of the
-        ending for a stopped check says that the lines show what stopped this
-        step. The new ending's line says that the approval passkey's
-        enrollment hasn't finished, so the plan names the ending that way.
+        outcome and of the new ending for a pending change, and the details of
+        the three endings that point to log lines show again. The detail of
+        the ending for a stopped check then says that the lines show what
+        stopped this step, and the new ending's line says that the approval
+        passkey's enrollment hasn't finished. The plan names the ending that
+        way.
      2. **A test pins the fixed texts of the copy checks.** The step writes
         the message of a refused copy check into its log line. A test in
         dmf-init reads the source of the copy checks and checks that each
         refusal there is built from fixed text: through a helper called with
         literals, or from a fixed message. It has no row and doesn't change
         the count of pull requests.
-     3. **The size of its pull request.** Row D11b is built and hasn't
-        merged yet. Its pull request changes 21 source lines and 59 test
-        lines, where item 6 of decision 162 estimated about 25 and about 55.
+     3. **The size of its pull request.** Row D11b's pull request changes 21
+        source lines and 59 test lines, where item 6 of decision 162
+        estimated about 25 and about 55.
 
-     The decision changes item 2 of decision 159 in its sentences on the
-     detail of a stopped check and on the texts of the two endings with an
-     unknown outcome. It changes item 4 of decision 162 in the name of the
-     new ending, and row D11b of "Gates, sizes and callers".
+     The decision adds a sentence to item 2 of decision 159. It changes item 4
+     of decision 162 in the name of the new ending, and row D11b of "Gates,
+     sizes and callers".
 
 ## How an administrator approves an operation
 
