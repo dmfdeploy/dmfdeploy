@@ -1331,8 +1331,8 @@ code's count for part 2b passes the size that decision 154 sets. Numbering
 continues from decision 155.
 
 156. **The place of part 2b's step, the split of part 2b, a lost answer of a
-     read, and three corrections (2026-12-04T03:54:22Z).** The operator hasn't
-     ruled on items 1 to 4 and can change them. It has these items:
+     read, and three corrections (2026-12-04T03:54:22Z).** The operator
+     confirmed items 1 to 4 in decision 166. It has these items:
      1. **The step sits right before the pause "Complete passkey
         enrollment".** The installer has two older pauses for the sign-in
         passkey. "Establish your first passkey" shows only when the
@@ -1379,7 +1379,7 @@ continues from decision 155.
      and 32.
 
 157. **Part 2b goes in four pull requests (2026-12-04T05:07:27Z).** The operator
-     hasn't ruled on it and can change it. Part 2b2 passed its size while it
+     confirmed it in decision 166. Part 2b2 passed its size while it
      was built. With the new kind of step, the route for the code and the
      step, its source is about 380 lines, and the skip, the step's place in
      the install and the step's state in the install's list would bring it to
@@ -1391,7 +1391,7 @@ continues from decision 155.
      the step's place in the install and the step's state in the install's
      list, and it waits for part 2b2. Part 2b4 is the precise endings of
      decision 160. Part 2 has eight pull requests, row D11
-     takes ten of the thirty-eight, and part 2c waits for part 2a, for the
+     takes ten of the forty, and part 2c waits for part 2a, for the
      route of part 2b2 and for part 2b3.
 
      The decision changes item 2 of decision 156, and the heading and item 1
@@ -1400,8 +1400,8 @@ continues from decision 155.
      callers".
 
 158. **Part 2c goes in three pull requests
-     (2026-12-04T06:55:08Z).** The operator hasn't ruled on it and can
-     change it. The count for part 2c is about 413 source lines. Item 15 of
+     (2026-12-04T06:55:08Z).** The operator confirmed it in decision
+     166. The count for part 2c is about 413 source lines. Item 15 of
      decision 154 gives about 400 lines as the size for a split, and part 2c
      passes it, so part 2c splits. Part 2c1 is the keyed table of the
      installer's texts, the texts of the step's endings that decision 159
@@ -1411,7 +1411,7 @@ continues from decision 155.
      the poll of the enrollment route, without the warning of case 42. It
      waits for part 2c1. Part 2c3 is the warning of case 42 on the install's
      last screen (decision 160). It waits for part 2c2. Part 2 has eight pull
-     requests, and row D11 takes ten of the thirty-eight.
+     requests, and row D11 takes ten of the forty.
 
      The decision changes item 1 of decision 153 and its heading, item 2 of
      decision 156 and the last sentence of decision 157. It changes row D11 of
@@ -1420,8 +1420,8 @@ continues from decision 155.
 
 159. **The step skips when the install has no page name, and the stop card
      shows an ending's text only where it holds on every path
-     (2026-12-04T08:30:48Z).** The operator hasn't ruled on items 1 and 2 and
-     can change them. It has these items:
+     (2026-12-04T08:30:48Z).** The operator confirmed items 1 and 2 in
+     decision 166. It has these items:
      1. **The step also skips when the install has no name for the page.**
         Part 2b3 builds it so. The step ends as skipped with the same notice
         as for a checkout without the line `approval-page`, and it makes no
@@ -1495,8 +1495,7 @@ continues from decision 155.
 
 160. **The step's endings become precise in three places, and a progress
      line states what the installer knew (2026-12-04T10:00:40Z).** The
-     operator hasn't ruled on items 1 to 6 and can change them. It has these
-     items:
+     operator confirmed items 1 to 6 in decision 166. It has these items:
      1. **Three places give each path the word whose text holds on it.**
         (a) A cancel that arrives after the first confirmation went out is
         ignored, as is any action that the step doesn't expect there. The
@@ -1556,7 +1555,7 @@ continues from decision 155.
         waits for part 2c1, because it changes the list of endings that part
         2c1 adds. It is about 30 source lines and about 90 test lines. Part 2
         has eight pull requests, part 2b has four, part 2c has three, and row
-        D11 takes ten of the thirty-eight.
+        D11 takes ten of the forty.
 
      The decision changes item 2 of decision 159: its first group, its third
      group and the paragraph that follows the groups. It changes the heading
@@ -1565,8 +1564,8 @@ continues from decision 155.
      of "Pull requests" and the count of pull requests below that table. It
      changes row D11 of "Gates, sizes and callers". It changes open point 33.
 
-161. **Row D11 is built (2026-12-04T12:05:04Z).** The operator hasn't ruled on
-     it and can change it. Every part of row D11 has merged: parts 1a and 1b,
+161. **Row D11 is built (2026-12-04T12:05:04Z).** The operator confirmed it in
+     decision 166. Every part of row D11 has merged: parts 1a and 1b,
      part 2a, parts 2b1 to 2b4, and parts 2c1 to 2c3. The step stays skipped
      in every install until row D12 adds the line `approval-page` to the
      checkout. The decision changes the sentences that say D11, or the part
@@ -1580,8 +1579,8 @@ continues from decision 155.
 
 162. **After an unknown outcome the button checks first, and the step writes
      a log line for each ending (2026-12-04T12:45:34Z).** The operator chose
-     items 1 to 3. The operator hasn't ruled on items 4 to 7 and can change
-     them. It has these items:
+     items 1 to 3. The operator confirmed items 4 to 7 in decision 166. It
+     has these items:
      1. **The button that runs the step again first asks the service whether
         a first approval passkey exists.** The texts of the two endings with
         an unknown outcome tell the person to select the button to check.
@@ -1616,7 +1615,7 @@ continues from decision 155.
         then too, because one approval passkey exists, and the advice to add a
         second one applies. This changes item 4 of decision 155 in place. The
         operator chose that item, and this change follows from item 4 of
-        decision 162, on which the operator hasn't ruled. If it is `pending`,
+        decision 162, which decision 166 confirmed. If it is `pending`,
         the step ends with a new ending, "the approval passkey's enrollment
         hasn't finished" (decision 164). Its text tells the person to select
         the button to check again. If it is `none`, the step starts as it
@@ -1658,17 +1657,17 @@ continues from decision 155.
         and rows D11a and D11b add to the step after it. Row D7g is about 35
         source lines and about 90 test lines, row D11a about 85 and about 220,
         and row D11b about 25 and about 55. Release R1 holds row D7g, and
-        release R2 holds rows D11a and D11b. The count of pull requests rises
-        from thirty-five to thirty-eight, and dmf-init has thirty-three of
-        them.
+        release R2 holds rows D11a and D11b. With these rows the count of pull
+        requests rose from thirty-five to thirty-eight, and dmf-init had
+        thirty-three of them. Decision 166 adds two more.
      7. **Open point 33 is settled, and open point 34 is new.** Items 1 to 4
-        answer the three questions of open point 33. Open point 34 records
-        that after a reload while a run is still going, the installer's page
-        doesn't attach to that run, at the approval step as at every other
+        answer the three questions of open point 33. Open point 34 recorded
+        that after a reload while a run was still going, the installer's page
+        didn't attach to that run, at the approval step as at every other
         pause. The page offers a resume from the failed step only when it
-        loads after the run has ended with an error. It is open whether the
-        page should attach to a running run, as its own part that also covers
-        the older pauses.
+        loads after the run has ended with an error. Whether the page should
+        attach to a running run, as its own part that also covers the older
+        pauses, stayed open until decision 166 settled it.
 
      The decision changes items 10 and 12 of decision 154 and items 4, 5,
      10 and 11 of decision 155. It changes item 2 of decision 159: its
@@ -1685,7 +1684,7 @@ continues from decision 155.
      33 and adds open point 34.
 
 163. **The plan follows rows D7g and D11a as built (2026-12-04T13:37:52Z).** The
-     operator hasn't ruled on it and can change it. It has these items:
+     operator confirmed it in decision 166. It has these items:
      1. **The step writes one fixed log line for each path to an ending.**
         Item 2 of decision 162 stays the operator's choice, and this item
         says how the step carries it out. Three endings have more than one
@@ -1710,9 +1709,8 @@ continues from decision 155.
 
 164. **The plan takes row D11b's texts and size from its pull request
      (2026-12-04T16:40:00Z).**
-     The operator hasn't ruled on it and can change it, except for the words
-     of the installer's texts, which the operator approved. It has these
-     items:
+     The operator approved the words of the installer's texts, and confirmed
+     the rest in decision 166. It has these items:
      1. **Row D11b shows the approved texts.** Once row D11b merges, the stop
         card shows the line and the detail of the two endings with an unknown
         outcome and of the new ending for a pending change, and the details of
@@ -1735,8 +1733,8 @@ continues from decision 155.
      of decision 162 in the name of the new ending, and row D11b of "Gates,
      sizes and callers".
 
-165. **Row D11b has merged (2026-12-04T22:03:02Z).** The operator hasn't
-     ruled on it and can change it. Row D11b merged as
+165. **Row D11b has merged (2026-12-04T22:03:02Z).** The operator confirmed
+     it in decision 166. Row D11b merged as
      dmfdeploy/dmf-init#136. The sentences that held only before that merge
      now say what held then, or what holds now. The decision adds no rule.
 
@@ -1744,6 +1742,42 @@ continues from decision 155.
      sentence before its groups and in its second and third groups. It
      changes items 2 and 4 of decision 160, and item 6 of decision 162 in
      the order of the rows.
+
+## Decisions of 2026-12-07
+
+166. **Two new rows, one tag, row D12's values and the confirmation of
+     decisions 156 to 165 (2026-12-07T08:20:42Z).** The operator chose items
+     1 to 6 (items 1, 2, 4 and 5 at 2026-12-07T08:13:57Z, items 3 and 6 at
+     08:17:19Z, and the table of item 5 at 08:20:42Z). The operator hasn't
+     ruled on the design of row D6b's TLS (its options, where the handshake
+     runs, and a bad or renewed certificate), on the rows' names or on their
+     order, and can change them. It has these items:
+     1. **The service ends the page's TLS itself.** Decision 129 stands. Row
+        D6b builds the listener's TLS in dmf-init before the tag, and row D12
+        mounts the Secret `dmf-approval-page-tls` and passes the options.
+     2. **Open point 34 is settled with its first design, in row D11c.** The
+        installer names the run of an install that is still going, and after
+        a reload the page attaches to it through the stream's replay from its
+        first event, with no new text. Row D11c is built before the tag.
+     3. **One dmf-init tag serves as releases R1 and R2,** cut after rows D6b
+        and D11c are on `main`. The plan doesn't set its version.
+     4. **Row D12's values.** Ports 8443 for the page, 8080 for the internal
+        listener and 8081 for the audit owner. A starting limit of 20
+        connections per client address, which the live check (cases 61 and
+        65) can change; this amends item 6 of decision 149. A new playbook,
+        `655-approval-service.yml`, imported after `650-dmf-cms.yml`.
+     5. **A batch of the installer's texts** is built before the tag only
+        from a table that the operator approved, and it never holds the tag.
+     6. **Decisions 156 to 165 are confirmed as a block.** Items 1 to 3 of
+        decision 162 stay the operator's earlier choice.
+
+     The decision adds rows D6b and D11c to both tables of rows and to what
+     rows D12, R1 and R2 wait for. It changes row D12, rows R1 and R2, "The
+     slim image" and the count below "Pull requests". It changes the headers
+     of decisions 156 to 165, the counts in decisions 157, 158, 160 and 162,
+     and items 4 and 7 of decision 162. It changes "Release smoke check
+     (G10)" on the first tag, "Exposure record (G12)" on the bound's number,
+     and open points 16 and 34.
 
 ## How an administrator approves an operation
 
@@ -2768,6 +2802,7 @@ explicit operator step, placed after the last code it must contain.
 | D5 | dmf-init | The audit owner, the slim image target and the second release job | Nothing deploys the image. No new event type or field | None |
 | D6 | dmf-init | The approval service: the approve flow, both listeners | Operation sessions answer `409 executor_unavailable` until slice E | D2 to D4 |
 | D6a | dmf-init | The service's start command, `dmf-approval-service` (decision 154): an entry point that starts both listeners, which the release smoke check runs | No playbook and no manifest. Nothing deploys it before D12 | D6 |
+| D6b | dmf-init | The page listener's TLS (decision 166): the options `--page-cert-file` and `--page-key-file` of `dmf-approval-service`, a context of TLS 1.3 or later loaded at start, and the handshake in the connection's own thread. A start with only one option, or with a file the service can't use, stops. Without the options the page listener stays plain | Nothing passes the options before D12 | D6a |
 | D7 | dmf-init | Enrollment and removal on the server, and the first-enrollment routes | The first enrollment needs a token that only D11 creates | D3 to D6 |
 | D7a | dmf-init | The two-request finish of a later enrollment (decision 111): the first request releases the approver's own copy after a verified assertion, and the second takes the new copy | No caller until D8's page | D7 |
 | D7b | dmf-init | The removal session's listing step and the label and the date of each passkey (decisions 113 and 114): the list in the answer of the first `begin`, and the label and date in the registry and in an enrollment's messages | No caller until D8's page | D7, D7a |
@@ -2785,9 +2820,10 @@ explicit operator step, placed after the last code it must contain.
 | D11 | dmf-init | The install's first enrollment, dormant until the service reports its capability, in three parts. Part 1a is the seal of the first copy in Python. Part 1b is the encrypting side's checks, the installer's client for the three routes of D7 and the link builder. Part 2 is the screens I1 to I3 with the step, the skip, the signal and the pause, and a test runner for the screens, in eight pull requests (decisions 148, 152, 153, 156, 157, 158 and 160). Part 2a is the test runner and the info symbol. Part 2b is the install step, in four pull requests (decisions 154, 156, 157 and 160). Part 2b1 is the node transport, the client's new calls, the optional `approval-page` line and the reader of the signal. Part 2b2 is the new kind of step, the route for the code and the step, and it waits for part 2b1. Part 2b3 is the skip, the step's place in the install and its state in the install's list, and it waits for part 2b2. Part 2c is the screens I1 to I3 with their keyed texts and the warning of case 42, in three pull requests (decisions 158 and 160). Part 2c1 is the keyed table of the installer's texts, the texts of the step's endings that decision 159 lets show in the install's stop card, and the skipped step's row in the install's list. Part 2c1 waits for part 2a, for the route of part 2b2 and for part 2b3. Part 2c2 is the screens I1 to I3 with the step's pauses and the poll of the enrollment route, without the warning of case 42, and it waits for part 2c1. Part 2c3 is the warning of case 42 on the install's last screen, and it waits for part 2c2. Part 2b4 makes the step's endings precise in the three places of decision 160 and lets three endings show their text again, and it waits for part 2c1. Rows D11a and D11b come after row D11 and add to its step (decision 162) | Skips with a notice while the checkout lacks `approval-page`, and when the install has no page name (decision 159) | D6a, D7, D7e, D7f and D8. The installer's link carries the screen name of decisions 123 and 133 |
 | D11a | dmf-init | The step's check of the field (decision 162). The step reads `first_passkey` before it starts a session, ends as enrolled or with a new ending, reads the field again after the service refuses the start or the first confirmation, and writes one fixed log line for each path to an ending. The installer's client returns the field with the capability names (decision 163) | Skips with a notice while the checkout lacks `approval-page`, and when the install has no page name (decision 159) | D11 and D7g |
 | D11b | dmf-init | The installer's frontend for decision 162: the texts of the two endings with an unknown outcome and of the pending change, the details of three endings that point to log lines, and the entries that let them show | The stop card shows them only after the step ends so, and the step skips until D12 | D11a |
-| D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on | Nothing. This is the switch | D1 to D11, D11a, D11b, D10a, D6a, D7a, D7c, D7d, D7e, D7f, D7g, D8's rebuild that calls the result route and passes the excluded list, D9a, R1, R2, C1 |
+| D11c | dmf-init | The page's attachment to a running install after a reload (decision 166): the installer's list of installs names the run of an install that is still going, and the page attaches to it through the stream's replay from its first event, with no new text | A reload still loses what the page held in memory, such as the passphrase | D11b |
+| D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on. The service's Deployment mounts the Secret `dmf-approval-page-tls` read only and passes the certificate options of D6b. The page listens on 8443, the internal listener on 8080 and the audit owner on 8081. The page's route starts with a limit of 20 connections per client address. A new playbook, `655-approval-service.yml`, is imported after `650-dmf-cms.yml` (decision 166) | Nothing. This is the switch | D1 to D11, D11a, D11b, D11c, D10a, D6a, D6b, D7a, D7c, D7d, D7e, D7f, D7g, D8's rebuild that calls the result route and passes the excluded list, D9a, R1, R2, C1 |
 
-Thirty-eight pull requests: thirty-three in dmf-init, two in dmf-cms and three in dmf-infra.
+Forty pull requests: thirty-five in dmf-init, two in dmf-cms and three in dmf-infra.
 D11 takes ten of them (decisions 148, 153, 156, 157, 158 and 160). D8a takes five of them (decisions 150 and 152).
 D2 stands alone because it waits for its own contract (G7). D4 and D7 stay
 apart because a reviewer reads the verifier and the takeover and transaction
@@ -2815,6 +2851,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D5 | [G1](#transaction-protocol-g1), [G5](#service-to-owner-channel-g5) | Idempotent append, job graph, entry points start with their configuration | 3 and 3, plus build files; 170 and 170 | The launcher image keeps its name, tags and digest output |
 | D6 | [G11](#purpose-semantics-g11), [G4](#limits-and-the-uniform-refusal-g4) | Rows that name D6, on both listeners | 4 and 2; 450 and 450 | The launcher's `create_app` isn't touched |
 | D6a | [G5](#service-to-owner-channel-g5), [G10](#release-smoke-check-g10) | The script maps to the function; a missing required flag stops the start and opens no listener; both listeners answer; the smoke check runs the command | 2 and 1, plus build files; 90 and 120 | The slim image's default command stays the audit owner's. Nothing deploys the command before D12 |
+| D6b | None | A request over TLS 1.3 gets the same answer as on the plain listener; a plain request, a TLS 1.2 client and a handshake that stalls end with no answer and nothing logged; a start with one option or with a file the service can't use stops; the internal listener stays plain | 3 and 1; about 85 and 300 | Nothing passes the options before D12 |
 | D7 | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), [G9](#bootstrap-confidentiality-g9), [G11](#purpose-semantics-g11) | Rows that name D7; the fingerprint at a later enrollment ([G3](#copy-design-g3), decision 109) | 3 and 3; 500 and 500 | None |
 | D7a | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), [G11](#purpose-semantics-g11) | Rows 44 and 45, with rows 24 and 28 | 2 and 2; 150 and 250 | None until D8's page calls it |
 | D7b | [G1](#transaction-protocol-g1), [G11](#purpose-semantics-g11) | Rows 46 to 54 and 82, with rows 4, 21, 22, 24 and 37 | 3 and 3; 200 and 300 | None until D8's page calls it |
@@ -2832,19 +2869,21 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D11 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), [G9](#bootstrap-confidentiality-g9) | Rows 31, 41 and 42; rows 55, 58 and 59; row 71 | 11; 1,070 and 1,185. Part 1a: 80 and 170. Part 1b: 250 and 355. Part 2: 740 and 660 (decision 148). Part 2b alone: about 645 and 1,480 (decisions 157 and 160), in part 2b1 (about 180 and 520), part 2b2 (about 380 and 780), part 2b3 (about 55 and 90) and part 2b4 (about 30 and 90). Part 2c alone: about 413 and 735 (decisions 158 and 160), in part 2c1 (about 160 and 220), part 2c2 (about 203 and 365) and part 2c3 (about 50 and 150), so part 2's total is low | Merges and ships in R2 before D12 |
 | D11a | [G9](#bootstrap-confidentiality-g9) | Each value of the field before the start and after the service refuses the start or the first confirmation; the new ending; one fixed log line for each path to an ending, with no code, token or session in it | 138 and 319 lines as built (decision 163) | Merges and ships in R2 before D12 |
 | D11b | None | Page tests for each changed text, for the entries and for the details that show | 21 and 59 lines in its pull request (decision 164) | Merges and ships in R2 before D12 |
-| D12 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58; rows 61, 63, 65 and 76, which need an environment; a read of the service's record of refused steps on the real cluster, and the docs section "When a step fails" with the command and the meaning of each reason word (decision 151) | 3; 40 and 120 | See "Releases and launchers" |
+| D11c | None | The list's new field for an install run that is still going and for each other kind of run; a reload during a running step, at an older pause and at the approval step | 4 and 4; about 30 and 160 | Merges and ships in R2 before D12 |
+| D12 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58; rows 61, 63, 65 and 76, which need an environment; a read of the service's record of refused steps on the real cluster, and the docs section "When a step fails" with the command and the meaning of each reason word (decision 151); the Deployment passes both certificate options and mounts the Secret read only; the three ports, the playbook's place after `650-dmf-cms.yml` and the starting limit of 20, which cases 61 and 65 can change (decision 166) | 3; 40 and 120 | See "Releases and launchers" |
 
 ### Releases and launchers
 
 | Step | After | The operator | Check |
 |---|---|---|---|
-| R1 | D6a, D7c, D7d, D7e, D7f, D7g, D8 with its rebuild that calls the result route and passes the excluded list, and D8a, on `main` | Tags dmf-init | Both images built and their digests recorded; each entry point starts with a test configuration and its dependencies ([G10](#release-smoke-check-g10)) |
+| R1 | D6a, D6b, D7c, D7d, D7e, D7f, D7g, D8 with its rebuild that calls the result route and passes the excluded list, D8a and D11c, on `main` | Tags dmf-init. The tag also serves as R2 (decision 166) | Both images built and their digests recorded; each entry point starts with a test configuration and its dependencies ([G10](#release-smoke-check-g10)) |
 | C1 | D9 and D9a on `main` | Releases dmf-cms | The release holds D9 and D9a, and its value defaults to off |
-| R2 | D11, D11a and D11b on `main` | Tags dmf-init | The launcher asset is attached and its image holds D11, D11a and D11b |
+| R2 | D11, D11a, D11b, D11c and D6b on `main` | The tag of R1 (decision 166) | The launcher asset is attached and its image holds D11, D11a and D11b |
 
 - **The slim image.** D10 pins R1's digest, and it stays unless slim code changes.
-  D12 activates that image, so R1 holds D6a, D7c, D7d, D7e, D7f, D7g, D8 with its rebuild and D8a,
+  D12 activates that image, so R1 holds D6a, D6b, D7c, D7d, D7e, D7f, D7g, D8 with its rebuild and D8a,
   and decision 124's result route and decision 134's excluded list are in the activated image.
+  R1 also waits for D11c, which the launcher image holds (decision 166).
 - **Activation gates on what runs.** The service reports a version and a
   capability list on a protected route of the internal listener, which row D7e
   builds (decision 152). Row D7g adds the field `first_passkey` (decision
@@ -4429,7 +4468,7 @@ cluster: the audit owner and the internal listener answer a call without a token
 before any token review.
 
 **Who delivers it.** A small pull request in dmf-init adds the step to the
-image workflow before R1, the first tag. D5 delivered the slim image and its job
+image workflow before R1, the tag that also serves as R2 (decision 166). D5 delivered the slim image and its job
 graph, which a test pins, and R1 is the operator's tag, so neither holds the
 step.
 
@@ -4806,9 +4845,9 @@ case 65 checks a full limit for one address at D12. With TLS terminated in front
 cost of the change to the property above. With options 1 to 3 no ingress is in
 the path, so a bound "in the ingress" needs a component to be added in front of
 the service, or the reading means something else. Decision 129 puts the ingress
-controller in the path. This record doesn't choose a number for the bound.
-The number is chosen during the live check (D12), and the plan sets no default
-(decision 149).
+controller in the path. Decision 166 sets a starting value of 20 connections
+per client address, and the live check (D12) can change it. This amends item 6
+of decision 149.
 
 **G4's property holds.** A bound refuses a new connection when it is full. It
 doesn't delay a call on a connection that is already open. Under decision 132,
@@ -5342,7 +5381,9 @@ Slice A is dmfdeploy/dmf-init#55.
     the property that the service terminates its own TLS, so the answer also
     says whether that change is in scope. Settled by decision 129: the
     existing ingress controller with TCP passthrough, so the service keeps its
-    own TLS and that change is not in scope. Case 60 holds the check. D10's
+    own TLS and that change is not in scope. Row D6b builds the listener's
+    TLS, and row D12 mounts the Secret and passes the certificate options
+    (decision 166). Case 60 holds the check. D10's
     second part checks first that the cluster's ingress controller can route by
     the name in the TLS hello and pass the stream through.
 17. **The client address the service sees** (2026-12-01). It follows from open
@@ -5597,8 +5638,9 @@ Slice A is dmfdeploy/dmf-init#55.
     D7g, D11a and D11b.
 
 34. **Whether the installer's page attaches to a run that is still going**
-    (2026-12-04). After a reload while a run is still going, the page doesn't
-    attach to that run, at the approval step as at every other pause. The page
-    offers a resume from the failed step only when it loads after the run has
-    ended with an error. Whether the page should attach to a running run, as
-    its own part that also covers the older pauses, is open. Open.
+    (2026-12-04). Before row D11c, after a reload while a run was still going,
+    the page didn't attach to that run, at the approval step as at every other
+    pause. The page offers a resume from the failed step only when it loads
+    after the run has ended with an error. Settled by decision 166: row D11c
+    attaches the page to a run that is still going, through the stream's
+    replay from its first event, with no new text.
