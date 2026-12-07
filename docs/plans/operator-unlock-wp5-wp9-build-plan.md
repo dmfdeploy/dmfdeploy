@@ -1753,8 +1753,7 @@ continues from decision 155.
      runs, and a bad or renewed certificate), on the rows' names or on their
      order, and can change them. It has these items:
      1. **The service ends the page's TLS itself.** Decision 129 stands. Row
-        D6b builds the listener's TLS in dmf-init before the tag, and row D12
-        mounts the Secret `dmf-approval-page-tls` and passes the options.
+        D6b builds the listener's TLS in dmf-init before the tag.
      2. **Open point 34 is settled with its first design, in row D11c.** The
         installer names the run of an install that is still going, and after
         a reload the page attaches to it through the stream's replay from its
@@ -2851,7 +2850,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D5 | [G1](#transaction-protocol-g1), [G5](#service-to-owner-channel-g5) | Idempotent append, job graph, entry points start with their configuration | 3 and 3, plus build files; 170 and 170 | The launcher image keeps its name, tags and digest output |
 | D6 | [G11](#purpose-semantics-g11), [G4](#limits-and-the-uniform-refusal-g4) | Rows that name D6, on both listeners | 4 and 2; 450 and 450 | The launcher's `create_app` isn't touched |
 | D6a | [G5](#service-to-owner-channel-g5), [G10](#release-smoke-check-g10) | The script maps to the function; a missing required flag stops the start and opens no listener; both listeners answer; the smoke check runs the command | 2 and 1, plus build files; 90 and 120 | The slim image's default command stays the audit owner's. Nothing deploys the command before D12 |
-| D6b | None | A request over TLS 1.3 gets the same answer as on the plain listener; a plain request, a TLS 1.2 client and a handshake that stalls end with no answer and nothing logged; a start with one option or with a file the service can't use stops; the internal listener stays plain | 3 and 1; about 85 and 300 | Nothing passes the options before D12 |
+| D6b | None | A request over TLS 1.3 gets the same answer as on the plain listener; a plain request, a TLS 1.2 client and a handshake that stalls end with no HTTP answer and nothing logged; a start with one option or with a file the service can't use stops; the internal listener stays plain | 3 and 1; about 85 and 300 | Nothing passes the options before D12 |
 | D7 | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), [G9](#bootstrap-confidentiality-g9), [G11](#purpose-semantics-g11) | Rows that name D7; the fingerprint at a later enrollment ([G3](#copy-design-g3), decision 109) | 3 and 3; 500 and 500 | None |
 | D7a | [G1](#transaction-protocol-g1), [G3](#copy-design-g3), [G11](#purpose-semantics-g11) | Rows 44 and 45, with rows 24 and 28 | 2 and 2; 150 and 250 | None until D8's page calls it |
 | D7b | [G1](#transaction-protocol-g1), [G11](#purpose-semantics-g11) | Rows 46 to 54 and 82, with rows 4, 21, 22, 24 and 37 | 3 and 3; 200 and 300 | None until D8's page calls it |
