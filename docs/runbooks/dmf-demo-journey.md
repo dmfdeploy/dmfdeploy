@@ -267,7 +267,7 @@ internal vocabulary as unearned until it's explained too).
 | **AWX** | The automation engine that actually runs the deploy/switch/teardown jobs. It is not always on — see the wake step in §3. |
 | **NetBox** | The facility's own inventory system — the source of truth the console reads from and lightly writes to. The console never treats its own screen as the record. |
 | **Sidecar** | A small helper process bundled with each running piece that reports its live status — separate from the piece doing the actual media work. It also serves a live preview for the **receiver**, which has an incoming picture to show; the two sources have nothing incoming, so their tiles carry a static illustration instead (§4). |
-| **Reason / audit trail** | Every media-workload write this journey makes — Provision, Switch, Teardown, Delete permanently, Clear for deployment — requires you to type a short reason before it fires: that part is universal, with no exceptions. What the reason is then *recorded in* is narrower. Most of those writes land in the server-side record §6b calls "the audit trail", but **Delete permanently is deliberately kept out of that lane** (§6b says why), so don't describe it as covered there. See §6b for the two places the record lives and how long each keeps it. (The one write outside this set that the journey optionally touches — creating a passkey invitation, §1 — takes no reason and isn't in the record either; see §1's own note.) |
+| **Reason / audit trail** | Every media-workload write this journey makes (Provision, Switch, Teardown, Delete permanently and, up to v0.42.0, Clear for deployment) requires you to type a short reason before it fires: that part is universal, with no exceptions. What the reason is then *recorded in* is narrower. Most of those writes land in the server-side record §6b calls "the audit trail", but **Delete permanently is deliberately kept out of that lane** (§6b says why), so don't describe it as covered there. See §6b for the two places the record lives and how long each keeps it. (The one write outside this set that the journey optionally touches, creating a passkey invitation in §1, takes no reason and isn't in the record either; see §1's own note.) |
 | **The rail** | Five steps, shown as chips: **Design → Plan → Provision → Configure → Finalise & Review.** All five names are real on-screen labels. There is no sixth "Operate" chip — the word "Operate" does not render anywhere on that page at all. The chips belong to the guided flow, but they also render across the top of the live view, where none of them shows as selected — see "Three URLs, one workload" and §4. See **Live view**, next. |
 | **Live view** | The workload's own home page — its bare URL, no suffix. A read-only monitoring surface, not a rail step: this is where you *watch* the workload run. Every media-workload *write* this journey makes **against an already-real workload** happens on the guided-flow page instead — the one exception, the optional passkey invitation in §1, happens on Settings, not here or there. Provision itself is different again: it fires from the create wizard, before the workload is real at all — see "Three URLs, one workload," next. |
 
@@ -391,8 +391,8 @@ template row reads, verbatim, just *"Already deployed."*, no further
 sentence, and if some member is recorded torn-down (`bootstrapped`) but not
 yet re-deployed, a **Clear for deployment** button was offered up to v0.42.0
 (dmf-cms v0.43.0 removed it), though since v0.36.0 it sat inside a collapsed **"Desired state (expert)"**
-disclosure on that row, closed by default, so you have to open that summary
-before you see it at all (§6a). Its own
+disclosure on that row, closed by default, so you had to open that summary
+before you saw it at all (§6a). Its own
 confirm-panel description reads, verbatim: *"This records the intent to run
 in the facility source of truth. It shows as pending reconciliation until
 something deploys it — today, that's Provision. This action does not deploy
@@ -938,12 +938,7 @@ current, not the 0.24.0 wording.**
    torn down. Confirmed transient and benign on the 2026-09-02 walk
    (re-polled every 15 seconds; it resolved on its own once the job actually
    finished) — narrate it as "still converging" if you see it, not as a
-   problem. **Since v0.36.0 you will not see it unless you go looking:**
-   the whole block now sits inside a collapsed **"Desired state (expert)"**
-   disclosure that is closed by default, so nothing appears on the step
-   until you click that summary open. *(Source-derived — the standing
-   workload was fully cleared, so this block did not render at all on the
-   2026-09-19 pass.)*
+   problem.
 
    **Something else is in view in that gap, though: ▶ Deploy.** On
    2026-10-25 the step body showed the inline **▶ Deploy** button for the
@@ -1552,17 +1547,7 @@ here. **Also confirmed
 this round:** the Provision step for an already-provisioned, torn-down
 workload shows the inline **"▶ Deploy"** button directly in its own body
 (umbrella#518's retirement of the old promoted-action portal, dmf-cms
-46d53cb). **Since v0.36.0 the "Clear for deployment" rows are no longer
-alongside it by default:** that block moved inside a collapsed **"Desired
-state (expert)"** disclosure, closed until you click it open. So the step
-shows the inline **"▶ Deploy"** button, and the per-member rows only once
-you expand that summary — two different things on the same step (redeploy
-everything at once vs. record intent for one member at a time), but no
-longer both in view at once. One thing to weigh before you show it at all:
-the console's own source notes this action currently fails on deployed
-envs, so treat it as something to describe rather than to demonstrate.
-*(Source-derived — reaching this state needs a completed Teardown, which
-the 2026-09-19 freeze forbade.)*
+46d53cb).
 
 **Delete permanently.** The real gate, source-confirmed: every member
 settled to bootstrapped and not-running, plus a trustworthy read and purge
