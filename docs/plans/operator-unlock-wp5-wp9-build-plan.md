@@ -2926,10 +2926,12 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
   capability list on a protected route of the internal listener, which row D7e
   builds (decision 152). Row D7g adds the field `first_passkey` (decision
   162). D11's step reads it (decision 154), and
-  D12's live check asserts it. D12's install step asserts that the deployed
-  console's image tag equals the tag that the install set (decision 167): an
-  override when one is set, otherwise the pin where the install has a page
-  name, and otherwise dmf-cms's `VERSION`.
+  D12's live check asserts it. Where the console's value is on, D12's install
+  step asserts that the deployed console's image tag equals the tag that the
+  install set (decision 167). Where the install has a page name, that tag is
+  the override when one is set and otherwise the pin. With no page name, the
+  value is off by default, nothing is pinned, and the tag follows dmf-cms's
+  `VERSION` unless an override is set.
 - **The console.** dmf-infra takes the console's image tag from `cms_image_tag`,
   which follows dmf-cms's `VERSION` unless `cms_image_tag_override` is set. D12
   pins C1's version in a vars file. Where the install has a page name and no
