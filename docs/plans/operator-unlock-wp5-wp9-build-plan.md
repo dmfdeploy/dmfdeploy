@@ -1808,8 +1808,8 @@ continues from decision 155.
      The decision adds rows D12a and D12b to both tables of rows and to what
      row D12 waits for. It changes row D12, the count below "Pull requests"
      and the paragraph after it, "The console", decision 166's closing
-     paragraph, "Launcher capability signal (G8)" on the role, and open
-     point 16.
+     paragraph, "Activation gates on what runs", "Launcher capability signal
+     (G8)" on the role and the console's tag, and open point 16.
 
 ## How an administrator approves an operation
 
@@ -2927,7 +2927,8 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
   builds (decision 152). Row D7g adds the field `first_passkey` (decision
   162). D11's step reads it (decision 154), and
   D12's live check asserts it. D12's install step asserts that the deployed
-  console's image tag equals the pin, so a stale pin fails the install.
+  console's image tag equals the tag that the install set, which is the pin
+  unless an override is set (decision 167).
 - **The console.** dmf-infra takes the console's image tag from `cms_image_tag`,
   which follows dmf-cms's `VERSION` unless `cms_image_tag_override` is set. D12
   pins C1's version in a vars file. Where the install has a page name and no
@@ -4592,7 +4593,7 @@ about the checkout.
    good (case 41; "Releases and launchers", "Installer before activation"). The
    capability is the service's own report on its internal listener. D11's
    step reads that report and D12's live check asserts it, and D12's install step
-   asserts that the deployed console's image tag equals the pin ("Releases and launchers", "Activation gates on
+   asserts that the deployed console's image tag equals the tag that the install set ("Releases and launchers", "Activation gates on
    what runs"). The signal check never reads the service's report, and the
    service's report never stands in for the signal. So a launcher without the
    signal stops, whatever the service reports, and a launcher with the signal
