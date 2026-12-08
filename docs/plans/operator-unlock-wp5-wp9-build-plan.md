@@ -1780,9 +1780,10 @@ continues from decision 155.
      and open points 16 and 34.
 167. **Row D12 goes in three rows, and the page's restart after a new
      certificate is recorded (2026-12-08).** The operator hasn't ruled on the
-     split, the rows' names, the mount's mode and group, the restart's
-     trigger, the place of the console's pin or the order, and can change
-     them. Decisions 59 and 166 stand.
+     split, the rows' names, the mount's mode and group, the place of the
+     console's pin or the order of rows D12a, D12b and D12, and can change
+     them. The operator accepted the manual restart of item 3 on 2026-12-08.
+     Decisions 59 and 166 stand.
      It has these items:
      1. **Row D12 splits into rows D12a, D12b and D12,** which merge in that
         order. Row D12a prepares the role and the console's chart value, and
@@ -1803,7 +1804,12 @@ continues from decision 155.
         the service on its own today. Row D12c makes the service take up a
         renewed certificate without a playbook run, and it's built before the
         first renewal is due. Until then, a restart is needed after each
-        renewal (open point 35).
+        renewal (open point 35). The operator accepted this risk on
+        2026-12-08, and row D12 doesn't wait for row D12c. By default, renewal
+        starts 30 days before the certificate ends, and the first renewal
+        comes about 23 months after an install. If nobody restarts the
+        service, the page stops being trusted when the old certificate ends,
+        and approvals stop until a restart.
      4. **Row D12's pin of the console is a vars file** that playbooks 630 and
         650 load, and it applies where the install has a page name and no
         override, so a run of one playbook keeps it. Other installs pick the console's version as
@@ -5708,4 +5714,8 @@ Slice A is dmfdeploy/dmf-init#55.
     service take up a renewed certificate without a playbook run, and it's
     built before the first renewal is due. Until it's built, the restart after
     each renewal is a step for the administrator that decision 59 doesn't
-    cover, and row D12b's docs name it.
+    cover, and row D12b's docs name it. The operator accepted this risk on
+    2026-12-08 (decision 167, item 3): row D12 keeps its order and doesn't
+    wait for row D12c. The first renewal comes about 23 months after an
+    install. If nobody restarts the service, the page stops being trusted
+    when the old certificate ends, and approvals stop until a restart.
