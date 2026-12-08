@@ -309,7 +309,8 @@ Component repos carry VERSION files; the umbrella holds docs/ADRs/plans. Per
 **ADR-0005**, `VERSION` is the single source of truth in each component repo.
 Any release-tagged change must update it in the same commit. **No VERSION bump → no
 release tag.** Release tags are `v<VERSION>`, created by release automation, never by
-hand. The project publishes git tags. It has no GitHub releases.
+hand. Most repos publish git tags only. dmf-init also publishes GitHub releases,
+and most of them from v0.4.0 on carry the launcher and its checksum file.
 
 ## Secrets & public-safety posture
 
