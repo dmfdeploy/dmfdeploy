@@ -49,6 +49,10 @@ ADR-0027 deferred the installation layer. MXL is the second function that forces
 
 [dmf-cms#249](https://github.com/dmfdeploy/dmf-cms/pull/249) removes the **clear for deployment** action named in item 5 and the `POST /api/media-workloads/{instance}/clear` endpoint. v0.42.0 and the other recent releases checked still have them; the removal lands with the next console release. The install path never provisions a NetBox writer token, so on a standard deployed environment the endpoint returned 503, as dmfdeploy/dmfdeploy#755 reports. The 0.24.0 walk recorded a working confirm. A redesigned transition returns with the lifecycle design work in v0.2 or v0.3. The NetBox tag-flip function (`media_workloads.clear_for_deployment`) stays in the console code, and the tests named under Enforcement call that function directly once #249 lands. The rest of this decision is unchanged.
 
+### Note (2026-12-08)
+
+The removal shipped in dmf-cms v0.43.0: the console no longer has the **clear for deployment** action or the `POST /api/media-workloads/{instance}/clear` endpoint.
+
 ## Status
 
 Accepted (model); implementation in flight

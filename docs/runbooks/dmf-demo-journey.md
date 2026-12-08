@@ -41,14 +41,13 @@ look at every surface and run nothing. The fifth-pass and sixth-pass notes
 below give the full account of what each one watched and what it only read.
 Read them before you trust any single sentence here.
 
-**Clear for deployment: removal pending.** v0.42.0 and the other recent
-releases checked offer the **Clear for deployment** control on the Provision
-step. The control and its endpoint come out with
-[dmf-cms#249](https://github.com/dmfdeploy/dmf-cms/pull/249) (tracked in
-[#487](https://github.com/dmfdeploy/dmfdeploy/issues/487)) and the next console
-release. It is removed for now: a redesigned transition returns with the
-lifecycle design work in v0.2 or v0.3, and the NetBox tag-flip function stays
-in the console code. Where this file describes the control, the text records
+**Clear for deployment: removed in dmf-cms v0.43.0.** v0.42.0 and the other
+releases checked before it offer the **Clear for deployment** control on the
+Provision step. v0.43.0 removed the control and its endpoint
+([dmf-cms#249](https://github.com/dmfdeploy/dmf-cms/pull/249), tracked in
+[#487](https://github.com/dmfdeploy/dmfdeploy/issues/487)). A redesigned
+transition returns with the lifecycle design work in v0.2 or v0.3, and the
+NetBox tag-flip function stays in the console code. Where this file describes the control, the text records
 what a dated walk saw on the console it names.
 
 **How to tell what a claim is worth.** Most beats say so in their own words.
@@ -390,8 +389,8 @@ later — not part of this journey's main path, but worth knowing about if a
 facility isn't clean — the copy there is different again: an already-deployed
 template row reads, verbatim, just *"Already deployed."*, no further
 sentence, and if some member is recorded torn-down (`bootstrapped`) but not
-yet re-deployed, a **Clear for deployment** button is offered — though
-since v0.36.0 it sits inside a collapsed **"Desired state (expert)"**
+yet re-deployed, a **Clear for deployment** button was offered up to v0.42.0
+(dmf-cms v0.43.0 removed it), though since v0.36.0 it sat inside a collapsed **"Desired state (expert)"**
 disclosure on that row, closed by default, so you have to open that summary
 before you see it at all (§6a). Its own
 confirm-panel description reads, verbatim: *"This records the intent to run
@@ -400,8 +399,8 @@ something deploys it — today, that's Provision. This action does not deploy
 anything itself."* **Confirmed observed, not just source-read:** a later
 round's live walk exercised this control for real after a Teardown left
 members bootstrapped — full detail and the exact confirmation is in §6a,
-not repeated here. The next console release removes this control (see the
-note near the start of this file).
+not repeated here. Console v0.43.0 removed this control (see the note near
+the start of this file).
 
 Before you begin: confirm the facility is clean (ask the operator, or check
 yourself once logged in — Media Workloads will tell you). If a prior deploy
@@ -474,7 +473,7 @@ against each endpoint's own guard, not assumed to be uniform:
   or above** (roles rank viewer < operator < engineer < admin) — group
   membership alone does not reach these three; a `media-engineers` member
   who is only a viewer cannot perform any of them.
-- **Switch and Clear for deployment are gated the same way the surface
+- **Switch and (up to v0.42.0) Clear for deployment are gated the same way the surface
   itself is** — **engineer** role, or `media-engineers` group membership,
   with no operator floor. **This is intentional design, not a gap:** for
   these two writes specifically, group membership is the authority that
@@ -483,7 +482,7 @@ against each endpoint's own guard, not assumed to be uniform:
   second gate — a documented precedent
   ([dmfdeploy/dmfdeploy#185](https://github.com/dmfdeploy/dmfdeploy/issues/185)
   WP-B, Risk 3). A `media-engineers` viewer genuinely can Switch and
-  genuinely can Clear for deployment.
+  genuinely could Clear for deployment, until v0.43.0 removed it.
 
 The **engineer** role clears every gate above on its own, so the demo
 persona needs **at least engineer**. Which role it holds depends on the env:
@@ -933,7 +932,7 @@ current, not the 0.24.0 wording.**
    Activity on Workspace (§1) for a failed or unknown deploy row.
 
    **In the gap between the screen swap and full convergence, the real
-   workload's own Provision step can offer "Clear for deployment" for the
+   workload's own Provision step could offer "Clear for deployment" (removed in v0.43.0) for the
    not-yet-active sources** — visually identical to §6a's post-Teardown
    landing, but this is a workload on its first-ever deploy that was never
    torn down. Confirmed transient and benign on the 2026-09-02 walk
