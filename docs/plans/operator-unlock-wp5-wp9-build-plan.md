@@ -1800,14 +1800,17 @@ continues from decision 155.
         template carries a hash of the certificate, so a run of
         `655-approval-service.yml` after a new certificate restarts the pod.
         Row D12b's docs name the command that restarts it. Nothing restarts
-        the service on its own (open point 35).
+        the service on its own today. Row D12c makes the service take up a
+        renewed certificate without a playbook run, and it's built before the
+        first renewal is due. Until then, a restart is needed after each
+        renewal (open point 35).
      4. **Row D12's pin of the console is a vars file** that playbooks 630 and
         650 load, and it applies where the install has a page name and no
         override, so a run of one playbook keeps it. Other installs pick the console's version as
         before.
 
      The decision adds rows D12a and D12b to both tables of rows and to what
-     row D12 waits for. It changes row D12, the count below "Pull requests"
+     row D12 waits for, and row D12c after row D12 in both tables. It changes row D12, the count below "Pull requests"
      and the paragraph after it, "The console", decision 166's closing
      paragraph, "Activation gates on what runs", "Launcher capability signal
      (G8)" on the role and the console's tag, and open point 16.
@@ -2857,8 +2860,9 @@ explicit operator step, placed after the last code it must contain.
 | D12a | dmf-infra | The preparation of the switch (decision 167). The role stops before it deploys the page when the launcher's signal isn't `can-enroll`, and when the Secret `dmf-approval-page-tls` lacks `tls.crt` or `tls.key`. The service's Deployment passes the certificate options of D6b and the other options it needs, and mounts the Secret read only with `defaultMode: 0440`. Both pods have `fsGroup: 65534`, and the service's pod template carries a hash of the certificate. The ports default to 8443, 8080 and 8081 and the page's limit to 20 (decision 166). The console's chart value `approval.enabled` is off by default, and the install's check of the deployed console's tag runs only when it is on and compares with the tag that the install set. The page certificate's default duration becomes the CA's 17520 hours (decision 59) | No playbook includes the role, and the console's value stays off | D6b |
 | D12b | dmf-infra | The docs of the approval service: "When a step fails" with the command that reads the service's record of refused steps and the meaning of each reason word (decision 151), the page's limit, and the restart after a new certificate (decision 167) | Nothing to turn on | D12a |
 | D12 | dmf-infra | Activation: the playbook `655-approval-service.yml`, imported after `650-dmf-cms.yml` (decision 166), with replicas and the slim image by digest through the cluster's registry. It adds `approval-page`, the launcher's signal file and a task that says why the service's pod isn't ready. Where the install has a page name, it turns the console's value on and, unless an override is set, pins the released console (C1). The page listens on 8443, the internal listener on 8080 and the audit owner on 8081. The page's route starts with a limit of 20 connections per client address | Nothing. This is the switch | D1 to D11, D11a, D11b, D11c, D10a, D6a, D6b, D7a, D7c, D7d, D7e, D7f, D7g, D8's rebuild that calls the result route and passes the excluded list, D9a, D12a, D12b, R1, R2, C1 |
+| D12c | dmf-infra | The approval service takes up a renewed page certificate without a playbook run (decision 167, open point 35). It's built before the first renewal of the page's certificate is due | Decided in its pull request | D12 |
 
-Forty-two pull requests: thirty-five in dmf-init, two in dmf-cms and five in dmf-infra.
+Forty-three pull requests: thirty-five in dmf-init, two in dmf-cms and six in dmf-infra.
 D11 takes ten of them (decisions 148, 153, 156, 157, 158 and 160). D8a takes five of them (decisions 150 and 152).
 D2 stands alone because it waits for its own contract (G7). D4 and D7 stay
 apart because a reviewer reads the verifier and the takeover and transaction
@@ -2910,6 +2914,7 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D12a | None | The signal check comes before every object; the Secret's check; the Deployment passes both certificate options and mounts the Secret read only, with `defaultMode: 0440` and `fsGroup: 65534`; the ports and the limit's defaults; the console's values file is unchanged while its value is off; the console's tag check is skipped while the value is off, and while it is on compares with the tag that the install set, an override included; no playbook includes the role (decision 167) | In its pull request | None until D12 |
 | D12b | None | The docs section "When a step fails" with the command and the meaning of each reason word (decision 151); the limit; the restart after a new certificate (decision 167) | In its pull request | None |
 | D12 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console's tag with an override set (the override wins), with a page name and no override (the pin) and with no page name (no pin); the console's value on only with a page name; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58; rows 61, 63, 65 and 76, which need an environment; a read of the service's record of refused steps on the real cluster with D12b's command (decision 151); the playbook's place after `650-dmf-cms.yml` and the starting limit of 20, which cases 61 and 65 can change (decision 166) | In its pull request | See "Releases and launchers" |
+| D12c | None | A renewed page certificate is in use without a playbook run (decision 167) | In its pull request | None |
 
 ### Releases and launchers
 
@@ -5699,6 +5704,8 @@ Slice A is dmfdeploy/dmf-init#55.
     hours) and writes the new one into the Secret. The running service keeps
     the old certificate, so a restart of the service or a run of
     `655-approval-service.yml` is needed inside those 30 days, or the page's
-    certificate ends while the service still uses it. No automatic restart is
-    built. Until one is, the restart after each renewal is a step for the
-    administrator that decision 59 doesn't cover, and row D12b's docs name it.
+    certificate ends while the service still uses it. Row D12c makes the
+    service take up a renewed certificate without a playbook run, and it's
+    built before the first renewal is due. Until it's built, the restart after
+    each renewal is a step for the administrator that decision 59 doesn't
+    cover, and row D12b's docs name it.
