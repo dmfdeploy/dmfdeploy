@@ -30,6 +30,17 @@ The operator's text, as given:
 - The limit: these are persistent objectives, not a reason for large unsolicited refactoring. Prefer small, independently reviewable changes with clear verification.
 <!-- vale on -->
 
+## The whole feature
+
+The sections above judge one change at a time. These guidelines judge the feature as a whole, and they add no CI check or review gate.
+
+1. **Standard part first.** Before own code does a job that an established library, protocol feature or platform part does, the plan or pull request names the part it considered and why it doesn't fit. A small dependency beats an own parser, verifier, server, retry or wait. "Minimal dependencies" is no reason to write our own.
+2. **One current-design page for each feature,** at most about 300 lines, changed in the same pull request that changes behavior. A plan is scaffolding: closed decisions move to the archive, and a plan stays readable in one sitting.
+3. **Code and comments stand alone:** no decision, case or row numbers.
+4. **The riskiest part first:** build the thinnest slice that runs end to end, with the part of highest authority in it, before anything gets wider.
+5. **A size budget for each feature, set at the start.** When source, tests or plan pass twice the budget, work stops for a maintainer's decision.
+6. **Every pull request body says what it simplified.** A round of work says what it removed, and a round that only adds says why.
+
 ## How a change uses them
 
 - A codex review brief asks one extra question: could an engineer new to the
