@@ -1771,12 +1771,44 @@ continues from decision 155.
         decision 162 stay the operator's earlier choice.
 
      The decision adds rows D6b and D11c to both tables of rows and to what
-     rows D12, R1 and R2 wait for. It changes row D12, rows R1 and R2, "The
-     slim image" and the count below "Pull requests". It changes the headers
+     rows D12, R1 and R2 wait for. It changes row D12 (rows D12a and D12
+     since decision 167), rows R1 and R2, "The slim image" and the count below
+     "Pull requests". It changes the headers
      of decisions 156 to 165, the counts in decisions 157, 158, 160 and 162,
      and items 4 and 7 of decision 162. It changes "Release smoke check
      (G10)" on the first tag, "Exposure record (G12)" on the bound's number,
      and open points 16 and 34.
+167. **Row D12 goes in three rows, and the page's restart after a new
+     certificate is recorded (2026-12-08).** The operator hasn't ruled on the
+     split, the rows' names, the mount's mode and group, the restart's
+     trigger, the place of the console's pin or the order, and can change
+     them. Decisions 59 and 166 stand.
+     It has these items:
+     1. **Row D12 splits into rows D12a, D12b and D12,** which merge in that
+        order. Row D12a prepares the role and the console's chart value, and
+        no playbook includes the role. Row D12b writes the docs. Row D12
+        stays the switch.
+     2. **Row D12a sets the listener's TLS that row D12 turns on.** The
+        service's Deployment passes `--page-cert-file` and `--page-key-file`
+        and mounts the Secret `dmf-approval-page-tls` read only, with
+        `defaultMode: 0440`. The security context of the service's pod, and
+        of the audit owner's pod, has `fsGroup: 65534`.
+     3. **The restart after a new certificate.** The service reads its
+        certificate files only at start. The page's certificate lasts as long
+        as the CA (decision 59), so the CA's renewal after two years is the
+        one moment that needs a new certificate and a restart. The service's
+        pod template carries a hash of the certificate, so a run of
+        `655-approval-service.yml` after a new certificate restarts the pod.
+        Row D12b's docs name the command that restarts it.
+     4. **Row D12's pin of the console is a vars file** that playbooks 630 and
+        650 load, and it applies where the install has a page name, so a run
+        of one playbook keeps it. Other installs pick the console's version as
+        before.
+
+     The decision adds rows D12a and D12b to both tables of rows and to what
+     row D12 waits for. It changes row D12, the count below "Pull requests"
+     and the paragraph after it, "The console", decision 166's closing
+     paragraph and "Launcher capability signal (G8)" on the role.
 
 ## How an administrator approves an operation
 
@@ -2820,9 +2852,11 @@ explicit operator step, placed after the last code it must contain.
 | D11a | dmf-init | The step's check of the field (decision 162). The step reads `first_passkey` before it starts a session, ends as enrolled or with a new ending, reads the field again after the service refuses the start or the first confirmation, and writes one fixed log line for each path to an ending. The installer's client returns the field with the capability names (decision 163) | Skips with a notice while the checkout lacks `approval-page`, and when the install has no page name (decision 159) | D11 and D7g |
 | D11b | dmf-init | The installer's frontend for decision 162: the texts of the two endings with an unknown outcome and of the pending change, the details of three endings that point to log lines, and the entries that let them show | The stop card shows them only after the step ends so, and the step skips until D12 | D11a |
 | D11c | dmf-init | The page's attachment to a running install after a reload (decision 166): the installer's list of installs names the run of an install that is still going, and the page attaches to it through the stream's replay from its first event, with no new text | A reload still loses what the page held in memory, such as the passphrase | D11b |
-| D12 | dmf-infra | Activation: replicas, the page, `approval-page`, the pin of the released console (C1) and its value turned on. The service's Deployment mounts the Secret `dmf-approval-page-tls` read only and passes the certificate options of D6b. The page listens on 8443, the internal listener on 8080 and the audit owner on 8081. The page's route starts with a limit of 20 connections per client address. A new playbook, `655-approval-service.yml`, is imported after `650-dmf-cms.yml` (decision 166) | Nothing. This is the switch | D1 to D11, D11a, D11b, D11c, D10a, D6a, D6b, D7a, D7c, D7d, D7e, D7f, D7g, D8's rebuild that calls the result route and passes the excluded list, D9a, R1, R2, C1 |
+| D12a | dmf-infra | The preparation of the switch (decision 167). The role stops before it deploys the page when the launcher's signal isn't `can-enroll`, and when the Secret `dmf-approval-page-tls` lacks `tls.crt` or `tls.key`. The service's Deployment passes the certificate options of D6b and the other options it needs, and mounts the Secret read only with `defaultMode: 0440`. Both pods have `fsGroup: 65534`, and the service's pod template carries a hash of the certificate. The ports default to 8443, 8080 and 8081 and the page's limit to 20 (decision 166). The console's chart value `approval.enabled` is off by default, and the install's check of the deployed console's tag runs only when it is on. The page certificate's default duration becomes the CA's 17520 hours (decision 59) | No playbook includes the role, and the console's value stays off | D6b |
+| D12b | dmf-infra | The docs of the approval service: "When a step fails" with the command that reads the service's record of refused steps and the meaning of each reason word (decision 151), the page's limit, and the restart after a new certificate (decision 167) | Nothing to turn on | D12a |
+| D12 | dmf-infra | Activation: the playbook `655-approval-service.yml`, imported after `650-dmf-cms.yml` (decision 166), with replicas and the slim image by digest through the cluster's registry. It adds `approval-page`, the launcher's signal file and a task that says why the service's pod isn't ready. Where the install has a page name, it pins the released console (C1) and turns its value on. The page listens on 8443, the internal listener on 8080 and the audit owner on 8081. The page's route starts with a limit of 20 connections per client address | Nothing. This is the switch | D1 to D11, D11a, D11b, D11c, D10a, D6a, D6b, D7a, D7c, D7d, D7e, D7f, D7g, D8's rebuild that calls the result route and passes the excluded list, D9a, D12a, D12b, R1, R2, C1 |
 
-Forty pull requests: thirty-five in dmf-init, two in dmf-cms and three in dmf-infra.
+Forty-two pull requests: thirty-five in dmf-init, two in dmf-cms and five in dmf-infra.
 D11 takes ten of them (decisions 148, 153, 156, 157, 158 and 160). D8a takes five of them (decisions 150 and 152).
 D2 stands alone because it waits for its own contract (G7). D4 and D7 stay
 apart because a reviewer reads the verifier and the takeover and transaction
@@ -2835,6 +2869,8 @@ row, because both change the same registry entry and the same tests. D8 joins th
 can't enroll or approve without it. D10 and D12 stay apart because D10's
 objects are tested at zero replicas. D10a stays apart because decisions 137 and 138 change
 objects that D10's second part builds, and a reviewer reads that change alone.
+D12a and D12b stay apart from D12 so that the switch's own change stays small
+(decision 167).
 
 ### Gates, sizes and callers
 
@@ -2869,7 +2905,9 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
 | D11a | [G9](#bootstrap-confidentiality-g9) | Each value of the field before the start and after the service refuses the start or the first confirmation; the new ending; one fixed log line for each path to an ending, with no code, token or session in it | 138 and 319 lines as built (decision 163) | Merges and ships in R2 before D12 |
 | D11b | None | Page tests for each changed text, for the entries and for the details that show | 21 and 59 lines in its pull request (decision 164) | Merges and ships in R2 before D12 |
 | D11c | None | The list's new field for an install run that is still going and for each other kind of run; a reload during a running step, at an older pause and at the approval step | 4 and 4; about 30 and 160 | Merges and ships in R2 before D12 |
-| D12 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58; rows 61, 63, 65 and 76, which need an environment; a read of the service's record of refused steps on the real cluster, and the docs section "When a step fails" with the command and the meaning of each reason word (decision 151); the Deployment passes both certificate options and mounts the Secret read only; the three ports, the playbook's place after `650-dmf-cms.yml` and the starting limit of 20, which cases 61 and 65 can change (decision 166) | 3; 40 and 120 | See "Releases and launchers" |
+| D12a | None | The signal check comes before every object; the Secret's check; the Deployment passes both certificate options and mounts the Secret read only, with `defaultMode: 0440` and `fsGroup: 65534`; the ports and the limit's defaults; the console's values file is unchanged while its value is off; no playbook includes the role (decision 167) | In its pull request | None until D12 |
+| D12b | None | The docs section "When a step fails" with the command and the meaning of each reason word (decision 151); the limit; the restart after a new certificate (decision 167) | In its pull request | None |
+| D12 | [G8](#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console pin and value; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58; rows 61, 63, 65 and 76, which need an environment; a read of the service's record of refused steps on the real cluster with D12b's command (decision 151); the playbook's place after `650-dmf-cms.yml` and the starting limit of 20, which cases 61 and 65 can change (decision 166) | In its pull request | See "Releases and launchers" |
 
 ### Releases and launchers
 
@@ -2891,8 +2929,10 @@ Sizes are estimates (files; lines of source and tests) and guide review only. D7
   console's image tag equals the pin, so a stale pin fails the install.
 - **The console.** dmf-infra takes the console's image tag from `cms_image_tag`,
   which follows dmf-cms's `VERSION` unless `cms_image_tag_override` is set. D12
-  sets the override to C1's version, so the existing check that the tag's
-  manifest exists covers C1, and turns on D9's value.
+  pins C1's version in a vars file. Where the install has a page name and no
+  override is set, the tag follows that pin, so the existing check that the
+  tag's manifest exists covers C1, and D12 turns on D9's value there
+  (decision 167).
 - **The publish job.** Today `launcher` needs the whole `build-push` job. D5
   puts the slim image in its own job with its own cache scope, and `launcher`
   needs only the launcher image job. A test pins the graph.
@@ -4498,8 +4538,9 @@ This record says how the install role that deploys the approval page learns
 that the launcher running it can enroll the first passkey, and what the role
 does when it can't tell. The launcher is dmf-init. D11 gives it the first
 enrollment, and R2 is the tag whose launcher asset holds D11 ("Gates, sizes and
-callers", row D11; "Releases and launchers", row R2). The role is D12's role in
-dmf-infra, which deploys the page ("Pull requests", row D12). It answers one
+callers", row D11; "Releases and launchers", row R2). The role is the role in
+dmf-infra that row D12a prepares and row D12 includes, which deploys the page
+("Pull requests", rows D12a and D12). It answers one
 risk: an older launcher runs a checkout from D12 onward, deploys the page, and
 can't enroll a passkey, so the install would finish with the page deployed and
 no passkey enrolled ("Releases and launchers", "Older launchers"; case 41).
@@ -4530,9 +4571,10 @@ about the checkout.
    service, the console or the checkout.
 2. **Who sends it and who checks it.** The launcher that D11 ships sends it, and
    that launcher reaches administrators only in R2 ("Gates, sizes and callers",
-   row D11; "Releases and launchers", row R2). The role that D12 adds checks it
-   ("Gates, sizes and callers", row D12, "a D12 checkout stops an older
-   launcher"). D12 doesn't merge before R2 is published ("Releases and
+   row D11; "Releases and launchers", row R2). The role checks it: row D12a
+   adds the check, and row D12 includes the role ("Gates, sizes and callers",
+   row D12, "a D12 checkout stops an older launcher"; decision 167). D12
+   doesn't merge before R2 is published ("Releases and
    launchers", "Older launchers").
 3. **Without the signal, the role stops before it deploys the page.** It stops
    with a message that tells the administrator to update the launcher ("Design
