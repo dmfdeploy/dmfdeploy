@@ -1794,21 +1794,24 @@ continues from decision 155.
         `defaultMode: 0440`. The security context of the service's pod, and
         of the audit owner's pod, has `fsGroup: 65534`.
      3. **The restart after a new certificate.** The service reads its
-        certificate files only at start. The page's certificate lasts as long
-        as the CA (decision 59), so the CA's renewal after two years is the
-        one moment that needs a new certificate and a restart. The service's
-        pod template carries a hash of the certificate, so a run of
+        certificate files only at start, so it needs a restart each time the
+        Secret holds a new certificate: when cert-manager renews it 30 days
+        before it ends, and when the CA is renewed. The page's certificate
+        lasts as long as the CA (decision 59), so a renewal comes about every
+        two years. The service's pod template carries a hash of the
+        certificate, so a run of
         `655-approval-service.yml` after a new certificate restarts the pod.
         Row D12b's docs name the command that restarts it.
      4. **Row D12's pin of the console is a vars file** that playbooks 630 and
-        650 load, and it applies where the install has a page name, so a run
-        of one playbook keeps it. Other installs pick the console's version as
+        650 load, and it applies where the install has a page name and no
+        override, so a run of one playbook keeps it. Other installs pick the console's version as
         before.
 
      The decision adds rows D12a and D12b to both tables of rows and to what
      row D12 waits for. It changes row D12, the count below "Pull requests"
      and the paragraph after it, "The console", decision 166's closing
-     paragraph and "Launcher capability signal (G8)" on the role.
+     paragraph, "Launcher capability signal (G8)" on the role, and open
+     point 16.
 
 ## How an administrator approves an operation
 
@@ -5423,8 +5426,8 @@ Slice A is dmfdeploy/dmf-init#55.
     says whether that change is in scope. Settled by decision 129: the
     existing ingress controller with TCP passthrough, so the service keeps its
     own TLS and that change is not in scope. Row D6b builds the listener's
-    TLS, and row D12 mounts the Secret and passes the certificate options
-    (decision 166). Case 60 holds the check. D10's
+    TLS, and row D12a mounts the Secret and passes the certificate options
+    (decisions 166 and 167). Case 60 holds the check. D10's
     second part checks first that the cluster's ingress controller can route by
     the name in the TLS hello and pass the stream through.
 17. **The client address the service sees** (2026-12-01). It follows from open
