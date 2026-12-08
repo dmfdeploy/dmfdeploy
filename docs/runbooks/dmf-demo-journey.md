@@ -1529,9 +1529,9 @@ paragraph above refers to.
 > line once torn down, verbatim: **"Not currently deployed."** — a status on
 > Teardown's own panel, distinct from "Already deployed." elsewhere.
 
-**Removal pending.** The next console release removes the control described
+**Removed in dmf-cms v0.43.0.** Console v0.43.0 removed the control described
 next (see the note near the start of this file). What follows is the record of
-what the 0.24.0 and 2026-09-02 walks saw.
+what the 0.24.0 and 2026-09-02 walks saw on earlier releases.
 
 **Clear for deployment — the control's own appearance and confirm-panel
 text are confirmed observed both rounds**, not merely source-read: because
