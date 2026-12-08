@@ -1799,7 +1799,8 @@ continues from decision 155.
         certificate lasts as long as the CA (decision 59). The service's pod
         template carries a hash of the certificate, so a run of
         `655-approval-service.yml` after a new certificate restarts the pod.
-        Row D12b's docs name the command that restarts it.
+        Row D12b's docs name the command that restarts it. Nothing restarts
+        the service on its own (open point 35).
      4. **Row D12's pin of the console is a vars file** that playbooks 630 and
         650 load, and it applies where the install has a page name and no
         override, so a run of one playbook keeps it. Other installs pick the console's version as
@@ -5691,3 +5692,13 @@ Slice A is dmfdeploy/dmf-init#55.
     after the run has ended with an error. Settled by decision 166: row D11c
     attaches the page to a run that is still going, through the stream's
     replay from its first event, with no new text.
+35. **The service keeps the old certificate until its next start**
+    (2026-12-08). The service reads its certificate files only at start
+    (decision 167, item 3). cert-manager renews the page's certificate 30 days
+    before it ends (`renewBefore` is `cert_manager_local_ca_renew_before`, 720
+    hours) and writes the new one into the Secret. The running service keeps
+    the old certificate, so a restart of the service or a run of
+    `655-approval-service.yml` is needed inside those 30 days, or the page's
+    certificate ends while the service still uses it. No automatic restart is
+    built. Until one is, the restart after each renewal is a step for the
+    administrator that decision 59 doesn't cover, and row D12b's docs name it.
