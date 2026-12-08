@@ -1794,12 +1794,10 @@ continues from decision 155.
         `defaultMode: 0440`. The security context of the service's pod, and
         of the audit owner's pod, has `fsGroup: 65534`.
      3. **The restart after a new certificate.** The service reads its
-        certificate files only at start, so it needs a restart each time the
-        Secret holds a new certificate: when cert-manager renews it 30 days
-        before it ends, and when the CA is renewed. The page's certificate
-        lasts as long as the CA (decision 59), so a renewal comes about every
-        two years. The service's pod template carries a hash of the
-        certificate, so a run of
+        certificate files only at start, so it needs a restart each time
+        cert-manager writes a new certificate into the Secret. The page's
+        certificate lasts as long as the CA (decision 59). The service's pod
+        template carries a hash of the certificate, so a run of
         `655-approval-service.yml` after a new certificate restarts the pod.
         Row D12b's docs name the command that restarts it.
      4. **Row D12's pin of the console is a vars file** that playbooks 630 and
@@ -2857,7 +2855,7 @@ explicit operator step, placed after the last code it must contain.
 | D11c | dmf-init | The page's attachment to a running install after a reload (decision 166): the installer's list of installs names the run of an install that is still going, and the page attaches to it through the stream's replay from its first event, with no new text | A reload still loses what the page held in memory, such as the passphrase | D11b |
 | D12a | dmf-infra | The preparation of the switch (decision 167). The role stops before it deploys the page when the launcher's signal isn't `can-enroll`, and when the Secret `dmf-approval-page-tls` lacks `tls.crt` or `tls.key`. The service's Deployment passes the certificate options of D6b and the other options it needs, and mounts the Secret read only with `defaultMode: 0440`. Both pods have `fsGroup: 65534`, and the service's pod template carries a hash of the certificate. The ports default to 8443, 8080 and 8081 and the page's limit to 20 (decision 166). The console's chart value `approval.enabled` is off by default, and the install's check of the deployed console's tag runs only when it is on. The page certificate's default duration becomes the CA's 17520 hours (decision 59) | No playbook includes the role, and the console's value stays off | D6b |
 | D12b | dmf-infra | The docs of the approval service: "When a step fails" with the command that reads the service's record of refused steps and the meaning of each reason word (decision 151), the page's limit, and the restart after a new certificate (decision 167) | Nothing to turn on | D12a |
-| D12 | dmf-infra | Activation: the playbook `655-approval-service.yml`, imported after `650-dmf-cms.yml` (decision 166), with replicas and the slim image by digest through the cluster's registry. It adds `approval-page`, the launcher's signal file and a task that says why the service's pod isn't ready. Where the install has a page name, it pins the released console (C1) and turns its value on. The page listens on 8443, the internal listener on 8080 and the audit owner on 8081. The page's route starts with a limit of 20 connections per client address | Nothing. This is the switch | D1 to D11, D11a, D11b, D11c, D10a, D6a, D6b, D7a, D7c, D7d, D7e, D7f, D7g, D8's rebuild that calls the result route and passes the excluded list, D9a, D12a, D12b, R1, R2, C1 |
+| D12 | dmf-infra | Activation: the playbook `655-approval-service.yml`, imported after `650-dmf-cms.yml` (decision 166), with replicas and the slim image by digest through the cluster's registry. It adds `approval-page`, the launcher's signal file and a task that says why the service's pod isn't ready. Where the install has a page name, it turns the console's value on and, unless an override is set, pins the released console (C1). The page listens on 8443, the internal listener on 8080 and the audit owner on 8081. The page's route starts with a limit of 20 connections per client address | Nothing. This is the switch | D1 to D11, D11a, D11b, D11c, D10a, D6a, D6b, D7a, D7c, D7d, D7e, D7f, D7g, D8's rebuild that calls the result route and passes the excluded list, D9a, D12a, D12b, R1, R2, C1 |
 
 Forty-two pull requests: thirty-five in dmf-init, two in dmf-cms and five in dmf-infra.
 D11 takes ten of them (decisions 148, 153, 156, 157, 158 and 160). D8a takes five of them (decisions 150 and 152).
