@@ -22,6 +22,14 @@ It does not protect against root on the cluster node, a compromised workstation 
 
 The page loads one same-origin module and carries no integrity attribute, so nothing in the browser pins the code to a trusted build. A strict content security policy limits where the page can load code and send data, but the same server sets that policy, so it does not authenticate the code.
 
+Passkeys that sync:
+
+- A passkey can sync through a person's account, so two enrolled passkeys can live in one account. The WebAuthn "backup eligibility" and "backup state" flags report this ([W3C WebAuthn Level 3, authenticator data flags](https://www.w3.org/TR/webauthn-3/#sctn-authenticator-data)), and the service parses them ([`webauthn_data.py` line 17](https://github.com/dmfdeploy/dmf-init/blob/v0.5.1/src/dmf_init/approval/webauthn_data.py#L17)).
+- The advice to keep two passkeys then gives less of a spare than it looks. Losing the one account loses both. The page gives that advice ([`text.js` line 56](https://github.com/dmfdeploy/dmf-init/blob/v0.5.1/src/dmf_init/approval/page/text.js#L56)), and it warns only when fewer than two accounts are reported ([`warning.js` lines 12-16](https://github.com/dmfdeploy/dmf-init/blob/v0.5.1/src/dmf_init/approval/page/warning.js#L12-L16)).
+- The page can't tell which device or account holds a passkey. The stored record has an id, a public key, a counter, a sealed copy, a label and a date, and a `claimed` group only when the person reported one ([`enroll_flow.py` lines 407-410](https://github.com/dmfdeploy/dmf-init/blob/v0.5.1/src/dmf_init/approval/enroll_flow.py#L407-L410)). The group is what the person reports ([`enroll_flow.py` line 405](https://github.com/dmfdeploy/dmf-init/blob/v0.5.1/src/dmf_init/approval/enroll_flow.py#L405)), and the page says it doesn't verify it ([`text.js` line 57](https://github.com/dmfdeploy/dmf-init/blob/v0.5.1/src/dmf_init/approval/page/text.js#L57)).
+- The service refuses only the removal of the last passkey ([`state.py` line 160](https://github.com/dmfdeploy/dmf-init/blob/v0.5.1/src/dmf_init/approval/state.py#L160)).
+- Whether this is acceptable for an install that lives longer than a demonstrator is not decided. It is part of an [open point](#open-points).
+
 Other assumptions:
 
 - Root on the node is accepted as a risk for the sandbox lane. The page, the keys and the service meet on that node.
@@ -147,7 +155,7 @@ These points are questions the code does not settle.
 
 - A device must trust the install's certificate authority before it trusts the page. The code does not show how a device gets that authority. How does it?
 - Which control, if any, should keep a second copy of the audit record's latest hash outside the record volume?
-- What decides that the sandbox trust assumption holds for an install that lives longer than a demonstrator?
+- What decides that the sandbox trust assumption holds for an install that lives longer than a demonstrator, including passkeys that sync through one account (see [Trust assumptions](#trust-assumptions))?
 - A missing `registry.json` loads as an empty registry at version 0. Should the service tell a lost registry on an established volume from a fresh install?
 
 ## History
