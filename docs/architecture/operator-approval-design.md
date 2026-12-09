@@ -102,6 +102,7 @@ The service side exists. The console would ask for a session for an entry of the
 5. **Service to the audit owner.** A token projected for the audience `approval-audit-owner`, over plain HTTP inside the cluster. The owner is the one writer of the record.
 6. **Installer to the node.** SSH, with passwordless `sudo kubectl` on the node. The token for the call is created on the node and does not leave the program.
 7. **The gate and the action.** The service decides which operation was approved. The executor must act on that and nothing more. This boundary cannot be checked until the executor exists.
+8. **Page name and the ingress.** In the local-CA lane, no certificate and no route other than the approval service's own covers the page's name. The default certificate lists each service name and has no wildcard ([names](https://github.com/dmfdeploy/dmf-infra/blob/e8da798/k3s-lab-bootstrap/roles/base/cert-manager/defaults/main.yml#L130)). An assert refuses a wildcard or the page's name in that list ([assert](https://github.com/dmfdeploy/dmf-infra/blob/e8da798/k3s-lab-bootstrap/roles/base/cert-manager/tasks/main.yml#L397-L405)). The landing route matches the apex host ([route](https://github.com/dmfdeploy/dmf-infra/blob/e8da798/k3s-lab-bootstrap/roles/stack/operator/landing-page/tasks/main.yml#L273)).
 
 ## Standard parts and own code
 
@@ -129,6 +130,7 @@ The service side exists. The console would ask for a session for an entry of the
 - The page performs no operation approval yet. The page's roles are first enrollment, enrollment on a new device, approval of an enrollment, and removal.
 - The signature counter does not protect most credentials. The service stores a new credential with counter 0, and the verifier skips the counter check for a stored 0. A cloned authenticator would not trip it.
 - Plain HTTP inside the cluster. The console and the service send bearer tokens over plain HTTP. Network policies limit who can reach the listeners. They do not hide traffic from a party on the path.
+- Lanes with a public certificate keep a wildcard (`cert_manager_dns_names` in the init wizard of dmf-env, `bin/init-wizard.sh` lines 1489-1491). They don't deploy the page. Before the page is offered there, the same rule must hold: no certificate and no route other than the service's own covers its name.
 
 ## Not built
 
