@@ -37,9 +37,11 @@ Two marks appear throughout:
 
 ## 2. The basics
 
-**The secret store** holds every credential the platform uses: database passwords, service
-tokens, signing keys. Services don't ask the store directly. A sync component copies each secret
-into the cluster and refreshes it every hour, and services read those copies.
+**The secret store** holds most of the credentials the platform uses: database passwords,
+service tokens, signing keys. Services don't ask the store directly. A sync component copies
+those secrets into the cluster and refreshes them every hour, and services read the copies. A few
+credentials, such as the console's own, are written into the cluster by the installer and don't
+come through the sync.
 
 **How the store is locked.** There are three layers:
 
@@ -51,8 +53,8 @@ into the cluster and refreshes it every hour, and services read those copies.
 several pieces held by different people, and needs a minimum number of them. A sandbox has **one
 piece, and one is enough**. That one key never changes for the life of the install.
 
-**Sealed doesn't mean read-only.** A sealed store answers nothing at all. Reading fails as well
-as writing.
+**Sealed doesn't mean read-only.** A sealed store serves no secrets at all. Reading fails as well
+as writing. It still answers a health check, which reports that it is sealed.
 
 ## 3. What a sealed sandbox does
 
@@ -102,7 +104,7 @@ do that. The records and the code disagree, and that's filed as an issue.
 | | After a restart | Where the key rests | What it demonstrates |
 |---|---|---|---|
 | **By itself, at boot** | Nothing to do | In the cluster, usable by the cluster | Nothing. Whoever controls the cluster controls the secrets |
-| **By device approval** | One tap with a passkey | In the cluster, but sealed by the passkey and useless without the device | The idea: the cluster can't open its own secrets, a person's device does |
+| **By device approval** | One tap with a passkey | In the cluster, but sealed by the passkey, so a copy alone opens nothing | The idea: at rest, the cluster can't open its own secrets, and a person's device does |
 | **Today** | The bundle, the passphrase, a launcher and unwritten knowledge | With the person only | Strict, and not usable |
 
 **The choice for the sandbox: device approval.** It's practical and it still shows the security
@@ -160,7 +162,9 @@ inside the cluster has to hold the readable key and hand it over.
 design it no longer does, and it passes through the approval service instead, which faces the
 internet. It's a trade. It isn't a pure loss.
 
-**What stays true:** while nobody is unlocking, nothing in the cluster can produce the key.
+**What stays true, with one condition:** while nobody is unlocking, nothing at rest in the
+cluster can produce the key. The condition is an honest approval service. A service that was
+compromised during an earlier unlock, and kept the key then, has it from that moment on.
 
 ## 8. Who could be compromised, and the double seal
 
@@ -187,15 +191,18 @@ holds, then into the passkey's copy.
 
 | Who is compromised | What they get |
 |---|---|
-| The browser, an extension, malware on the device | A sealed package. Useless |
+| The browser, an extension, malware on the device | A sealed package, which is useless without the service's key |
 | The approval service | The key at the next tap. Unchanged, and accepted |
 | Someone who reads the service's stored key | Nothing without a package, and a package appears only at a tap |
 
-**Its worst case needs two things together:** the service's stored key, and a package captured
-by a compromised browser. Either one alone gives nothing.
+**Apart from a compromised approval service,** which sees the key at the first unlock and is
+accepted for the sandbox, the worst case needs two things together: the service's stored key, and
+a package captured by a compromised browser. Either one alone gives nothing.
 
-**Each package is bound to one session and one approval,** so a compromised browser can't resend
-a captured package to unlock at a time the admin didn't choose.
+**Each package is to be bound to one session and one approval.** This is part of the proposed
+design and isn't built. It stops a compromised browser from resending a captured package later.
+It doesn't stop that browser from submitting the package at once, inside the session the admin
+opened. The admin meant to unlock at that moment, so little is gained by it.
 
 It's still one tap, with no new component.
 
@@ -237,7 +244,8 @@ devices.
 
 - *Confidential computing with attestation:* the service runs in a hardware-protected area of
   the processor. The hardware signs a statement of exactly which code is loaded, and a secret is
-  released only if it matches. A tampered service gets nothing. Powerful, and heavy.
+  released only if it matches. A tampered service gets no secret, as long as the check is sound and the hardware is
+  trusted. Powerful, and heavy.
 - *Measured boot with a security chip:* proves the machine started untampered software.
 
 **The web page problem.** A phone or laptop can't check that the page it was served is the
@@ -253,20 +261,21 @@ source before anyone plans with it.*
 
 **The idea.** The store's main key is encrypted by a key that was created inside a protected
 device and can't leave it. At start, the store sends its encrypted main key to the device and
-gets it back decrypted. Nobody types or carries anything, and no program ever holds a copyable
-unseal key.
+gets it back decrypted. Nobody types or carries anything, and no program holds a copyable
+unseal key, as long as the device keeps its key inside.
 
 | | Today | With a device |
 |---|---|---|
-| The unseal key exists as | A string that people and programs pass along | Nothing. It never leaves the device |
-| Can it be copied? | Yes, by anything that sees it once | No. The device can be used, and it can't be emptied |
-| A stolen disk or backup | Useless without the key | Useless without the device |
+| The unseal key exists as | A string that people and programs pass along | Nothing that leaves the device, if the device works as built |
+| Can it be copied? | Yes, by anything that sees it once | Not from a device that's built to keep keys inside. How strong that is depends on the device |
+| A stolen disk or backup | Useless without the key | Useless without the device, if the device isn't stolen with it |
 | After a restart | A person acts | The store opens by itself |
 
 **The catch.** The risk changes shape. Before: whoever copies the key owns the store forever,
 from anywhere. After: whoever can use the device *as the store would* can open the store, but
-only there and only while they have that access. A discovered break-in is over. A copied key
-never is.
+only there and only while they have that access. A break-in that's discovered and closed stops
+giving access to the store, though whatever was read in the meantime stays read. A copied key
+keeps working until the key is replaced.
 
 **What the device can be**
 
@@ -340,10 +349,9 @@ a person chose, and nothing else.
 | | Sandbox | Production, "high security, compliance" mode |
 |---|---|---|
 | Purpose | A demonstrator that one person can run anywhere | An install that must stand up to an audit |
-| Unseal key | One key, carried inside a copy that a passkey seals | Out of software: a hardware module, a security chip or a key service |
-| Unlock after a restart | One tap by an admin, after a clear warning | By the device, possibly with a person or several present |
+| Unseal key | One key. Today the person carries it. Proposed: inside a copy that a passkey seals | Out of software: a hardware module, a security chip or a key service |
+| Unlock after a restart | Proposed: one tap by an admin, after a clear warning. Today: the bundle path | By the device, possibly with a person or several present |
 | Accepted risks | Root on the node, a compromised approval service, a thin spare when passkeys sync | To be decided there, one by one |
-| State | Being built in small slices | Proposed as an RFC. Nothing decided |
 
 The production mode needs more than a setting on the first page of the installer. It also needs
 **checks**: the install's verification must test that each requirement holds, and the console
@@ -374,7 +382,7 @@ must show whether it still does. Otherwise the label says one thing and the syst
 | Double seal | The key is sealed to the service's key, then into the passkey's copy |
 | Executor | The part that would act with root authority after an approval. Paused |
 | Identity provider | The service that signs users in. Here: Authentik |
-| Hardware security module | A device that holds keys and never releases them |
+| Hardware security module | A device that holds keys and is built not to release them |
 | TPM | A security chip on the server's mainboard |
 
 ## 16. Where the details are
