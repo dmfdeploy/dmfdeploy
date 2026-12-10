@@ -29,6 +29,36 @@ This plan now holds only its open part. The current design is in [the approval d
 | D12 | [G8](https://github.com/dmfdeploy/dmfdeploy/blob/8697e863ca19a4b68bde6465a2e53cc08f55c2b1/docs/plans/operator-unlock-wp5-wp9-build-plan.md#launcher-capability-signal-g8), whose contract is decided (decisions 121 and 122), device tests | The capability line and replicas change together; the console's tag with an override set (the override wins), with a page name and no override (the pin) and with no page name (no pin); the console's value on only with a page name; one second enrollment and one removal through the deployed console; a D12 checkout stops an older launcher (row 41); rows 55 to 58; rows 61, 63, 65 and 76, which need an environment; a read of the service's record of refused steps on the real cluster with D12b's command (decision 151); the playbook's place after `650-dmf-cms.yml` and the starting limit of 20, which cases 61 and 65 can change (decision 166) | In its pull request | See "Releases and launchers" |
 | D12c | None | A renewed page certificate is in use without a playbook run (decision 167) | In its pull request | None |
 
+## Three kinds of approval and three tools
+
+This direction is not decided and builds nothing. It rests on a read of the
+identity provider's source at version 2026.8.6, with no live test.
+
+1. **Unsealing the secret store after a restart** uses an enrolled approval
+   passkey and one tap. Only a key that a person's device releases can unseal,
+   and a fresh sign-in releases none. A design check is running.
+2. **A user confirms a sensitive action within their own role** through the
+   identity provider's fresh passkey sign-in, with the bookkeeping in the
+   console and no approval service or keys. The provider honours `prompt=login`
+   and `max_age`, its passkey stage can require user verification on every run,
+   policy bindings limit a flow or an application by group, and it writes
+   sign-in and authorisation events ([sources](https://github.com/goauthentik/authentik/tree/version/2026.8.6)).
+   It can't bind a specific action to the confirmation, and its token doesn't
+   show that a passkey with user verification was used. So the console holds the
+   pending action, shows it, matches the confirmation to it on return, checks
+   that it is fresh and belongs to this request, acts once and writes its own
+   record. The console's bookkeeping binds the action, with no signature. A
+   second person's approval is a paid preview feature that grants application
+   access, so it isn't planned.
+3. **Install-level operations that need root authority in the secret store**
+   belong to the executor, which paused on 2026-12-10 because the checked design
+   would place the unseal key in the cluster. They go with the proposed
+   [high-security mode](https://github.com/dmfdeploy/dmfdeploy/discussions/1128).
+
+Before any of this is built, each kind needs a design check and a size budget,
+and the plan names the standard part before own code ([code principles](../CODE-PRINCIPLES.md)). Kind 2 also needs the console to verify the
+sign-in token it receives: PLACEHOLDER.
+
 ## Open points
 
 3. **The device results** listed in the device test section, before the
