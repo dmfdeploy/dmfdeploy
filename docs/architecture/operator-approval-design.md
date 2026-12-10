@@ -2,7 +2,7 @@
 
 This page describes the operator approval feature as the code on `main` has it. It is for an engineer who has not seen the feature before. When the code and this page disagree, the code is right, and this page needs a fix.
 
-In short: an operator proves a decision with a passkey, and the passkey also opens a stored, sealed copy of the OpenBao recovery keys. The gate that checks the passkey is built. The part that performs the protected action, the executor, is not built yet. No install runs the service today. See [Not built](#not-built).
+In short: an operator proves a decision with a passkey, and the passkey also opens a stored, sealed copy of the OpenBao recovery keys. The gate that checks the passkey is built. The part that performs the protected action, the executor, is not built, and its build is paused (see [Not built](#not-built)). No install runs the service today. See [Not built](#not-built).
 
 For a plain explanation for readers who don't read the code, see [A plain explanation of secrets, sealing and approvals](secrets-sealing-and-approvals-explained.md).
 
@@ -156,6 +156,8 @@ On 2026-12-10 the project compared the verifier with two maintained libraries, p
 
 ## Not built
 
+**The executor build is paused.** On 2026-12-10 the operator paused it. A design check showed that approved root operations would place a usable unseal key in the cluster. Nothing of the executor is built until the operator says so. Where this page calls the executor planned or next, read it as paused. The agreed direction for opening the sandbox's sealed store is a double seal. Nothing of it is built.
+
 - The executor. It generates the root token, makes a scoped token, performs the catalogue entry, and revokes the root token. The service has no setting that starts an operation session. A request with an unknown entry or bad parameters is refused with `400` first. A valid operation request answers `409 executor_unavailable`. In dmf-infra, the executor is an OpenBao role and a policy with no workload.
 - The first copy holds test bytes. The installer's first enrollment seals a fixed test value. The step does not read the install's key file. So no stored copy holds the recovery keys yet.
 - Certificate pick-up without a restart.
@@ -169,8 +171,11 @@ These points are questions the code does not settle.
 
 - A device must trust the install's certificate authority before it trusts the page. The code does not show how a device gets that authority. How does it?
 - Which control, if any, should keep a second copy of the audit record's latest hash outside the record volume?
+- How should an approved root operation run without placing a usable unseal key in the cluster? The executor stays paused until this is answered.
 - What decides that the sandbox trust assumption holds for an install that lives longer than a demonstrator, including passkeys that sync through one account (see [Trust assumptions](#trust-assumptions))?
 
 ## History
+
+2026-12-10: the operator paused the executor build. See [Not built](#not-built).
 
 The build plan that produced this feature, at its last commit before it was cut down, is [the operator approval build plan](https://github.com/dmfdeploy/dmfdeploy/blob/8697e863ca19a4b68bde6465a2e53cc08f55c2b1/docs/plans/operator-unlock-wp5-wp9-build-plan.md).
