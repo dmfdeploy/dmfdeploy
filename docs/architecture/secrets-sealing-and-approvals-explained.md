@@ -176,7 +176,9 @@ Three different things can go wrong, and they aren't the same risk.
 | **The page** | The page is code that the service serves, so a compromised service can serve a bad page | The same risk as the line above. It isn't a separate one |
 | **The browser or the device** | A malicious extension, or malware, reads what an honest page holds in memory | **To be protected against** |
 
-The passkey's own secret is safe in all three cases. It lives in the device's secure hardware.
+The passkey's own secret is out of reach of these three cases when the authenticator keeps it in
+secure hardware and the device itself isn't compromised. A passkey that syncs through an account
+can have copies on other devices.
 
 ### The double seal (chosen)
 
@@ -273,7 +275,8 @@ unseal key, as long as the device keeps its key inside.
 
 **The catch.** The risk changes shape. Before: whoever copies the key owns the store forever,
 from anywhere. After: whoever can use the device *as the store would* can open the store, but
-only there and only while they have that access. A break-in that's discovered and closed stops
+only through the device and its access controls, and only while they have that access. A
+remote device, such as a cloud key service, can be used from wherever its controls allow. A break-in that's discovered and closed stops
 giving access to the store, though whatever was read in the meantime stays read. A copied key
 keeps working until the key is replaced.
 
@@ -370,7 +373,7 @@ must show whether it still does. Otherwise the label says one thing and the syst
 
 | Word | Meaning |
 |---|---|
-| Secret store | The service that holds all credentials. Here: OpenBao |
+| Secret store | The service that holds most credentials. Here: OpenBao |
 | Sealed, locked | The store runs but can't read its data |
 | Unseal key | What lets the store read its data again |
 | Quorum | The number of key pieces needed. On a sandbox: one |
