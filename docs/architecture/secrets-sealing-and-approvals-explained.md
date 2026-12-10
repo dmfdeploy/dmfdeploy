@@ -185,6 +185,11 @@ The passkey's own secret is out of reach of these three cases when the authentic
 secure hardware and the device itself isn't compromised. A passkey that syncs through an account
 can have copies on other devices.
 
+Someone with enough rights in the cluster could also put a different, already unsealed store in
+place of the real one. Sealing protects the real store's data, but it doesn't prove to the
+platform which store it's talking to, so the unlock design must check the store's identity
+before it hands over the key.
+
 ### The double seal (favoured)
 
 This is the favoured design of an unlock that isn't built yet.
