@@ -108,7 +108,7 @@ The service side exists. The console would ask for a session for an entry of the
 
 | Need | Standard part | Own code, and why |
 |---|---|---|
-| Passkeys | The WebAuthn specification and the `cryptography` package for ES256 signatures | The verifier and the CBOR reader are own code. A complete library would still leave the project's own checks to the project (`crossOrigin`, `topOrigin`, trailing bytes, `none` attestation only) and would add attestation formats that the verifier refuses. |
+| Passkeys | The WebAuthn specification and the `cryptography` package for ES256 signatures | The verifier and its CBOR reader are own code. They stay after a comparison with two maintained libraries ([details below](#why-the-passkey-verifier-stays-own-code)). |
 | Sealed copies | HPKE base mode (RFC 9180) with DHKEM(X25519, HKDF-SHA256), HKDF-SHA256, AES-256-GCM. The key derives from the output by RFC 9180 `DeriveKeyPair`. | Own implementation of the standard in two places: `hpke.js` on WebCrypto, and `copy_seal.py` on `cryptography`. The page is plain JavaScript modules with no build step. For the same inputs, the Python code gives the same bytes as the page. |
 | Transport | TLS 1.3 from the Python standard library; a pass-through route in the ingress | None |
 | Caller identity | The Kubernetes TokenReview API with a projected, audience-bound token | None |
@@ -117,6 +117,15 @@ The service side exists. The console would ask for a session for an entry of the
 | Audit record | SHA-256 | Own hash chain with segments and a retention anchor |
 | Catalogue | YAML, read with PyYAML | Own reader, which refuses the whole catalogue on any error |
 | Token revoker | The OpenBao HTTP API | Own script, standard library only, that reads the audit record |
+
+### Why the passkey verifier stays own code
+
+On 2026-12-10 the project compared the verifier with two maintained libraries, py_webauthn 3.0.1 and fido2 2.3.0.
+
+- Probes. The verifier refuses a set of malformed inputs. py_webauthn accepted 20 of 26 of them, and fido2 accepted 17 of 29. Examples are a `crossOrigin` of `0` or `null`, a `topOrigin` of `null` (fido2), both members ignored (py_webauthn), reserved flag bits, attested data on an assertion, and a key off the curve.
+- Trial swap. The project swapped the verifier for fido2 behind the same interface and left the tests unchanged. 28 of 310 tests failed, and 13 of them accepted input that the verifier refuses. The swap would save about 145 of 500 source lines. It would keep nearly every own check, now beside a second parser of the same bytes.
+- Fair to the libraries. The gaps are stricter checks. No exploit is shown, because a release still needs a signed assertion. An own parser also has no outside maintainers.
+- Look again when a maintained library covers most of these checks itself.
 
 ## Accepted risks
 
