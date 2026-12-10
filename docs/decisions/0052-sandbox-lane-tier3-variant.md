@@ -6,7 +6,7 @@
 **Details:** the sandbox-lane amendments of [ADR-0029](0029-tiered-unseal-posture.md) and [ADR-0009](0009-shamir-dr-model.md).
 **Rule:** Design the sandbox to stay sealed after a restart until an administrator unseals it with an approval passkey; the tier name and recovery design remain open. ~~Declare the sandbox lane as Tier 3 and never describe it as Tier 2; keep every recovery key off the node except as a copy encrypted for one enrolled passkey; keep the seal key's backups, the recovery package and the snapshot downloads as this ADR specifies.~~ Superseded on 2026-12-10.
 
-**Note:** Since 2026-12-10 the sandbox is no longer self-recovering. For the reasons, see [Discussion 1141](https://github.com/orgs/dmfdeploy/discussions/1141) and the amendment of 2026-12-10 in [ADR-0029](0029-tiered-unseal-posture.md).
+**Note:** On 2026-12-10 the project decided that the sandbox will no longer be self-recovering. The passkey unseal is not built. For the reasons, see [Discussion 1141](https://github.com/orgs/dmfdeploy/discussions/1141) and the amendment of 2026-12-10 in [ADR-0029](0029-tiered-unseal-posture.md).
 
 ## Context
 
