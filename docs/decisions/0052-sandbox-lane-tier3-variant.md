@@ -4,18 +4,18 @@
 **Date:** 2026-11-17
 **Deciders:** operator
 **Details:** the sandbox-lane amendments of [ADR-0029](0029-tiered-unseal-posture.md) and [ADR-0009](0009-shamir-dr-model.md).
-**Rule:** Declare the sandbox lane as Tier 3 and never describe it as Tier 2; keep every recovery key off the node except as a copy encrypted for one enrolled passkey; keep the seal key's backups, the recovery package and the snapshot downloads as this ADR specifies.
+**Rule:** Declare the sandbox lane's posture as it is: sealed after a restart until an administrator unseals it with an approval passkey. The tier name is open (see Status). Keep every recovery key off the node except as a copy encrypted for one enrolled passkey; keep the seal key's backups, the recovery package and the snapshot downloads as this ADR specifies.
 
 ## Context
 
-The sandbox lane auto-unseals on every boot, with no administrator action, and with no time window. Under ADR-0029 that is Tier 3 (decision 12). The lane still needs a root token and a restore without physical access to the node, so it needs recovery material that stays off the node. The RFC thread is [Discussion #865](https://github.com/orgs/dmfdeploy/discussions/865). The decisions cited below are numbered in the [Tier 2 operator unseal plan](../plans/operator-unlock-tier2-plan.md). Physical and local root access to the node is a known, accepted risk in this lane. Lanes with legal or regulatory duties need their own decision.
+~~The sandbox lane auto-unseals on every boot, with no administrator action, and with no time window. Under ADR-0029 that is Tier 3 (decision 12).~~ Superseded on 2026-12-10 by [Discussion 1141](https://github.com/orgs/dmfdeploy/discussions/1141): the sandbox store stays sealed after a restart, and an administrator unseals it with an approval passkey (decision 49 of the plan). Not built. A service that is compromised during an unseal can capture and keep the key. The lane still needs a root token and a restore without physical access to the node, so it needs recovery material that stays off the node. The RFC thread is [Discussion #865](https://github.com/orgs/dmfdeploy/discussions/865). The decisions cited below are numbered in the [Tier 2 operator unseal plan](../plans/operator-unlock-tier2-plan.md). Physical and local root access to the node is a known, accepted risk in this lane. Lanes with legal or regulatory duties need their own decision.
 
 ## Decision
 
 The sandbox lane is a named sub-variant of Tier 3 with these properties.
 
-- The declared posture equals the actual one (decision 12).
-- The auto-unseal seal is OpenBao's Static Key seal (decision 43). That choice holds once the seal rehearsal on the pinned OpenBao version passes. Recovery keys are separate from the seal key (decision 13).
+- The declared posture equals the actual one. ~~(decision 12)~~ Superseded: the sandbox stays sealed after a restart and waits for an approval passkey (decision 49).
+- ~~The auto-unseal seal is OpenBao's Static Key seal (decision 43). That choice holds once the seal rehearsal on the pinned OpenBao version passes. Recovery keys are separate from the seal key (decision 13).~~ Superseded: the sandbox does not move to an auto-unseal seal. The recovery package, the snapshot downloads and the seal-key backups below were written for that seal. Their revision is not decided here.
 - The server stores one copy of the recovery keys and the seal key for each enrolled passkey, encrypted for that passkey. One passkey meets the threshold alone. The administrator enrols at least two independent passkeys (decisions 14, 21 and 26). Two passkeys in one sync account are not independent (decision 40).
 - Recovery keys cannot unseal, so the seal key has its own backup: the per-passkey copies, stored on the server with the Raft snapshots, and a direct copy in the recovery package (decisions 15 and 21).
 - The unseal is a system action under ADR-0028. Each approval carries the enrolled administrator as actor.
@@ -62,3 +62,4 @@ Discipline only: the administrator keeps the passphrase apart from the package, 
 ## Status
 
 Proposed
+Amended 2026-12-10: the boot-time auto-unseal is superseded for the sandbox lane ([Discussion 1141](https://github.com/orgs/dmfdeploy/discussions/1141)). The tier name of the new posture is open.
