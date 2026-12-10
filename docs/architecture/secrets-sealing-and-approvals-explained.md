@@ -27,9 +27,10 @@ Two marks appear throughout:
 - Today the unseal key lives **with the person**. It isn't in the cluster. That's good against a
   break-in, and it means the cluster can't unlock itself. A finished install offers no proper way
   to unlock, and the console says nothing.
-- The plan for the sandbox: **a clear warning** in the console, then **one tap with an approval
-  passkey** by an admin to unlock.
-- On its way to the store, the key must pass through software for a moment. The chosen design,
+- The direction the operator favoured on 2026-12-10, a proposal: **a clear warning** in the console,
+  then **one tap with an approval passkey** by an admin to unlock. The recorded decision today is
+  an automatic unseal at boot. See section 5.
+- On its way to the store, the key must pass through software for a moment. The favoured design,
   the **double seal**, keeps it out of the browser.
 - For a production install, the standard answer is different: **take the key out of software**
   with a hardware device or a key service.
@@ -97,7 +98,8 @@ no written steps. The only path is to restore the bundle in the launcher with it
 rerun one specific playbook. It waits for a live test.
 
 Two decision records describe the sandbox as unlocking itself at every start. The code doesn't
-do that. The records and the code disagree, and that's filed as an issue.
+do that. The records and the code disagree, and
+[dmfdeploy/dmfdeploy#1130](https://github.com/dmfdeploy/dmfdeploy/issues/1130) tracks the conflict.
 
 ## 5. Three ways to unlock after a restart
 
@@ -107,7 +109,10 @@ do that. The records and the code disagree, and that's filed as an issue.
 | **By device approval** | One tap with a passkey | In the cluster, but sealed by the passkey, so a copy alone opens nothing | The idea: at rest, the cluster can't open its own secrets, and a person's device does |
 | **Today** | The bundle, the passphrase, a launcher and unwritten knowledge | With the person only | Strict, and not usable |
 
-**The choice for the sandbox: device approval.** It's practical and it still shows the security
+**The direction favoured for the sandbox: device approval.** The operator favoured it on
+2026-12-10, and it is a proposal. The recorded decision today is automatic unseal at boot, the code
+does neither, and [dmfdeploy/dmfdeploy#1130](https://github.com/dmfdeploy/dmfdeploy/issues/1130)
+tracks the conflict. Device approval is practical and it still shows the security
 idea. The cost is that an unattended restart leaves the install degraded until someone taps,
 which is acceptable for a demonstrator if the console says so clearly.
 
@@ -180,9 +185,9 @@ The passkey's own secret is out of reach of these three cases when the authentic
 secure hardware and the device itself isn't compromised. A passkey that syncs through an account
 can have copies on other devices.
 
-### The double seal (chosen)
+### The double seal (favoured)
 
-This is the agreed design of an unlock that isn't built yet.
+This is the favoured design of an unlock that isn't built yet.
 
 At install time, the key is sealed **twice**: first to a key that only the approval service
 holds, then into the passkey's copy.
@@ -368,6 +373,9 @@ must show whether it still does. Otherwise the label says one thing and the syst
 3. How should the approval service be hardened? Signed images with an admission check is the
    obvious first step.
 4. For production: does one device suffice, or must people be present?
+5. Which unlock does the sandbox take: the recorded automatic unseal at boot, or the device
+   approval favoured on 2026-12-10? See
+   [dmfdeploy/dmfdeploy#1130](https://github.com/dmfdeploy/dmfdeploy/issues/1130).
 
 ## 15. Words used
 
