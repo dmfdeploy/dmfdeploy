@@ -39,14 +39,15 @@ identity provider's source at version 2026.8.6, with no live test.
    and a fresh sign-in releases none. A design check was made on 2026-12-10, and nothing is decided.
 2. **A user confirms a sensitive action within their own role** through the identity provider's
    fresh passkey sign-in, with the bookkeeping in the console and no approval service or keys. The
-   provider honours [`prompt=login`](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/providers/oauth2/views/authorize.py#L552-L560) and [`max_age`](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/providers/oauth2/views/authorize.py#L535-L550), its passkey stage can require
-   [user verification](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/stages/authenticator_validate/models.py#L70-L83) on every run, [policy bindings](https://github.com/goauthentik/authentik/blob/version/2026.8.6/website/docs/add-secure-apps/bindings-overview/index.mdx) limit a flow or an application by group, and
-   it writes [sign-in](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/events/signals.py#L58) and [authorisation](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/providers/oauth2/views/authorize.py#L673) events. It can't bind a specific action to the
-   confirmation, and its [token](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/providers/oauth2/id_token.py#L101-L123) can show that a passkey was used but not that user verification
-   happened. So the console holds the pending action, shows it, matches the confirmation to it on
-   return, checks that it is fresh and belongs to this request, acts once and writes its own record.
-   The console's bookkeeping binds the action, with no signature. A second person's approval is a
-   [paid preview feature](https://github.com/goauthentik/authentik/blob/version/2026.8.6/website/docs/add-secure-apps/access-requests/index.mdx) that grants application access, so it isn't planned.
+   provider honours [`prompt=login`](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/providers/oauth2/views/authorize.py#L552-L560) and, above zero, [`max_age`](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/providers/oauth2/views/authorize.py#L535-L550). Its passkey stage can require
+   [user verification](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/stages/authenticator_validate/models.py#L70-L83) on every run when it allows passkeys only, requires user verification, has no
+   skip threshold and refuses a missing device. [Policy bindings](https://github.com/goauthentik/authentik/blob/version/2026.8.6/website/docs/add-secure-apps/bindings-overview/index.mdx) limit a flow or an application by group, and the provider writes [sign-in](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/events/signals.py#L58) and [authorisation](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/providers/oauth2/views/authorize.py#L673) events. It can't bind a specific action to the
+   confirmation, and its [token](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/providers/oauth2/id_token.py#L101-L123) marks a passkey only for a passwordless passkey sign-in and never
+   marks user verification. So the console holds the pending action, shows it, matches the
+   confirmation to it on return, checks that it is fresh and belongs to this request, refuses a
+   different user, checks the user's current role, consumes the pending action once, acts and writes
+   its own record. The console's bookkeeping binds the action, with no signature. A second person's
+   approval is a [paid preview feature](https://github.com/goauthentik/authentik/blob/version/2026.8.6/website/docs/add-secure-apps/access-requests/index.mdx) that grants application access, so it isn't planned.
 3. **Install-level operations that need root authority in the secret store** belong to the executor, which paused on
    2026-12-10 because the checked design would place the unseal key in the cluster. They go with the proposed
    [high-security mode](https://github.com/dmfdeploy/dmfdeploy/discussions/1128).
