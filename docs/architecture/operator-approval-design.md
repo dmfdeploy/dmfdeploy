@@ -131,6 +131,9 @@ The service side exists. The console would ask for a session for an entry of the
 - The signature counter does not protect most credentials. The service stores a new credential with counter 0, and the verifier skips the counter check for a stored 0. A cloned authenticator would not trip it.
 - Plain HTTP inside the cluster. The console and the service send bearer tokens over plain HTTP. Network policies limit who can reach the listeners. They do not hide traffic from a party on the path.
 - Lanes with a public certificate keep a wildcard (`cert_manager_dns_names` in the init wizard of dmf-env, `bin/init-wizard.sh` lines 1489-1491). They don't deploy the page. Before the page is offered there, the same rule must hold: no certificate and no route other than the service's own covers its name.
+- A lost registry can't take a new first passkey. The audit owner writes each registry version once and in order, and it refuses version 0 after any transaction ([`decide`](https://github.com/dmfdeploy/dmf-init/blob/v0.5.1/src/dmf_init/audit/once.py#L42-L58)). The service then offers a first enrollment that can never commit, until the registry is restored. The answer rests on the audit record surviving. A party who can remove both the registry and the record gets a fresh install. That is the root-on-the-node limit that [Accepted risks](#accepted-risks) already states.
+- The service does not check that the key a new passkey binds comes from the passkey's PRF output, because that output isn't signed ([verifier](https://github.com/dmfdeploy/dmf-init/blob/v0.5.1/src/dmf_init/approval/webauthn_verify.py#L10-L11)). The page refuses to go on without it ([page](https://github.com/dmfdeploy/dmf-init/blob/v0.5.1/src/dmf_init/approval/page/newdevice.js#L54)), so only a client other than the page can bind a key it holds itself. A later approval still needs a signed assertion by an enrolled passkey.
+- The page's connection limit counts per client address as the proxy sees it ([limit](https://github.com/dmfdeploy/dmf-infra/blob/9576bccdc8f94e88bea3d7e12caaca53f4ca1db1/k3s-lab-bootstrap/roles/stack/operator/approval-service/templates/exposure.yml.j2#L41-L48)). Whether the real path keeps the client's address isn't checked.
 
 ## Not built
 
@@ -148,7 +151,6 @@ These points are questions the code does not settle.
 - A device must trust the install's certificate authority before it trusts the page. The code does not show how a device gets that authority. How does it?
 - Which control, if any, should keep a second copy of the audit record's latest hash outside the record volume?
 - What decides that the sandbox trust assumption holds for an install that lives longer than a demonstrator?
-- A missing `registry.json` loads as an empty registry at version 0. Should the service tell a lost registry on an established volume from a fresh install?
 
 ## History
 
