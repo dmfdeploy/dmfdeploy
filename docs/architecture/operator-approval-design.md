@@ -122,9 +122,9 @@ The service side exists. The console would ask for a session for an entry of the
 
 On 2026-12-10 the project compared the verifier with two maintained libraries, py_webauthn 3.0.1 and fido2 2.3.0.
 
-- Probes. The verifier refuses a set of malformed inputs. py_webauthn accepted 20 of 26 of them, and fido2 accepted 17 of 29. Examples are a `crossOrigin` of `0` or `null`, a `topOrigin` of `null` (fido2), both members ignored (py_webauthn), reserved flag bits, attested data on an assertion, and a key off the curve.
-- Trial swap. The project swapped the verifier for fido2 behind the same interface and left the tests unchanged. 28 of 310 tests failed, and 13 of them accepted input that the verifier refuses. The swap would save about 145 of 500 source lines. It would keep nearly every own check, now beside a second parser of the same bytes.
-- Fair to the libraries. The gaps are stricter checks. No exploit is shown, because a release still needs a signed assertion. An own parser also has no outside maintainers.
+- Probes. The verifier refuses a set of malformed inputs. py_webauthn accepted 20 of 26 of them, and fido2 accepted 17 of 29. Both accepted reserved flag bits, attested data on an assertion, and a key off the curve. py_webauthn ignores `crossOrigin` and `topOrigin`.
+- Trial swap. The project swapped the verifier for fido2 behind the same interface and left the tests unchanged. Of the 310 tests that pass today, 28 failed and 33 no longer ran, because the reader they test was gone. 13 of the failures accepted input that the verifier refuses, among them a `crossOrigin` of `0` or `null` and a `topOrigin` of `null`. The swap removed 167 source lines net. An estimate that adds the missing checks puts the saving at about 145 of 500 lines. Nearly every own check would stay, beside a second parser of the same bytes.
+- Fair to the libraries. The gaps are stricter checks, and no exploit was shown. An own parser also has no outside maintainers.
 - Look again when a maintained library covers most of these checks itself.
 
 ## Accepted risks
