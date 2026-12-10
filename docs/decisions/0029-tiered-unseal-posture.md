@@ -6,7 +6,7 @@
 **Reframes (does not yet supersede):** [ADR-0011](0011-auto-unseal-tradeoff.md)
 **Concretizes:** [ADR-0028](0028-identity-and-authority-chain.md) D1/C2 (OpenBao custody) per declared tier.
 **Orthogonal to:** [ADR-0009](0009-shamir-dr-model.md) (5-share Shamir remains the disaster-recovery custody layer for all tiers, except in the sandbox lane, as ADR-0009's amendment states); [ADR-0020](0020-deployment-scope-and-regulatory-posture.md) (deployment-scope axis is independent of this security-posture axis).
-**Amended:** 2026-11-17, for the sandbox lane (see Amendments). The proposed sandbox-lane variant is [ADR-0052](0052-sandbox-lane-tier3-variant.md).
+**Amended:** 2026-11-17, for the sandbox lane (see Amendments); 2026-12-10, for the sandbox profile (see the amendment of 2026-12-10). The proposed sandbox-lane variant is [ADR-0052](0052-sandbox-lane-tier3-variant.md).
 **Source plan:** `docs/plans/dmf-unseal-posture-tiered-framework-plan.md` (full design rationale, threat trees, and the passkey/PRF/QR transport design).
 
 **Rule:** Declare the unseal tier at deploy time, bind it in signed git-tracked config, and refuse to run below it; lower it only through an explicit, signed, audited change.
@@ -64,6 +64,10 @@ The decision numbers are in the [Tier 2 operator unseal plan](../plans/operator-
 - The sandbox lane keeps its chained, numbered audit record on the server and waives write-once delivery, so losing the server loses the trail. A full spool never blocks the automatic unseal, and a lost record is accepted. No root token is created unless its audit record is written. Other lanes keep the write-once target of the audit guardrail (decisions 5 and 28).
 - [ADR-0052](0052-sandbox-lane-tier3-variant.md) (Proposed) describes the named sandbox-lane variant of Tier 3, with its recovery package and its snapshot downloads (decisions 12, 13 and 21).
 
+### Amendment of 2026-12-10 for the sandbox profile
+
+This applies to the sandbox profile only. The Tier 3 row and the production posture stay as written. [Discussion 1141](https://github.com/orgs/dmfdeploy/discussions/1141) holds the reasoning; the maintainer accepted it on 2026-12-10. Not built. The store stays sealed after a restart. The console shows a warning, and an administrator unseals it with an approval passkey (decision 49 of the plan). So the sandbox profile does not declare Tier 3; its tier name is open. This supersedes, for the profile, the sentences above that describe an automatic unseal or call the automation file its mechanism. A service that is compromised during an unseal can capture and keep the key. Persistent root on the node can wait for an unseal and capture secrets. The sandbox accepts both.
+
 ### Enforcement
 
 Discipline only: the implementation that would enforce tiers mechanically is deferred, and no check enforces the declared tier or the tier-downgrade guardrail. The sandbox profile does select Tier-3 self-recovering behaviour (`dmf-env/bin/init-wizard.sh` sets `openbao_breakglass_distribution_enabled: false` and one Shamir share, overriding the default in `dmf-infra/k3s-lab-bootstrap/roles/stack/operator/openbao/defaults/main.yml`), but nothing checks that choice against a declared tier. When the HA/raft baseline and kiosk are built, the boot-time signed-tier check (tier-downgrade protection) becomes the enforcement mechanism, and ADR-0011's automation file is either deleted (Tiers 1-2) or relabelled as the declared Tier 3 mechanism. In the sandbox lane, the automation file stays the Tier 3 mechanism until the seal transition is built and rehearsed. ADR-0052 proposes the Static Key seal as its replacement, which holds only once that rehearsal passes. Re-open trigger: the deferred-implementation review pass, or any of ADR-0011's revisit triggers firing.
@@ -71,6 +75,6 @@ Discipline only: the implementation that would enforce tiers mechanically is def
 ## Status
 
 Accepted (framework/posture only: implementation deferred)
-Amended 2026-11-17 for the sandbox lane: see Amendments.
+Amended 2026-11-17 for the sandbox lane: see Amendments. Amended 2026-12-10 for the sandbox profile: see its amendment.
 
 Alternatives, deliberation and implementation detail for this decision are in the [archive record](../archive/decisions/0029-tiered-unseal-posture.md).

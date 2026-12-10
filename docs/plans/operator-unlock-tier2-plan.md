@@ -45,6 +45,12 @@ enrolled passkey, so material on the node cannot mint a root token. Off the
 node, the recovery package also holds them (decision 32). "Where
 the key material lives" below lists every place.
 
+*Changed on 2026-12-10 (decision 49).* The sandbox lane no longer
+auto-unseals on every boot. The store stays sealed after a restart, and an
+administrator unseals it with an approval passkey. The first paragraph of
+this goal and its Tier 3 statement describe the earlier decision 12 and
+no longer hold for the sandbox lane. Not built.
+
 *Changed on 2026-11-08.* Before this date the goal was ADR-0029 Tier 2
 ("Operator unseal") for the sandbox and open source lane, with a phone
 confirming every cold-boot unseal and no unseal material at rest on the node.
@@ -149,12 +155,14 @@ needs a different scope, stop and ask for a new decision.
 12. Dated 2026-11-08. The sandbox lane auto-unseals on every boot, with no
     admin action and no time window. Under ADR-0029 this is Tier 3. The lane
     declares Tier 3 and is never described as Tier 2, so the declared posture
-    equals the actual one.
+    equals the actual one. *Superseded for the sandbox lane on 2026-12-10 by
+    decision 49.*
 13. Dated 2026-11-08. Unseal uses an auto-unseal seal whose recovery keys are
     separate from the seal key. Generate-root then asks for recovery keys.
     Material on the node cannot mint a root token. The seal type is one that
     the pinned OpenBao version ships, and the ADR-0029 amendment (WP2) records
-    it. *See also decision 43 (2026-11-14).*
+    it. *See also decision 43 (2026-11-14). Superseded for the sandbox lane on
+    2026-12-10 by decision 49.*
 14. Dated 2026-11-08. One enrolled admin device holds enough recovery key
     material to meet the threshold alone, so a single admin can approve root
     token creation. The device is a phone, a laptop or tablet with a platform
@@ -387,7 +395,8 @@ needs a different scope, stop and ask for a new decision.
     a rotation interrupted at each step with the previous key kept, a snapshot
     restored with the matching key version, the limit of an old snapshot after
     a rotation, and a full restore. It confirms that generate-root takes the
-    recovery keys under this seal.
+    recovery keys under this seal. *Superseded for the sandbox lane on
+    2026-12-10 by decision 49.*
 44. Dated 2026-11-14. *Adds to decision 29.* Before rollout, beyond the full
     test on the real approval page, two WP1 results must pass: PRF output is
     refused without user verification, and an interrupted rotation under the
@@ -417,6 +426,19 @@ needs a different scope, stop and ask for a new decision.
     moves to its own issue,
     [#909](https://github.com/dmfdeploy/dmfdeploy/issues/909), with
     `platform-debt`. The plan completes without it.
+49. Dated 2026-12-10. *Supersedes decisions 12, 13 and 43 for the sandbox
+    lane.* The sandbox store stays sealed after a restart. An administrator
+    unseals it with an approval passkey, after the console shows a warning.
+    The cluster cannot unseal the store by itself without a captured key. A
+    service that is compromised during an unseal can capture and keep the
+    key. The sandbox accepts this. After an unattended restart, reruns that
+    read the store, upgrades and credential rotation wait until someone taps.
+    The sandbox does not move to an auto-unseal seal, so decision 43 does not
+    apply to it. The design and its reasons are in
+    [Discussion 1141](https://github.com/orgs/dmfdeploy/discussions/1141). The
+    maintainer accepted it on 2026-12-10. Production installs, the approval
+    executor, hardening, and recovery-key semantics against device loss are
+    not decided here. Not built.
 
 ## Where the key material lives
 
@@ -951,7 +973,7 @@ from WP1 for the end-to-end check.
   - The executor creates no root token unless its audit record is written
     (decision 28). When the record cannot be written, the approval fails and
     no root token exists.
-- The page has no job at boot. OpenBao auto-unseals without it (decision 12).
+- The page has no job at boot. OpenBao auto-unseals without it (decision 12). *Superseded for the sandbox lane on 2026-12-10 (decision 49): there, the page unseals the store.*
 
 **Properties that must hold in a lane with a boot-time unseal.**
 
@@ -1378,8 +1400,9 @@ part in a check-in (decision 79 of the build plan).
 - The console lists each device's last check-in and warns about any device not
   seen within the period, so a departed admin's device is visible and can be
   removed. In a lane with a boot-time unseal, any one device can still unseal.
-  In the sandbox lane, OpenBao auto-unseals and a device approves root tokens
-  and restores. Recovery keys alone cannot unseal. A lost seal key is
+  In the sandbox lane, a device approves root tokens and restores. *Changed on
+  2026-12-10 (decision 49): there, a device also unseals the store after a
+  restart, so OpenBao no longer auto-unseals.* Recovery keys alone cannot unseal. A lost seal key is
   recovered by a device that decrypts its stored seal key copy (decision 15
   and WP10), or from the recovery package.
 - The console and the paired notification channel warn at 14, 7, 3 and 1 days
@@ -1493,6 +1516,11 @@ secret value.
   cluster's logs in over Kubernetes auth without a root token write.
 
 ### WP4 seal transition and retiring the automation quorum
+
+*Changed on 2026-12-10 (decision 49).* For the sandbox lane, the move to an
+auto-unseal seal is dropped. The store keeps its Shamir seal and stays sealed
+after a restart. The rest of this package applies to a lane with a boot-time
+unseal.
 
 **Goal.** Move a site to the posture it declares, retire the single-machine
 auto-unseal path before the posture is declared, and confirm the recovery
