@@ -36,28 +36,25 @@ identity provider's source at version 2026.8.6, with no live test.
 
 1. **Unsealing the secret store after a restart** uses an enrolled approval
    passkey and one tap. Only a key that a person's device releases can unseal,
-   and a fresh sign-in releases none. A design check is running.
-2. **A user confirms a sensitive action within their own role** through the identity provider's fresh passkey sign-in, with the bookkeeping in the console and no approval
-   service or keys. The provider honours
-   [`prompt=login`](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/providers/oauth2/views/authorize.py#L552-L560) and
-   [`max_age`](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/providers/oauth2/views/authorize.py#L535-L550), its passkey stage can require
-   [user verification](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/stages/authenticator_validate/models.py#L70-L83) on every run,
-   [policy bindings](https://github.com/goauthentik/authentik/blob/version/2026.8.6/website/docs/add-secure-apps/bindings-overview/index.mdx) limit a flow or an
-   application by group, and it writes [sign-in](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/events/signals.py#L58) and
-   [authorisation](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/providers/oauth2/views/authorize.py#L673) events. It can't bind a specific
-   action to the confirmation, and its [token](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/providers/oauth2/id_token.py#L101-L123) can show
-   that a passkey was used but not that user verification happened. So the console holds the pending action, shows it, matches the confirmation to it on return, checks
-   that it is fresh and belongs to this request, acts once and writes its own record. The console's bookkeeping binds the action, with no signature. A second person's
-   approval is a [paid preview feature](https://github.com/goauthentik/authentik/blob/version/2026.8.6/website/docs/add-secure-apps/access-requests/index.mdx) that grants
-   application access, so it isn't planned.
+   and a fresh sign-in releases none. A design check was made on 2026-12-10, and nothing is decided.
+2. **A user confirms a sensitive action within their own role** through the identity provider's
+   fresh passkey sign-in, with the bookkeeping in the console and no approval service or keys. The
+   provider honours [`prompt=login`](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/providers/oauth2/views/authorize.py#L552-L560) and [`max_age`](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/providers/oauth2/views/authorize.py#L535-L550), its passkey stage can require
+   [user verification](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/stages/authenticator_validate/models.py#L70-L83) on every run, [policy bindings](https://github.com/goauthentik/authentik/blob/version/2026.8.6/website/docs/add-secure-apps/bindings-overview/index.mdx) limit a flow or an application by group, and
+   it writes [sign-in](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/events/signals.py#L58) and [authorisation](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/providers/oauth2/views/authorize.py#L673) events. It can't bind a specific action to the
+   confirmation, and its [token](https://github.com/goauthentik/authentik/blob/version/2026.8.6/authentik/providers/oauth2/id_token.py#L101-L123) can show that a passkey was used but not that user verification
+   happened. So the console holds the pending action, shows it, matches the confirmation to it on
+   return, checks that it is fresh and belongs to this request, acts once and writes its own record.
+   The console's bookkeeping binds the action, with no signature. A second person's approval is a
+   [paid preview feature](https://github.com/goauthentik/authentik/blob/version/2026.8.6/website/docs/add-secure-apps/access-requests/index.mdx) that grants application access, so it isn't planned.
 3. **Install-level operations that need root authority in the secret store** belong to the executor, which paused on
    2026-12-10 because the checked design would place the unseal key in the cluster. They go with the proposed
    [high-security mode](https://github.com/dmfdeploy/dmfdeploy/discussions/1128).
 
-Before any of this is built, each kind needs a design check and a size budget, and the plan names the standard part before
-own code ([code principles](../CODE-PRINCIPLES.md)). Kind 2 also needs the console to verify the sign-in token it receives.
-Today it doesn't: it reads userinfo and never checks the ID token or its nonce
-([#1131](https://github.com/dmfdeploy/dmfdeploy/issues/1131)).
+Before any of this is built, each kind needs a design check and a size budget, and the plan names
+the standard part before own code ([code principles](../CODE-PRINCIPLES.md)). Kind 2 also needs the console to verify the
+sign-in token it receives. Today it doesn't: it reads userinfo and never checks the ID token or its
+nonce ([#1131](https://github.com/dmfdeploy/dmfdeploy/issues/1131)).
 
 ## Open points
 
