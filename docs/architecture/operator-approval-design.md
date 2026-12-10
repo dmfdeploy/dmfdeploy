@@ -4,6 +4,8 @@ This page describes the operator approval feature as the code on `main` has it. 
 
 In short: an operator proves a decision with a passkey, and the passkey also opens a stored, sealed copy of the OpenBao recovery keys. The gate that checks the passkey is built. The part that performs the protected action, the executor, is not built yet. No install runs the service today. See [Not built](#not-built).
 
+For a plain explanation for readers who don't read the code, see [A plain explanation of secrets, sealing and approvals](secrets-sealing-and-approvals-explained.md).
+
 ## What it protects and from whom
 
 The feature protects the OpenBao recovery keys. With them, an operator can generate a root token, restore from a snapshot, or enroll another approver. The scope is the sandbox lane: a short-lived demonstrator.
