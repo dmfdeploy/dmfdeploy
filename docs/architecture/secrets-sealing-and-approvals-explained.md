@@ -60,19 +60,19 @@ as writing. It still answers a health check, which reports that it is sealed.
 ## 3. What a sealed sandbox does
 
 <!-- vale Voice.Contrast = NO -->
-*Seen once on 2026-12-10 on a sandbox, except the rows marked "read, not seen".*
+*Seen once on 2026-12-10 on a sandbox, except the rows marked "read, not seen" and the conclusions marked "from the code".*
 
 | Keeps working | Stops |
 |---|---|
-| Signing in to the console with a passkey | Rerunning playbooks that read the store, from the launcher. A rerun that doesn't read the store worked |
+| Signing in to the console with a passkey | Rerunning playbooks that read the store, from the launcher. Seen: the identity provider's rerun failed. Read, not seen: the other store-reading reruns. A rerun that doesn't read the store worked |
 | The console and its pages | An upgrade, which stops at its first stage |
 | Deploying a media function (seen); adding a facility (read, not seen) | Password and credential rotation (read, not seen) |
-| Alarms and monitoring | The token revoker's scan |
+| Cluster alerts (seen: the sealed-store alert fired). The console's alarm view was not seen. Other monitoring: read, not seen | The token revoker's scan |
 | Certificates, which last a year (read, not seen) | The store's own health job (read, not seen) |
-| The approval service and its record, where the install deploys it: today, an install with the sandbox profile and an approval page name. Seen: its pods stayed ready while sealed. Read, not seen: its record | |
+| The approval service and its record, where the install deploys it: today, an install with the sandbox profile and an approval page name. Seen: its pods stayed ready while sealed. Read, not seen: that the service works, and its record | |
 | Backups through the launcher | |
 
-It works because no service reads the store when it starts. Everything runs on the copies.
+From the code, not from this test: the services this install deploys don't read the store when they start, and they run on the copies they already have. A service added later might differ.
 
 **It isn't timeless.** The sync component's own login credential lives 30 days, and renewing it
 needs the open store. After about a month sealed, the sync can't log in again without manual
@@ -84,7 +84,7 @@ while the workloads kept the secrets they had.
 exists. It fired about 4.5 minutes after the restart in the test. What the console's alarm view
 shows was not seen. The console pages looked normal. Things fail one at a time, with errors that
 don't mention the cause. The identity provider's rerun error, for example, doesn't say "sealed".
-The upgrade's message is the first one that does.
+The upgrade's message is the first one that names the seal in plain words. The cluster alert came earlier, and the console's alarm view was not seen.
 
 ## 4. Where the unseal key lives today
 
@@ -96,9 +96,9 @@ The upgrade's message is the first one that does.
 
 So someone who breaks into the cluster finds no key there.
 
-**After a restart today:** nothing unseals the store. A finished install has no unlock button and
-no written steps. The only path is to restore the bundle in the launcher with its passphrase and
-rerun one specific playbook. Someone tried this once on a sealed sandbox, on 2026-12-10, and it
+**After a restart today:** nothing unseals the store. A finished install has no unlock button. The
+path tested is to restore the bundle in the launcher with its passphrase and rerun the store
+playbook. The unseal-script path was not tested. Someone tried this once on a sealed sandbox, on 2026-12-10, and it
 worked. That rerun is the whole store playbook, and it rewrites the store's policies as well as
 unsealing. Keep the install's own package: a package built after a
 restore lacked the node address in the test.
