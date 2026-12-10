@@ -4,7 +4,9 @@
 **Date:** 2026-11-17
 **Deciders:** operator
 **Details:** the sandbox-lane amendments of [ADR-0029](0029-tiered-unseal-posture.md) and [ADR-0009](0009-shamir-dr-model.md).
-**Rule:** Declare the sandbox lane's posture as it is: sealed after a restart until an administrator unseals it with an approval passkey. The tier name is open (see Status). Keep every recovery key off the node except as a copy encrypted for one enrolled passkey; keep the seal key's backups, the recovery package and the snapshot downloads as this ADR specifies.
+**Rule:** Design the sandbox to stay sealed after a restart until an administrator unseals it with an approval passkey; the tier name and recovery design remain open. ~~Declare the sandbox lane as Tier 3 and never describe it as Tier 2; keep every recovery key off the node except as a copy encrypted for one enrolled passkey; keep the seal key's backups, the recovery package and the snapshot downloads as this ADR specifies.~~ Superseded on 2026-12-10.
+
+**Note:** Since 2026-12-10 the sandbox is no longer self-recovering. For the reasons, see [Discussion 1141](https://github.com/orgs/dmfdeploy/discussions/1141) and the amendment of 2026-12-10 in [ADR-0029](0029-tiered-unseal-posture.md).
 
 ## Context
 
@@ -12,7 +14,9 @@
 
 ## Decision
 
-The sandbox lane is a named sub-variant of Tier 3 with these properties.
+~~The sandbox lane is a named sub-variant of Tier 3 with these properties.~~ Superseded on 2026-12-10; the tier name is open.
+
+**Historical design, pending revision:** The properties, recovery package, snapshot downloads, consequences and enforcement below were written for the superseded Static Key seal. They do not specify the new sandbox recovery or unseal design. Recovery-key against Shamir-key semantics, device loss and the separate recovery path remain open.
 
 - The declared posture equals the actual one. ~~(decision 12)~~ Superseded: the sandbox stays sealed after a restart and waits for an approval passkey (decision 49).
 - ~~The auto-unseal seal is OpenBao's Static Key seal (decision 43). That choice holds once the seal rehearsal on the pinned OpenBao version passes. Recovery keys are separate from the seal key (decision 13).~~ Superseded: the sandbox does not move to an auto-unseal seal. The recovery package, the snapshot downloads and the seal-key backups below were written for that seal. Their revision is not decided here.
@@ -62,4 +66,4 @@ Discipline only: the administrator keeps the passphrase apart from the package, 
 ## Status
 
 Proposed
-Amended 2026-12-10: the boot-time auto-unseal is superseded for the sandbox lane ([Discussion 1141](https://github.com/orgs/dmfdeploy/discussions/1141)). The tier name of the new posture is open.
+Amended 2026-12-10: the boot-time auto-unseal is superseded for the sandbox lane ([Discussion 1141](https://github.com/orgs/dmfdeploy/discussions/1141)). The tier name and the recovery design of the new posture are open.

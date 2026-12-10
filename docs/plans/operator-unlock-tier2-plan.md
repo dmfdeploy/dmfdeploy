@@ -51,6 +51,12 @@ administrator unseals it with an approval passkey. The first paragraph of
 this goal and its Tier 3 statement describe the earlier decision 12 and
 no longer hold for the sandbox lane. Not built.
 
+For the sandbox lane, decision 49 supersedes every sentence in this plan that
+describes a boot-time auto-unseal, Tier 3, the Static Key seal, or the
+recovery and key-custody design built on them. That covers decisions 1, 13,
+15 and 43, the rollout, WP2, WP3, WP4, WP8, WP10 and the key-material table.
+Those passages stay as history until a recovery decision revises them.
+
 *Changed on 2026-11-08.* Before this date the goal was ADR-0029 Tier 2
 ("Operator unseal") for the sandbox and open source lane, with a phone
 confirming every cold-boot unseal and no unseal material at rest on the node.
@@ -88,10 +94,10 @@ carries a note that says what changed on 2026-11-08. Decisions 21 to 30 came
 later. Decisions 21 and 22 record the decisions of 2026-11-12 and 2026-11-13.
 Decisions 23 to 30 record the eight decisions of 2026-11-14, in the order of
 the decision record. Decision 31 records a later operator decision of the same
-day. Decisions 32 to 48 record the orchestrator's recommendations that the
+day. Decisions 32 to 48 record the recommendations that the
 operator accepted that evening. Each of them says which earlier decision it amends. The
 earlier decision keeps its text, with a note that points forward. This plan
-carries all forty-eight. A work package does not widen or narrow them. If a package
+carries those decisions and the later decision 49. A work package does not widen or narrow them. If a package
 needs a different scope, stop and ask for a new decision.
 
 1. HA OpenBao first for long-lived sites. A single replica is allowed in the
@@ -438,9 +444,14 @@ needs a different scope, stop and ask for a new decision.
     [Discussion 1141](https://github.com/orgs/dmfdeploy/discussions/1141). The
     maintainer accepted it on 2026-12-10. Production installs, the approval
     executor, hardening, and recovery-key semantics against device loss are
-    not decided here. Not built.
+    not decided here. The RFC listed recovery-key against Shamir-key
+    semantics, device loss and the separate recovery path as open before
+    acceptance. They are still open and need a decision before the build
+    relies on them. Not built.
 
 ## Where the key material lives
+
+*Historical, for the superseded auto-unseal design (see decision 49 above).*
 
 This section lists, for the sandbox lane, every place that each piece of key
 material rests. Each cell follows the decision it names.
@@ -1415,8 +1426,9 @@ part in a check-in (decision 79 of the build plan).
   restores. After expiry, a check-in with an enrolled passkey resumes
   privileged changes, and with no passkey left the way back is a rebuild.) In a lane
   with a boot-time unseal, OpenBao seals at the next restart, as it does
-  today. In the sandbox lane it auto-unseals at the restart, and on expiry
-  privileged changes wait. An immediate seal is rejected.
+  today. ~~In the sandbox lane it auto-unseals at the restart, and on expiry
+  privileged changes wait.~~ Superseded by decision 49: there, the store stays
+  sealed after the restart, and on expiry privileged changes wait. An immediate seal is rejected.
 - Check-ins, warnings and expiries are recorded like an unseal, under the same
   failure policy, and a check-in is never blocked by the spool. Root on the
   node can turn off the timer, and that is accepted in this lane.
@@ -1436,6 +1448,9 @@ passkey check-in after expiry instead (decision 79 of the build plan).
   changes, per decision 79 of the build plan.)
 
 ### WP10 restore with an enrolled admin device
+
+*Historical design for the superseded auto-unseal seal. Decision 49 leaves
+its restore steps and evidence open until a recovery decision revises them.*
 
 **Goal.** Restore a sandbox-lane site after the loss of every copy of the seal
 key on its nodes, with one confirmation from one enrolled admin device.
@@ -1519,8 +1534,7 @@ secret value.
 
 *Changed on 2026-12-10 (decision 49).* For the sandbox lane, the move to an
 auto-unseal seal is dropped. The store keeps its Shamir seal and stays sealed
-after a restart. The rest of this package applies to a lane with a boot-time
-unseal.
+after a restart.
 
 **Goal.** Move a site to the posture it declares, retire the single-machine
 auto-unseal path before the posture is declared, and confirm the recovery
