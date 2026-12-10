@@ -70,7 +70,7 @@ as writing. It still answers a health check, which reports that it is sealed.
 | Deploying a media function, adding a facility | Password and credential rotation |
 | Alarms and monitoring | The token revoker's scan |
 | Certificates, which last a year | The store's own health job |
-| The approval service and its record, where the install deploys it: today, an install with the sandbox profile and an approval page name (read in the code; never seen live) | |
+| The approval service and its record, where the install deploys it: today, an install with the sandbox profile and an approval page name (read in the code; not yet tested live) | |
 | Backups through the launcher | |
 
 It works because no service reads the store when it starts. Everything runs on the copies.
