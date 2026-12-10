@@ -2,7 +2,7 @@
 
 This page describes the operator approval feature as the code on `main` has it. It is for an engineer who has not seen the feature before. When the code and this page disagree, the code is right, and this page needs a fix.
 
-In short: an operator proves a decision with a passkey, and the passkey also opens a stored, sealed copy of the OpenBao recovery keys. The gate that checks the passkey is built. The part that performs the protected action, the executor, is not built, and its build is paused (see [Not built](#not-built)). No install runs the service today. See [Not built](#not-built).
+In short: an operator proves a decision with a passkey, and the passkey also opens a stored, sealed copy of the OpenBao recovery keys. The gate that checks the passkey is built. The part that performs the protected action, the executor, is not built, and its build is paused. Sandbox installs run the service, and it gates no operation yet. See [Not built](#not-built).
 
 ## What it protects and from whom
 
@@ -161,7 +161,7 @@ On 2026-12-10 the project compared the verifier with two maintained libraries, p
 - Certificate pick-up without a restart.
 - Operation approval in the page.
 
-No install runs the service yet. The switch, dmfdeploy/dmf-infra#246, is not merged. On `main`, no playbook includes the service role, and its deployments render with the defaults in the role's `defaults/main.yml`: zero replicas for the service and for the audit owner, and an empty image value, which stops the role.
+Sandbox installs deploy the service in their last stage since dmfdeploy/dmf-infra#246. Other installs don't deploy it. It gates no operation yet.
 
 ## Open points
 
