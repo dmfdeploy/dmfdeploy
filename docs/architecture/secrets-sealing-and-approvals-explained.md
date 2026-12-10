@@ -26,7 +26,8 @@ Two marks appear throughout:
   every change that needs the store.
 - Today the unseal key lives **with the person**. It isn't in the cluster. That's good against a
   break-in, and it means the cluster can't unlock itself. A finished install offers no proper way
-  to unlock, and the console says nothing.
+  to unlock. In the reboot test the console pages looked normal; the console's alarm view was not
+  captured.
 - The direction the operator favoured on 2026-12-10, a proposal: **a clear warning** in the console,
   then **one tap with an approval passkey** by an admin to unlock. The recorded decision today is
   an automatic unseal at boot. See section 5.
