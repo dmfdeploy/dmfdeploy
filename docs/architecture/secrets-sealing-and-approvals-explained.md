@@ -61,7 +61,7 @@ as writing. It still answers a health check, which reports that it is sealed.
 ## 3. What a sealed sandbox does
 
 <!-- vale Voice.Contrast = NO -->
-*Seen once on 2026-12-10 on a sandbox, except the rows marked "read, not seen" and the conclusions marked "from the code." Rows marked 2026-12-15 were seen on a second sandbox on that date.*
+*Seen once on 2026-12-10 on a sandbox, except the rows marked "read, not seen" and the conclusions marked "from the code." Rows marked 2026-12-15 were seen on a second sandbox on that date. That test used one sandbox node, installed by launcher v0.6.0 with the sandbox profile and an approval page name, and console dmf-cms 0.45.0. It had one restart and one unseal. Replaying a package, a user without the `admin` role starting an unseal, and a record failure were not tried.*
 
 | Keeps working | Stops |
 |---|---|
@@ -89,20 +89,37 @@ The upgrade's message is the first one that names the seal in plain words. The c
 
 ## 4. Where the unseal key lives today
 
+The answer depends on whether the install has the approval service. A sandbox install has it
+where the install's profile is the sandbox profile and an approval page name is set. Any other
+install doesn't.
+
+**With the approval service:**
+
 - In the launcher's container on the operator's machine, in memory-backed storage that's gone
   when the container is removed.
 - Encrypted inside the install bundle, protected by its passphrase.
-- **Nowhere in the cluster,** and not at rest on the node. It crosses the node only at the
-  moment of an unseal.
+- In the cluster, sealed twice. The installer seals the key to a key pair that the approval
+  service holds as a Kubernetes Secret. It then seals that package to the approval passkey. The
+  sealed copy rests on the service's state volume. Opening the copy takes the passkey, and
+  reading the package inside takes the service's key. This works for a store with one key share.
 
-So someone who breaks into the cluster finds no key there.
+**Without the approval service:**
 
-**After a restart today:** nothing unseals the store. A finished install has no unlock button. The
-path tested is to restore the bundle in the launcher with its passphrase and rerun the store
-playbook. The unseal-script path was not tested. Someone tried this once on a sealed sandbox, on 2026-12-10, and it
-worked. That rerun is the whole store playbook, and it rewrites the store's policies as well as
-unsealing. Keep the install's own package: a package built after a
-restore lacked the node address in the test.
+- In the launcher's container, and in the install bundle, as in the preceding list.
+- Nowhere in the cluster. The playbooks that unseal the store read the key from the machine that
+  runs them.
+
+**After a restart today, with the approval service:** the console shows that the secret store is
+locked. A signed-in user with the `admin` role selects **Unlock with passkey**, which starts an
+approval session. The session lasts 10 minutes and gives a link to the approval page. The
+administrator opens the page and taps an enrolled approval passkey, and the service opens the store.
+
+**After a restart today, without the approval service:** nothing unseals the store, and the
+console has no button to unseal it. The path tested is to restore the bundle in the launcher with its
+passphrase and rerun the store playbook. The unseal-script path was not tested. Someone tried
+this once on a sealed sandbox, on 2026-12-10, and it worked. That rerun is the whole store
+playbook, and it rewrites the store's policies as well as unsealing. Keep the install's own
+package: a package built after a restore lacked the node address in the test.
 
 Two decision records describe the sandbox as unlocking itself at every start. The code doesn't
 do that. The records and the code disagree, and
@@ -117,8 +134,9 @@ do that. The records and the code disagree, and
 | **Today** | The bundle, the passphrase, a launcher and unwritten knowledge | With the person only | Strict, and not usable |
 
 **The direction favoured for the sandbox: device approval.** The operator favoured it on
-2026-12-10, and it is a proposal. The recorded decision today is automatic unseal at boot, the code
-does neither, and [dmfdeploy/dmfdeploy#1130](https://github.com/dmfdeploy/dmfdeploy/issues/1130)
+2026-12-10. Launcher v0.6.0 ships it for the sandbox profile with an approval page name: the
+console's **Unlock with passkey** and one tap open the store. The recorded decision is still
+automatic unseal at boot. The code doesn't do that, and [dmfdeploy/dmfdeploy#1130](https://github.com/dmfdeploy/dmfdeploy/issues/1130)
 tracks the conflict. Device approval is practical and it still shows the security
 idea. The cost is that an unattended restart leaves the install degraded until someone taps,
 which is acceptable for a demonstrator if the console says so clearly.
