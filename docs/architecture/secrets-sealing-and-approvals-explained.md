@@ -210,7 +210,7 @@ Three different things can go wrong, and they aren't the same risk.
 |---|---|---|
 | **The approval service** | An attacker runs their own code inside it | Accepted for the sandbox for now. Hardening it is future work |
 | **The page** | The page is code that the service serves, so a compromised service can serve a bad page | The same risk as the line above. It isn't a separate one |
-| **The browser or the device** | A malicious extension, or malware, reads what an honest page holds in memory | **Protected against** by the double seal below |
+| **The browser or the device** | A malicious extension, or malware, reads what an honest page holds in memory | The browser sees only a sealed package, so it never reads the key. A compromised browser can still submit a package inside a session an administrator opened |
 
 The passkey's own secret is out of reach of these three cases when the authenticator keeps it in
 secure hardware and the device itself isn't compromised. A passkey that syncs through an account
@@ -234,13 +234,13 @@ holds, then into the passkey's copy.
 
 | Who is compromised | What they get |
 |---|---|
-| The browser, an extension, malware on the device | A sealed package, which is useless without the service's key |
+| The browser, an extension, malware on the device | A sealed package. Only the service's key opens it, though the service opens any package submitted in an asserted session |
 | The approval service | The key at the next tap. Unchanged, and accepted |
 | Someone who reads the service's stored key | Nothing without a package, and a package appears only at a tap |
 
 **Apart from a compromised approval service,** which sees the key at the first unlock and is
 accepted for the sandbox, the worst case needs two things together: the service's stored key, and
-a package captured by a compromised browser. Either one alone gives nothing.
+a package captured by a compromised browser. Without the service's key, a package opens nothing.
 
 **Each package is to be bound to one session and one approval.** This is part of the proposed
 design and isn't built. It stops a compromised browser from resending a captured package later.
@@ -336,7 +336,7 @@ keeps working until the key is replaced.
 
 | Install | A natural fit |
 |---|---|
-| Sandbox | None. The passkey carries a sealed key, so it runs anywhere |
+| Sandbox, with an approval page name | None. The passkey carries a sealed key, so it runs anywhere |
 | Production on a cloud | That cloud's key service |
 | Production on own servers | A small USB module, or the server's TPM |
 | The portable offline kit | The TPM or a USB module |
@@ -350,7 +350,7 @@ people's, before they work at all.
 
 | Need | Fitting tool | State |
 |---|---|---|
-| Unlock the store after a restart | An approval passkey, one tap | Built in v0.6.0, with an approval page name |
+| Unlock the store after a restart | An approval passkey, one tap | Built in v0.6.0, for the sandbox profile with an approval page name |
 | A user confirms a sensitive action within their own role | The identity provider's fresh passkey sign-in, with the bookkeeping in the console | An idea, written into the plan |
 | Install-level operations that need root authority | The executor | Paused |
 
