@@ -128,7 +128,7 @@ highest stakes.
 
 ## 6. The one-tap unlock, step by step
 
-*Seen once on 2026-12-15 as a whole: steps 1, 3 and 5 (restarted sealed, one tap, the record, the store open again). The person at the console saw the warning in step 1. Step 2's role check and step 4 were not seen.*
+*Seen once on 2026-12-15, as outcomes only: the store restarted sealed and the cluster alert fired, the person at the console saw the warning, one passkey tap opened the store, and the record gained the unseal entry. Not seen: the probe, the role check, and what happens in the browser at the tap.*
 
 1. The store restarts sealed. A probe notices, and the console shows a warning.
 2. An admin signs in to the console and starts the unlock. The console checks the admin role.
