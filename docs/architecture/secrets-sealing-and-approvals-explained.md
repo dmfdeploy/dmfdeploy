@@ -24,15 +24,17 @@ Two marks appear throughout:
   is **sealed**: it runs, but it can't read its own data until it gets the **unseal key**.
 - A sealed sandbox **keeps running** on the secrets its services already have. What stops is
   every change that needs the store.
-- Today the unseal key lives **with the person**. It isn't in the cluster. That's good against a
-  break-in, and it means the cluster can't unlock itself. A finished install offers no proper way
-  to unlock. In the reboot test the console pages looked normal; the console's alarm view was not
+- Today the unseal key lives **with the person**. Without the approval service, it isn't in the
+  cluster. That's good against a break-in, and it means the cluster can't unlock itself. Such an
+  install offers no proper way to unlock. With the service, a sealed copy also rests in the
+  cluster. In the first reboot test the console pages looked normal and the alarm view wasn't
   captured.
-- The direction the operator favoured on 2026-12-10, a proposal: **a clear warning** in the console,
-  then **one tap with an approval passkey** by an admin to unlock. The recorded decision today is
-  an automatic unseal at boot. See section 5.
-- On its way to the store, the key must pass through software for a moment. The favoured design,
-  the **double seal**, keeps it out of the browser.
+- The direction the operator favoured on 2026-12-10: **a clear warning** in the console, then
+  **one tap with an approval passkey** by an admin to unlock. Launcher v0.6.0 ships it for the
+  sandbox profile with an approval page name. The recorded decision is an automatic unseal at
+  boot. See section 5.
+- On its way to the store, the key must pass through software for a moment. The **double seal**,
+  which v0.6.0 ships for that install, keeps it out of the browser.
 - For a production install, the standard answer is different: **take the key out of software**
   with a hardware device or a key service.
 - The **executor**, which would run root-level operations after an approval, is **paused**.
@@ -61,16 +63,16 @@ as writing. It still answers a health check, which reports that it is sealed.
 ## 3. What a sealed sandbox does
 
 <!-- vale Voice.Contrast = NO -->
-*Seen once on 2026-12-10 on a sandbox, except the rows marked "read, not seen" and the conclusions marked "from the code".*
+*Seen once on 2026-12-10 on a sandbox, except the rows marked "read, not seen" and the conclusions marked "from the code." Rows marked 2026-12-15 were seen on a second sandbox on that date. That test used one sandbox node, installed by launcher v0.6.0 with the sandbox profile and an approval page name, and console dmf-cms 0.45.0. It had one restart and one unseal. Replaying a package, a user without the `admin` role starting an unseal, and a record failure were not tried.*
 
 | Keeps working | Stops |
 |---|---|
 | Signing in to the console with a passkey | Rerunning playbooks that read the store, from the launcher. Seen: the identity provider's rerun failed. Read, not seen: the other store-reading reruns. A rerun that doesn't read the store worked |
 | The console and its pages | An upgrade, which stops at its first stage |
 | Deploying a media function (seen); adding a facility (read, not seen) | Password and credential rotation (read, not seen) |
-| Cluster alerts (seen: the sealed-store alert fired). The console's alarm view was not seen. Other monitoring: read, not seen | The token revoker's scan |
+| Cluster alerts (seen: the sealed-store alert fired). The person at the console saw the alarm view on 2026-12-15. Other monitoring: read, not seen | The token revoker's scan |
 | Certificates, which last a year (read, not seen) | The store's own health job (read, not seen) |
-| The approval service and its record, where the install deploys it: today, an install with the sandbox profile and an approval page name. Seen: its pods stayed ready while sealed. Read, not seen: that the service works, and its record | |
+| The approval service and its record, where the install deploys it: today, an install with the sandbox profile and an approval page name. Seen: its pods stayed ready while sealed. Seen on 2026-12-15: the service opened the store after one passkey tap, and its record gained the unseal entry and still verified | |
 | Backups through the launcher | |
 
 From the code, not from this test: the services this install deploys don't read the store when they start, and they run on the copies they already have. A service added later might differ.
@@ -83,26 +85,43 @@ while the workloads kept the secrets they had.
 
 **The real problem is silence, though less than it was.** A cluster alert for a sealed store now
 exists. It fired about 4.5 minutes after the restart in the test. What the console's alarm view
-shows was not seen. The console pages looked normal. Things fail one at a time, with errors that
+shows was not seen in the first test; on 2026-12-15 the person at the console saw it. The console pages looked normal. Things fail one at a time, with errors that
 don't mention the cause. The identity provider's rerun error, for example, doesn't say "sealed".
-The upgrade's message is the first one that names the seal in plain words. The cluster alert came earlier, and the console's alarm view was not seen.
+The upgrade's message is the first one that names the seal in plain words. The cluster alert came earlier, and the console's alarm view was not seen in the first test.
 
 ## 4. Where the unseal key lives today
+
+The answer depends on whether the install has the approval service. A sandbox install has it
+where the install's profile is the sandbox profile and an approval page name is set. Any other
+install doesn't.
+
+**With the approval service:**
 
 - In the launcher's container on the operator's machine, in memory-backed storage that's gone
   when the container is removed.
 - Encrypted inside the install bundle, protected by its passphrase.
-- **Nowhere in the cluster,** and not at rest on the node. It crosses the node only at the
-  moment of an unseal.
+- In the cluster, sealed twice. The installer seals the key to a public key whose private half
+  the approval service holds as a Kubernetes Secret. It then seals that package to the approval passkey. The
+  sealed copy rests on the service's state volume. Opening the copy takes the passkey, and
+  reading the package inside takes the service's key. This works for a store with one key share.
 
-So someone who breaks into the cluster finds no key there.
+**Without the approval service:**
 
-**After a restart today:** nothing unseals the store. A finished install has no unlock button. The
-path tested is to restore the bundle in the launcher with its passphrase and rerun the store
-playbook. The unseal-script path was not tested. Someone tried this once on a sealed sandbox, on 2026-12-10, and it
-worked. That rerun is the whole store playbook, and it rewrites the store's policies as well as
-unsealing. Keep the install's own package: a package built after a
-restore lacked the node address in the test.
+- In the launcher's container, and in the install bundle, as in the preceding list.
+- Nowhere in the cluster. The playbooks that unseal the store read the key from the machine that
+  runs them.
+
+**After a restart today, with the approval service:** the console shows that the secret store is
+locked. A signed-in user with the `admin` role selects **Unlock with passkey**, which starts an
+approval session. The session lasts 10 minutes and gives a link to the approval page. The
+administrator opens the page and taps an enrolled approval passkey, and the service opens the store.
+
+**After a restart today, without the approval service:** nothing unseals the store, and the
+console has no button to unseal it. The path tested is to restore the bundle in the launcher with its
+passphrase and rerun the store playbook. The unseal-script path was not tested. Someone tried
+this once on a sealed sandbox, on 2026-12-10, and it worked. That rerun is the whole store
+playbook, and it rewrites the store's policies as well as unsealing. Keep the install's own
+package: a package built after a restore lacked the node address in the test.
 
 Two decision records describe the sandbox as unlocking itself at every start. The code doesn't
 do that. The records and the code disagree, and
@@ -113,12 +132,13 @@ do that. The records and the code disagree, and
 | | After a restart | Where the key rests | What it demonstrates |
 |---|---|---|---|
 | **By itself, at boot** | Nothing to do | In the cluster, usable by the cluster | Nothing. Whoever controls the cluster controls the secrets |
-| **By device approval** | One tap with a passkey | In the cluster, but sealed by the passkey, so a copy alone opens nothing | The idea: at rest, the cluster can't open its own secrets, and a person's device does |
-| **Today** | The bundle, the passphrase, a launcher and unwritten knowledge | With the person only | Strict, and not usable |
+| **By device approval** | One tap with a passkey (seen once on 2026-12-15) | In the cluster, but sealed by the passkey, so a copy alone opens nothing | The idea: at rest, the cluster can't open its own secrets, and a person's device does |
+| **Today, without the approval service** | The bundle, the passphrase, a launcher and unwritten knowledge | With the person only | Strict, and not usable |
 
 **The direction favoured for the sandbox: device approval.** The operator favoured it on
-2026-12-10, and it is a proposal. The recorded decision today is automatic unseal at boot, the code
-does neither, and [dmfdeploy/dmfdeploy#1130](https://github.com/dmfdeploy/dmfdeploy/issues/1130)
+2026-12-10. Launcher v0.6.0 ships it for the sandbox profile with an approval page name: the
+console's **Unlock with passkey** and one tap open the store. The recorded decision is still
+automatic unseal at boot. The code doesn't do that, and [dmfdeploy/dmfdeploy#1130](https://github.com/dmfdeploy/dmfdeploy/issues/1130)
 tracks the conflict. Device approval is practical and it still shows the security
 idea. The cost is that an unattended restart leaves the install degraded until someone taps,
 which is acceptable for a demonstrator if the console says so clearly.
@@ -127,6 +147,8 @@ Building both, with a switch, was ruled out: it would double the code for the pa
 highest stakes.
 
 ## 6. The one-tap unlock, step by step
+
+*Seen once on 2026-12-15, as outcomes only: the store restarted sealed and the cluster alert fired, the person at the console saw the warning, one passkey tap opened the store, and the record gained the unseal entry. Not seen: the probe, the role check, and what happens in the browser at the tap.*
 
 1. The store restarts sealed. A probe notices, and the console shows a warning.
 2. An admin signs in to the console and starts the unlock. The console checks the admin role.
@@ -140,9 +162,10 @@ passkey is what releases the key. The record names both.
 **No record, no action.** If the record can't be written, the service refuses before it forwards
 anything.
 
-**The warning text, as proposed:** "The secret store is locked." The detail behind the info
+**The warning text, in console 0.45.0:** "The secret store is locked." The detail behind the info
 symbol: "After a restart the secret store stays locked. Running services keep working. Upgrades,
-playbook reruns and password changes wait until it is unlocked." Its priority is *warning*. It isn't
+playbook reruns and password changes wait until it is unlocked. Unlock it with a passkey on a
+device that is already enrolled." Its priority is *warning*. It isn't
 *critical*, because running services keep working.
 
 ## 7. "The key in the clear"
@@ -151,7 +174,8 @@ playbook reruns and password changes wait until it is unlocked." Its priority is
 along the way holds the **readable key in its memory**, instead of a sealed package it can't
 open.
 
-The key's journey in the simplest form of the design:
+The key's journey in the simplest form of the design, without the double seal in section 8.
+Launcher v0.6.0 ships the double seal, so its browser holds only a sealed package:
 
 | Step | Where the key is | Its form |
 |---|---|---|
@@ -170,8 +194,8 @@ without a record.
 sealed package. The store isn't reachable from the internet, and shouldn't be. So something
 inside the cluster has to hold the readable key and hand it over.
 
-**Compared with today:** the key now crosses the node in the clear at every unseal. In the new
-design it no longer does, and it passes through the approval service instead, which faces the
+**Compared with the bundle path:** the key crosses the node in the clear at every unseal. In the
+double seal it no longer does, and it passes through the approval service instead, which faces the
 internet. It's a trade. It isn't a pure loss.
 
 **What stays true, with one condition:** while nobody is unlocking, nothing at rest in the
@@ -186,7 +210,7 @@ Three different things can go wrong, and they aren't the same risk.
 |---|---|---|
 | **The approval service** | An attacker runs their own code inside it | Accepted for the sandbox for now. Hardening it is future work |
 | **The page** | The page is code that the service serves, so a compromised service can serve a bad page | The same risk as the line above. It isn't a separate one |
-| **The browser or the device** | A malicious extension, or malware, reads what an honest page holds in memory | **To be protected against** |
+| **The browser or the device** | A malicious extension, or malware, reads what an honest page holds in memory | The browser sees only a sealed package, so it never reads the key. A compromised browser can still submit a package inside a session an administrator opened |
 
 The passkey's own secret is out of reach of these three cases when the authenticator keeps it in
 secure hardware and the device itself isn't compromised. A passkey that syncs through an account
@@ -199,7 +223,7 @@ before it hands over the key.
 
 ### The double seal (favoured)
 
-This is the favoured design of an unlock that isn't built yet.
+Launcher v0.6.0 builds this unlock for the sandbox profile with an approval page name.
 
 At install time, the key is sealed **twice**: first to a key that only the approval service
 holds, then into the passkey's copy.
@@ -210,13 +234,13 @@ holds, then into the passkey's copy.
 
 | Who is compromised | What they get |
 |---|---|
-| The browser, an extension, malware on the device | A sealed package, which is useless without the service's key |
+| The browser, an extension, malware on the device | A sealed package. Only the service's key opens it, though in an asserted session the service opens any package sealed to its key, once the record is written |
 | The approval service | The key at the next tap. Unchanged, and accepted |
 | Someone who reads the service's stored key | Nothing without a package, and a package appears only at a tap |
 
 **Apart from a compromised approval service,** which sees the key at the first unlock and is
 accepted for the sandbox, the worst case needs two things together: the service's stored key, and
-a package captured by a compromised browser. Either one alone gives nothing.
+a package captured by a compromised browser. Without the service's key, a package opens nothing.
 
 **Each package is to be bound to one session and one approval.** This is part of the proposed
 design and isn't built. It stops a compromised browser from resending a captured package later.
@@ -312,7 +336,7 @@ keeps working until the key is replaced.
 
 | Install | A natural fit |
 |---|---|
-| Sandbox | None. The passkey carries a sealed key, so it runs anywhere |
+| Sandbox, with an approval page name | None. The passkey carries a sealed key, so it runs anywhere |
 | Production on a cloud | That cloud's key service |
 | Production on own servers | A small USB module, or the server's TPM |
 | The portable offline kit | The TPM or a USB module |
@@ -326,7 +350,7 @@ people's, before they work at all.
 
 | Need | Fitting tool | State |
 |---|---|---|
-| Unlock the store after a restart | An approval passkey, one tap | Designed |
+| Unlock the store after a restart | An approval passkey, one tap | Built in v0.6.0, for the sandbox profile with an approval page name |
 | A user confirms a sensitive action within their own role | The identity provider's fresh passkey sign-in, with the bookkeeping in the console | An idea, written into the plan |
 | Install-level operations that need root authority | The executor | Paused |
 
@@ -369,8 +393,8 @@ a person chose, and nothing else.
 | | Sandbox | Production, "high security, compliance" mode |
 |---|---|---|
 | Purpose | A demonstrator that one person can run anywhere | An install that must stand up to an audit |
-| Unseal key | One key. Today the person carries it. Proposed: inside a copy that a passkey seals | Out of software: a hardware module, a security chip or a key service |
-| Unlock after a restart | Proposed: one tap by an admin, after a clear warning. Today: the bundle path | By the device, possibly with a person or several present |
+| Unseal key | One key. The person carries it. With the approval service, also inside a copy that a passkey seals | Out of software: a hardware module, a security chip or a key service |
+| Unlock after a restart | With the approval service: one tap by an admin, after a clear warning. Without it: the bundle path | By the device, possibly with a person or several present |
 | Accepted risks | Root on the node, a compromised approval service, a thin spare when passkeys sync | To be decided there, one by one |
 
 The production mode needs more than a setting on the first page of the installer. It also needs
