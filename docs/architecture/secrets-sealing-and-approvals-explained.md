@@ -234,7 +234,7 @@ holds, then into the passkey's copy.
 
 | Who is compromised | What they get |
 |---|---|
-| The browser, an extension, malware on the device | A sealed package. Only the service's key opens it, though the service opens any package submitted in an asserted session |
+| The browser, an extension, malware on the device | A sealed package. Only the service's key opens it, though in an asserted session the service opens any package sealed to its key, once the record is written |
 | The approval service | The key at the next tap. Unchanged, and accepted |
 | Someone who reads the service's stored key | Nothing without a package, and a package appears only at a tap |
 
