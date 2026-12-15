@@ -98,8 +98,8 @@ install doesn't.
 - In the launcher's container on the operator's machine, in memory-backed storage that's gone
   when the container is removed.
 - Encrypted inside the install bundle, protected by its passphrase.
-- In the cluster, sealed twice. The installer seals the key to a key pair that the approval
-  service holds as a Kubernetes Secret. It then seals that package to the approval passkey. The
+- In the cluster, sealed twice. The installer seals the key to a public key whose private half
+  the approval service holds as a Kubernetes Secret. It then seals that package to the approval passkey. The
   sealed copy rests on the service's state volume. Opening the copy takes the passkey, and
   reading the package inside takes the service's key. This works for a store with one key share.
 
