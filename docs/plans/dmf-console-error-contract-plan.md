@@ -75,8 +75,8 @@ All 36 reads and writes go through `apiCall` in `api/hooks.ts`, and the only
   (`type`, `title`, `status`, `detail`). FastAPI does not produce it, so one
   exception handler is needed, and 140 bodies would have to change or be
   wrapped. It fits as the target format. It does not fit the milestone: the
-  client needs only the status and whether the request was sent to tell the
-  kinds apart (claims 3 and 24).
+  client tells the kinds of an error reply apart by its status and whether
+  its JSON body names an `upstream` (claims 3 and 24).
 - **A client generated from the API description.** It gives typed errors
   only when each route declares its error responses, so it depends on the
   response models issue (#1050). Not now.
@@ -87,22 +87,28 @@ All 36 reads and writes go through `apiCall` in `api/hooks.ts`, and the only
    `conflict`, `invalid`, `server`, `network`, `timeout`. Decided as seven
    kinds by the maintainer, extended to eight after review: routine 400 and
    422 refusals, such as purge's confirmation checks (claim 26), had no kind.
-   `invalid` covers 400, 413, 415 and 422: the console refused the request
-   as sent, and nothing changed. `timeout` and `network` stay apart: a
-   timeout on a write means "outcome unknown."
-2. **The backend's error body does not change now.** The client needs only
-   the status (claim 24). Changing 140 bodies is a backend migration that no
-   milestone defect needs.
+   `invalid` covers 400, 413, 415 and 422. The status alone does not show
+   that the console refused the request: an error reply whose body is a
+   JSON object with an `upstream` field, which the console passed through
+   from a service it calls, is `server` whatever its status. The text says "nothing was changed" only for a 4xx
+   `forbidden`, `invalid`, `not-found` or `conflict` reply whose body is a
+   JSON object without an `upstream` field. An `unauthenticated` reply says
+   the session ended and asks the person to check whether the action ran.
+   Every other failure says the outcome is unknown. `timeout` and `network`
+   stay apart: a timeout on a write means "outcome unknown."
+2. **The backend's error body does not change now.** The client tells the
+   kinds of an error reply apart by its status and whether its JSON body
+   names an `upstream` (claim 24). Changing 140 bodies is a backend
+   migration that no milestone defect needs.
 3. **One error model with the response models issue (#1050):** that issue declares an `ErrorBody` model once, with the fields the client reads today (`error`, `kind`, `upstream`), and this slice adds no second body shape.
 4. **The two older closed issues, #408 and #428:** write the two tests the
    issues ask for first, run them against current code, then decide. Claim 16
    shows Provision may already keep its outcome.
 5. **The shared confirm dialog issue (#612) leaves the milestone.** Its
-   honest-outcome part is its error copy: "nothing was changed" only when the
-   request was never sent or was refused as `invalid`, and an "outcome
-   unknown" text otherwise. This slice
-   does that in pull request 1, with the text by kind and `dispatched` in
-   `requestFailureText`, which `ReasonConfirm` calls
+   honest-outcome part is its error copy: "nothing was changed" only for the
+   console's own refusal, and otherwise the session-ended or "outcome
+   unknown" text, as decision 1 defines them. This slice does that in pull request 1, with the text by
+   kind and body in `requestFailureText`, which `ReasonConfirm` calls
    (`ReasonConfirm.tsx:197-203`). The rest of #612 keeps its own issue.
 6. **The slice is about 250 lines in three pull requests.**
 
@@ -114,10 +120,10 @@ What an operator sees that is untrue today, and the fewest changes that stop it:
 |---------------|--------|------|
 | Signed out after a server error or lost connection (#611) | `apiCall` checks status first, reads the body as text, and throws an `APIError` with `kind` and `dispatched`. It adds a timeout. `App.tsx` redirects only on `unauthenticated`. | 2 files, about 70 lines plus tests |
 | An action fails and nothing appears (#611) | One small `ActionOutcome` component: stays until dismissed on failure, uses `role="status"`, takes the typed error, and reuses `requestFailureText`. Use it in the administration page, Finalise purge, Topbar view-as and Settings: the enrollment link copy. | 1 new file about 60 lines, 4 files about 15 lines each |
-| "Check your access" for a cause that is not access (#488) | Move the text choice into `requestFailureText`, keyed on `kind`: "check your access" only for `forbidden`. A 4xx that is not 403 follows its kind: `invalid` says the console refused the request as sent, and `not-found` and `conflict` keep their own text. | 1 file, about 25 lines |
+| "Check your access" for a cause that is not access (#488) | Move the text choice into `requestFailureText`, keyed on `kind`: "check your access" only for `forbidden`. A 4xx that is not 403 and is the console's own refusal (decision 1) follows its kind: `invalid` says the console refused the request as sent, and `not-found` and `conflict` keep their own text. | 1 file, about 25 lines |
 | "N firing" shown as if current (#611) | `summaryText` checks `stale` first and says "last-known." The panel list (claim 12) gets a "last-known" line before it when `stale` is true. | 1 file, about 12 lines |
 | A 403 on `/admin` labelled "Retrying automatically" (#611) | `Admin.tsx` shows a permission line for `forbidden`, and `useAdminHealth` stops its interval on it. | 2 files, about 15 lines |
-| A signed-out session that stays on screen after a 401 on refetch (#343) | Covered by the first row: `App.tsx` reacts to a 401 even when a user is held. | in the first row |
+| A signed-out session that stays on screen after a 401 on refetch (#343) | Covered by the first row: `App.tsx` reacts to an `unauthenticated` error even when a user is held. | in the first row |
 
 The failed-job clearing (#408, #428) waits for the two tests (decision 4).
 Total: about 7 files changed, 1 added, about 250 lines with tests, in 3 pull
@@ -141,16 +147,20 @@ Four future issues, written as their titles:
 
 1. **Typed `apiCall`, redirect rule, text by kind** (about 130 lines with
    tests). Tests:
-   - A 500 on `/api/me` does not redirect. A 401 does.
-   - A refetch 401 with a held user redirects (#343).
+   - A 500 on `/api/me` does not redirect. A 401 from the console does, and
+     a 401 whose body names an `upstream` does not.
+   - A refetch 401 from the console with a held user redirects (#343).
    - A non-JSON 502 gives `kind: server`.
    - A stalled request ends in `timeout`.
    - A 503 does not say "check your access" (#488).
    - A `network` error on a write says the outcome is unknown.
-   - A failure after the request was sent never renders "nothing was changed"
-     in `ReasonConfirm`, unless its kind is `invalid`.
-   - A purge 400 `confirmation-required` and 422 `confirmation-mismatch`
-     each give `kind: invalid`, and the text says nothing was changed.
+   - A failure after the request was sent renders "nothing was changed" in
+     `ReasonConfirm` only for the console's own refusal (decision 1).
+   - A purge 400 `confirmation-required` and 422 `confirmation-mismatch`,
+     each a JSON body without `upstream`, give `kind: invalid`, and the text
+     says nothing was changed.
+   - A 400 whose JSON body names an `upstream` gives `kind: server`, and on
+     a write the text says the outcome is unknown. Both are asserted.
 2. **`ActionOutcome` and the four silent failures** (about 120 lines). Tests:
    a rejected invitation, purge, view-as and clipboard write each render the
    outcome and keep it until dismissed. Axe check on the component.
