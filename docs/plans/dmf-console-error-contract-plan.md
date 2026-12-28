@@ -43,6 +43,7 @@ count from a search that excludes tests.
 | 23 | The backend answers 401 as `{"error":"unauthorized"}` and 403 as `{"error":"forbidden"}`. | `main.py:312-326`, second gate `340-345` | read |
 | 24 | `apiCall` uses the body's `error` field only as message text. `isConsoleRefusal` reads `upstream`; `capacityRefusal` reads `error` and `kind`. No code reads `reason` from an error body. | `api/client.ts:30`, `lib/requestFailureText.ts:12`, `lib/capacityRefusal.ts:33` | read |
 | 25 | `/admin` shows an error line ending "Retrying automatically" for any failed health read, whatever the status, and polls every 30 seconds. A 403 gets the same line. The three routes `/admin` reads answer 403 `{"error":"forbidden"}` below the administrator role. | `pages/Admin.tsx:149-153`, `api/hooks.ts:229-236`; backend: `main.py:312-326` (`_require_min_role`: 401 without a session, 403 below the role, using the effective user, so an administrator under view-as gets 403 too), `main.py:4386-4393` (`/api/admin/health`), `main.py:4488-4495` and `4594-4601` (users, groups) | read only |
+| 26 | The purge route refuses a missing confirmation with 400 `confirmation-required` and a wrong one with 422 `confirmation-mismatch`. The seven kinds have no place for either. | `main.py:6840`, `6846` | read |
 
 **Places that call the API or handle its errors their own way: 12 places.**
 All 36 reads and writes go through `apiCall` in `api/hooks.ts`, and the only
@@ -82,9 +83,13 @@ All 36 reads and writes go through `apiCall` in `api/hooks.ts`, and the only
 
 ## Decided on 2026-12-28
 
-1. **Seven failure kinds:** `unauthenticated`, `forbidden`, `not-found`,
-   `conflict`, `server`, `network`, `timeout`. `timeout` and `network` stay
-   apart because a timeout on a write means "outcome unknown."
+1. **Eight failure kinds:** `unauthenticated`, `forbidden`, `not-found`,
+   `conflict`, `invalid`, `server`, `network`, `timeout`. Decided as seven
+   kinds by the maintainer, extended to eight after review: routine 400 and
+   422 refusals, such as purge's confirmation checks (claim 26), had no kind.
+   `invalid` covers 400, 413, 415 and 422: the console refused the request
+   as sent, and nothing changed. `timeout` and `network` stay apart: a
+   timeout on a write means "outcome unknown."
 2. **The backend's error body does not change now.** The client needs only
    the status (claim 24). Changing 140 bodies is a backend migration that no
    milestone defect needs.
@@ -94,7 +99,8 @@ All 36 reads and writes go through `apiCall` in `api/hooks.ts`, and the only
    shows Provision may already keep its outcome.
 5. **The shared confirm dialog issue (#612) leaves the milestone.** Its
    honest-outcome part is its error copy: "nothing was changed" only when the
-   request was never sent, and an "outcome unknown" text otherwise. This slice
+   request was never sent or was refused as `invalid`, and an "outcome
+   unknown" text otherwise. This slice
    does that in pull request 1, with the text by kind and `dispatched` in
    `requestFailureText`, which `ReasonConfirm` calls
    (`ReasonConfirm.tsx:197-203`). The rest of #612 keeps its own issue.
@@ -108,7 +114,7 @@ What an operator sees that is untrue today, and the fewest changes that stop it:
 |---------------|--------|------|
 | Signed out after a server error or lost connection (#611) | `apiCall` checks status first, reads the body as text, and throws an `APIError` with `kind` and `dispatched`. It adds a timeout. `App.tsx` redirects only on `unauthenticated`. | 2 files, about 70 lines plus tests |
 | An action fails and nothing appears (#611) | One small `ActionOutcome` component: stays until dismissed on failure, uses `role="status"`, takes the typed error, and reuses `requestFailureText`. Use it in the administration page, Finalise purge, Topbar view-as and Settings: the enrollment link copy. | 1 new file about 60 lines, 4 files about 15 lines each |
-| "Check your access" for a cause that is not access (#488) | Move the text choice into `requestFailureText`, keyed on `kind`: "check your access" only for `forbidden`. A 4xx that is not 403 says what the console refused. | 1 file, about 25 lines |
+| "Check your access" for a cause that is not access (#488) | Move the text choice into `requestFailureText`, keyed on `kind`: "check your access" only for `forbidden`. A 4xx that is not 403 follows its kind: `invalid` says the console refused the request as sent, and `not-found` and `conflict` keep their own text. | 1 file, about 25 lines |
 | "N firing" shown as if current (#611) | `summaryText` checks `stale` first and says "last-known." The panel list (claim 12) gets a "last-known" line before it when `stale` is true. | 1 file, about 12 lines |
 | A 403 on `/admin` labelled "Retrying automatically" (#611) | `Admin.tsx` shows a permission line for `forbidden`, and `useAdminHealth` stops its interval on it. | 2 files, about 15 lines |
 | A signed-out session that stays on screen after a 401 on refetch (#343) | Covered by the first row: `App.tsx` reacts to a 401 even when a user is held. | in the first row |
@@ -142,7 +148,9 @@ Four future issues, written as their titles:
    - A 503 does not say "check your access" (#488).
    - A `network` error on a write says the outcome is unknown.
    - A failure after the request was sent never renders "nothing was changed"
-     in `ReasonConfirm`.
+     in `ReasonConfirm`, unless its kind is `invalid`.
+   - A purge 400 `confirmation-required` and 422 `confirmation-mismatch`
+     each give `kind: invalid`, and the text says nothing was changed.
 2. **`ActionOutcome` and the four silent failures** (about 120 lines). Tests:
    a rejected invitation, purge, view-as and clipboard write each render the
    outcome and keep it until dismissed. Axe check on the component.
