@@ -18,8 +18,9 @@ shelved, kept for provenance.
 - [openbao-approle-credential-lifecycle-plan](openbao-approle-credential-lifecycle-plan.md) — 2026-10-26
 - [dmf-internal-ansible-collection-source-plan](dmf-internal-ansible-collection-source-plan.md) — 2026-05-29
 
-## Draft (3)
+## Draft (4)
 
+- [dmf-blocked-facility-acknowledge-plan](dmf-blocked-facility-acknowledge-plan.md) — 2026-12-28
 - [dmf-closed-loop-assurance-pattern-plan](dmf-closed-loop-assurance-pattern-plan.md) — 2026-10-21
 - [dmf-facility-console-born-inventoried-env-surfacing-plan](dmf-facility-console-born-inventoried-env-surfacing-plan.md) — 2026-10-21
 - [dmf-media-workload-design-canvas-plan](dmf-media-workload-design-canvas-plan.md) — 2026-10-20
