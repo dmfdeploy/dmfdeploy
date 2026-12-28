@@ -49,7 +49,8 @@ the key material lives" below lists every place.
 auto-unseals on every boot. The store stays sealed after a restart, and an
 administrator unseals it with an approval passkey. The first paragraph of
 this goal and its Tier 3 statement describe the earlier decision 12 and
-no longer hold for the sandbox lane. Not built.
+no longer hold for the sandbox lane. The sandbox unseal by approval passkey is
+built in dmf-init 0.6.0.
 
 For the sandbox lane, decision 49 supersedes every sentence in this plan that
 describes a boot-time auto-unseal, Tier 3, the Static Key seal, or the
@@ -447,7 +448,8 @@ needs a different scope, stop and ask for a new decision.
     not decided here. The RFC listed recovery-key against Shamir-key
     semantics, device loss and the separate recovery path as open before
     acceptance. They are still open and need a decision before the build
-    relies on them. Not built.
+    relies on them. The sandbox unseal by approval passkey is built in dmf-init
+    0.6.0; the open items stay open.
 
 ## Where the key material lives
 
