@@ -40,7 +40,7 @@ Other assumptions:
 
 ## What it does promise
 
-- Stored copies are sealed. The service stores one copy of the keys for each enrolled passkey. A copy is encrypted to a key pair that only the passkey's output can derive (HPKE, see [Standard parts and own code](#standard-parts-and-own-code)). The service holds the copies and the public keys, and a private key of its own that opens the inner package.
+- Stored copies are sealed. The service stores one copy for each enrolled passkey. A copy holds the sealed package. A copy is encrypted to a key pair that only the passkey's output can derive (HPKE, see [Standard parts and own code](#standard-parts-and-own-code)). The service holds the copies and the public keys, and a private key of its own that opens the inner package.
 - Nothing opens without the passkey. A copy opens only with the output of the passkey that it was sealed to. The output stays with the authenticator and the page, and the page does not send it to the service. A copy that leaks without the passkey, for example from the state volume, does not give the keys.
 - The service decides what was approved. The challenge that the passkey signs is the SHA-256 of a message that the service builds from its own state. The console names the catalogue entry and its parameters, and the service checks them against the catalogue. The service then builds every field itself, including the entry name, a digest of the parameters, and its own values. The verifier recomputes the message when it checks the assertion.
 - A copy is released only after a verified assertion. The assertion must carry user presence and user verification, and it must match the origin and the relying party.
@@ -146,7 +146,7 @@ On 2026-12-10 the project compared the verifier with two maintained libraries, p
 ## Accepted risks
 
 - Certificate renewal needs a restart. The service reads the page certificate and key once at start. After a renewal, an operator restarts the service. This is accepted until certificate pick-up without a restart is built.
-- A served page that is not honest can take the keys. See [Trust assumptions](#trust-assumptions).
+- A served page that is not honest can take the passkey's output and the sealed package, and can submit a package inside an administrator's session. See [Trust assumptions](#trust-assumptions).
 - Root on the node. Accepted for the sandbox lane.
 
 ## Known limits
