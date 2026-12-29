@@ -1,5 +1,5 @@
 ---
-status: draft
+status: active
 date: 2026-12-28
 tracking_issue: https://github.com/dmfdeploy/dmfdeploy/issues/311
 ---
